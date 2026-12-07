@@ -170,14 +170,22 @@ fn status_key(s: FillStatus) -> &'static str {
 }
 
 fn build_truth(events: &[MarketEvent]) -> Truth<'_> {
-    let superseded: BTreeSet<&str> = events.iter().filter_map(|e| e.supersedes_event_id.as_deref()).collect();
+    let superseded: BTreeSet<&str> = events
+        .iter()
+        .filter_map(|e| e.supersedes_event_id.as_deref())
+        .collect();
     let mut tmp: BTreeMap<&str, Vec<(i64, u64, &str, &LiquiditySnapshot)>> = BTreeMap::new();
     for e in events {
         if e.finality == Finality::Orphaned || superseded.contains(e.event_id.as_str()) {
             continue;
         }
         if let (Some(pool), Some(ls)) = (e.pool_id.as_deref(), e.liquidity_snapshot.as_ref()) {
-            tmp.entry(pool).or_default().push((e.event_time_us, e.chain_position.slot.unwrap_or(0), e.event_id.as_str(), ls));
+            tmp.entry(pool).or_default().push((
+                e.event_time_us,
+                e.chain_position.slot.unwrap_or(0),
+                e.event_id.as_str(),
+                ls,
+            ));
         }
     }
     // Canonical order: (event time, slot, event id) - independent of dataset/input order.
@@ -209,10 +217,24 @@ fn settle_due(st: &mut State, truth: &Truth<'_>, cfg: &RunConfig, now_us: i64) {
                 }
             })
             .map(|(ts, ls)| match side {
-                Side::Buy => Snapshot { reserve_in: ls.reserve_quote, reserve_out: ls.reserve_base, fee_bps: ls.fee_bps, snapshot_ts_us: ts },
-                Side::Sell => Snapshot { reserve_in: ls.reserve_base, reserve_out: ls.reserve_quote, fee_bps: ls.fee_bps, snapshot_ts_us: ts },
+                Side::Buy => Snapshot {
+                    reserve_in: ls.reserve_quote,
+                    reserve_out: ls.reserve_base,
+                    fee_bps: ls.fee_bps,
+                    snapshot_ts_us: ts,
+                },
+                Side::Sell => Snapshot {
+                    reserve_in: ls.reserve_base,
+                    reserve_out: ls.reserve_quote,
+                    fee_bps: ls.fee_bps,
+                    snapshot_ts_us: ts,
+                },
             });
-        let order = Order { order_seq: p.order_seq, amount_in, arrival_ts_us: p.t6_us };
+        let order = Order {
+            order_seq: p.order_seq,
+            amount_in,
+            arrival_ts_us: p.t6_us,
+        };
         let outcome = simulate_fill(&order, snap.as_ref(), &cfg.fill);
 
         // Release reservations, then apply the real effect of the outcome.
@@ -240,7 +262,15 @@ fn submit(st: &mut State, cfg: &RunConfig, ev: &MarketEvent, now_us: i64, intent
     let t4 = t3 + l.risk_us;
     let t5 = t4 + l.submit_us;
     let t6 = t5 + l.inclusion_us;
-    let ts = Timestamps { t0_us: ev.event_time_us, t1_us: ev.observed_at_us, t2_us: ev.processed_at_us, t3_us: t3, t4_us: t4, t5_us: t5, t6_us: t6 };
+    let ts = Timestamps {
+        t0_us: ev.event_time_us,
+        t1_us: ev.observed_at_us,
+        t2_us: ev.processed_at_us,
+        t3_us: t3,
+        t4_us: t4,
+        t5_us: t5,
+        t6_us: t6,
+    };
     let order_seq = st.next_seq;
     st.next_seq += 1;
 
@@ -280,17 +310,31 @@ fn submit(st: &mut State, cfg: &RunConfig, ev: &MarketEvent, now_us: i64, intent
             *p -= need_pos;
         }
     }
-    st.pending.push(Pending { rec_index, t6_us: t6, order_seq, reserved_cash: need_cash, reserved_position: need_pos });
+    st.pending.push(Pending {
+        rec_index,
+        t6_us: t6,
+        order_seq,
+        reserved_cash: need_cash,
+        reserved_position: need_pos,
+    });
 }
 
-pub fn run_replay(events: &[MarketEvent], strategy: &mut dyn Strategy, cfg: &RunConfig) -> RunResult {
+pub fn run_replay(
+    events: &[MarketEvent],
+    strategy: &mut dyn Strategy,
+    cfg: &RunConfig,
+) -> RunResult {
     let truth = build_truth(events);
 
     // Knowledge timeline: order of first observation. Ties are broken by content, never by input order.
     let mut idx: Vec<usize> = (0..events.len()).collect();
     idx.sort_by(|&a, &b| {
         let (ea, eb) = (&events[a], &events[b]);
-        (ea.observed_at_us, ea.event_time_us, ea.event_id.as_str()).cmp(&(eb.observed_at_us, eb.event_time_us, eb.event_id.as_str()))
+        (ea.observed_at_us, ea.event_time_us, ea.event_id.as_str()).cmp(&(
+            eb.observed_at_us,
+            eb.event_time_us,
+            eb.event_id.as_str(),
+        ))
     });
 
     let mut st = State {
@@ -308,14 +352,30 @@ pub fn run_replay(events: &[MarketEvent], strategy: &mut dyn Strategy, cfg: &Run
         settle_due(&mut st, &truth, cfg, now_us);
 
         if let (Some(pool), Some(ls)) = (ev.pool_id.as_ref(), ev.liquidity_snapshot.as_ref()) {
-            let newer = st.known.get(pool).map(|k| ev.event_time_us >= k.event_time_us).unwrap_or(true);
+            let newer = st
+                .known
+                .get(pool)
+                .map(|k| ev.event_time_us >= k.event_time_us)
+                .unwrap_or(true);
             if newer {
-                st.known.insert(pool.clone(), KnownPool { snapshot: ls.clone(), event_time_us: ev.event_time_us, known_since_us: now_us });
+                st.known.insert(
+                    pool.clone(),
+                    KnownPool {
+                        snapshot: ls.clone(),
+                        event_time_us: ev.event_time_us,
+                        known_since_us: now_us,
+                    },
+                );
             }
         }
 
         let intents = {
-            let view = PointInTimeView { now_us, pools: &st.known, positions: &st.positions, cash_available: st.cash };
+            let view = PointInTimeView {
+                now_us,
+                pools: &st.known,
+                positions: &st.positions,
+                cash_available: st.cash,
+            };
             strategy.on_event(&view, ev)
         };
         for intent in intents {
@@ -326,10 +386,18 @@ pub fn run_replay(events: &[MarketEvent], strategy: &mut dyn Strategy, cfg: &Run
 
     let mut counters: BTreeMap<String, u64> = BTreeMap::new();
     for o in &st.orders {
-        *counters.entry(status_key(o.outcome.status).to_string()).or_insert(0) += 1;
+        *counters
+            .entry(status_key(o.outcome.status).to_string())
+            .or_insert(0) += 1;
     }
-    let positions: BTreeMap<String, String> = st.positions.iter().filter(|(_, v)| **v > 0).map(|(k, v)| (k.clone(), v.to_string())).collect();
-    let hash_input = serde_json::to_vec(&(&st.orders, st.cash.to_string(), &positions)).expect("serializable");
+    let positions: BTreeMap<String, String> = st
+        .positions
+        .iter()
+        .filter(|(_, v)| **v > 0)
+        .map(|(k, v)| (k.clone(), v.to_string()))
+        .collect();
+    let hash_input =
+        serde_json::to_vec(&(&st.orders, st.cash.to_string(), &positions)).expect("serializable");
     let cfg_bytes = serde_json::to_vec(cfg).expect("serializable");
 
     RunResult {
@@ -354,7 +422,9 @@ pub struct MirrorWallet {
 
 impl Strategy for MirrorWallet {
     fn on_event(&mut self, view: &PointInTimeView<'_>, ev: &MarketEvent) -> Vec<OrderIntent> {
-        if ev.event_type != EventType::Swap || ev.wallet_id.as_deref() != Some(self.wallet_id.as_str()) {
+        if ev.event_type != EventType::Swap
+            || ev.wallet_id.as_deref() != Some(self.wallet_id.as_str())
+        {
             return Vec::new();
         }
         let pool = match ev.pool_id.clone() {
@@ -362,13 +432,23 @@ impl Strategy for MirrorWallet {
             None => return Vec::new(),
         };
         match ev.side {
-            Some(Side::Buy) => vec![OrderIntent { pool_id: pool, side: Side::Buy, amount_in: self.order_size_quote, reason: "mirror_buy".to_string() }],
+            Some(Side::Buy) => vec![OrderIntent {
+                pool_id: pool,
+                side: Side::Buy,
+                amount_in: self.order_size_quote,
+                reason: "mirror_buy".to_string(),
+            }],
             Some(Side::Sell) => {
                 let pos = view.position(&pool);
                 if pos == 0 {
                     Vec::new()
                 } else {
-                    vec![OrderIntent { pool_id: pool, side: Side::Sell, amount_in: pos, reason: "mirror_sell".to_string() }]
+                    vec![OrderIntent {
+                        pool_id: pool,
+                        side: Side::Sell,
+                        amount_in: pos,
+                        reason: "mirror_sell".to_string(),
+                    }]
                 }
             }
             None => Vec::new(),
@@ -378,9 +458,13 @@ impl Strategy for MirrorWallet {
 
 pub fn build_strategy(spec: &StrategySpec) -> Box<dyn Strategy> {
     match spec {
-        StrategySpec::MirrorWallet { wallet_id, order_size_quote } => {
-            Box::new(MirrorWallet { wallet_id: wallet_id.clone(), order_size_quote: *order_size_quote })
-        }
+        StrategySpec::MirrorWallet {
+            wallet_id,
+            order_size_quote,
+        } => Box::new(MirrorWallet {
+            wallet_id: wallet_id.clone(),
+            order_size_quote: *order_size_quote,
+        }),
     }
 }
 
@@ -393,7 +477,14 @@ mod tests {
     const SEC: i64 = 1_000_000;
     const LAG: i64 = 200_000;
 
-    fn ev(n: u64, ty: EventType, t_us: i64, wallet: Option<&str>, side: Option<Side>, reserves: Option<(u128, u128)>) -> MarketEvent {
+    fn ev(
+        n: u64,
+        ty: EventType,
+        t_us: i64,
+        wallet: Option<&str>,
+        side: Option<Side>,
+        reserves: Option<(u128, u128)>,
+    ) -> MarketEvent {
         MarketEvent {
             schema_version: MARKET_EVENT_SCHEMA_VERSION,
             event_id: derive_event_id("solana", "test", &n.to_string(), 0),
@@ -404,7 +495,13 @@ mod tests {
             event_type: ty,
             finality: Finality::Finalized,
             chain_id: "solana".to_string(),
-            chain_position: ChainPosition { slot: Some(n), block_number: None, tx_hash: None, instruction_index: None, log_index: None },
+            chain_position: ChainPosition {
+                slot: Some(n),
+                block_number: None,
+                tx_hash: None,
+                instruction_index: None,
+                log_index: None,
+            },
             event_time_us: t_us,
             observed_at_us: t_us + LAG,
             processed_at_us: t_us + LAG + 3_000,
@@ -416,7 +513,11 @@ mod tests {
             quote_amount: None,
             fee: None,
             price: None,
-            liquidity_snapshot: reserves.map(|(b, q)| LiquiditySnapshot { reserve_base: b, reserve_quote: q, fee_bps: 30 }),
+            liquidity_snapshot: reserves.map(|(b, q)| LiquiditySnapshot {
+                reserve_base: b,
+                reserve_quote: q,
+                fee_bps: 30,
+            }),
             quality_flags: Vec::new(),
             payload_ref: None,
         }
@@ -428,10 +529,31 @@ mod tests {
         for s in 0..60u64 {
             let base = 1_000_000_000_000_000u128 - (s as u128) * 5_000_000_000_000;
             let quote = 1_000_000_000_000u128 + (s as u128) * 10_000_000_000;
-            out.push(ev(s, EventType::PoolSnapshot, (s as i64) * SEC, None, None, Some((base, quote))));
+            out.push(ev(
+                s,
+                EventType::PoolSnapshot,
+                (s as i64) * SEC,
+                None,
+                None,
+                Some((base, quote)),
+            ));
         }
-        out.push(ev(1000, EventType::Swap, 5 * SEC + SEC / 2, Some("leader"), Some(Side::Buy), None));
-        out.push(ev(1001, EventType::Swap, 40 * SEC + SEC / 2, Some("leader"), Some(Side::Sell), None));
+        out.push(ev(
+            1000,
+            EventType::Swap,
+            5 * SEC + SEC / 2,
+            Some("leader"),
+            Some(Side::Buy),
+            None,
+        ));
+        out.push(ev(
+            1001,
+            EventType::Swap,
+            40 * SEC + SEC / 2,
+            Some("leader"),
+            Some(Side::Sell),
+            None,
+        ));
         out
     }
 
@@ -439,8 +561,17 @@ mod tests {
         RunConfig {
             run_id: "test".to_string(),
             dataset_ref: "inline".to_string(),
-            strategy: StrategySpec::MirrorWallet { wallet_id: "leader".to_string(), order_size_quote: 1_000_000_000 },
-            latency: LatencyProfile { added_delay_us, decision_us: 1_000, risk_us: 1_000, submit_us: 50_000, inclusion_us: 400_000 },
+            strategy: StrategySpec::MirrorWallet {
+                wallet_id: "leader".to_string(),
+                order_size_quote: 1_000_000_000,
+            },
+            latency: LatencyProfile {
+                added_delay_us,
+                decision_us: 1_000,
+                risk_us: 1_000,
+                submit_us: 50_000,
+                inclusion_us: 400_000,
+            },
             fill: FillConfig {
                 max_quote_age_us: 2 * SEC,
                 min_amount_in: 1_000,
@@ -495,7 +626,10 @@ mod tests {
     fn budget_below_order_size_is_rejected_not_silently_resized() {
         let r = run(&config(0, 1_000_000), &dataset());
         assert_eq!(r.orders[0].outcome.status, FillStatus::Rejected);
-        assert_eq!(r.orders[0].outcome.reject_reason.as_deref(), Some("insufficient_funds"));
+        assert_eq!(
+            r.orders[0].outcome.reject_reason.as_deref(),
+            Some("insufficient_funds")
+        );
         assert_eq!(r.final_cash_quote, 1_000_000);
     }
 
@@ -503,7 +637,14 @@ mod tests {
     fn orphaned_snapshot_is_not_market_truth() {
         let mut events = dataset();
         // A bogus snapshot at 6.1s with absurd reserves, later orphaned by a reorg.
-        let mut bogus = ev(2000, EventType::PoolSnapshot, 6 * SEC + 100_000, None, None, Some((1, 1)));
+        let mut bogus = ev(
+            2000,
+            EventType::PoolSnapshot,
+            6 * SEC + 100_000,
+            None,
+            None,
+            Some((1, 1)),
+        );
         bogus.finality = Finality::Orphaned;
         events.push(bogus);
         let clean = run(&config(0, 10_000_000_000), &dataset());

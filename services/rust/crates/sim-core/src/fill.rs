@@ -79,7 +79,13 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    pub fn terminal(status: FillStatus, reason: &str, age: Option<i64>, impact_bps: u32, network_fee: u128) -> Outcome {
+    pub fn terminal(
+        status: FillStatus,
+        reason: &str,
+        age: Option<i64>,
+        impact_bps: u32,
+        network_fee: u128,
+    ) -> Outcome {
         Outcome {
             status,
             reject_reason: Some(reason.to_string()),
@@ -99,7 +105,7 @@ impl Outcome {
 }
 
 fn ceil_div(a: u128, b: u128) -> u128 {
-    a / b + if a % b != 0 { 1 } else { 0 }
+    a.div_ceil(b)
 }
 
 pub fn splitmix64(x: u64) -> u64 {
@@ -122,16 +128,29 @@ struct Quote {
 }
 
 /// Exact-in constant-product quote. `None` = u128 overflow.
-fn cpmm_quote(reserve_in: u128, reserve_out: u128, fee_bps: u128, amount_in: u128) -> Option<Quote> {
+fn cpmm_quote(
+    reserve_in: u128,
+    reserve_out: u128,
+    fee_bps: u128,
+    amount_in: u128,
+) -> Option<Quote> {
     let fee = ceil_div(amount_in.checked_mul(fee_bps)?, BPS); // fee rounds UP
     if fee >= amount_in {
-        return Some(Quote { fee, out: 0, impact_bps: 0 });
+        return Some(Quote {
+            fee,
+            out: 0,
+            impact_bps: 0,
+        });
     }
     let in_net = amount_in - fee;
     let denom = reserve_in.checked_add(in_net)?;
     let out = in_net.checked_mul(reserve_out)? / denom; // out rounds DOWN
     let impact_bps = ceil_div(in_net.checked_mul(BPS)?, denom); // impact rounds UP
-    Some(Quote { fee, out, impact_bps })
+    Some(Quote {
+        fee,
+        out,
+        impact_bps,
+    })
 }
 
 /// Largest (conservative) gross input whose price impact stays <= cap. `None` = overflow.
@@ -145,7 +164,14 @@ fn max_amount_in_for_impact(reserve_in: u128, fee_bps: u128, cap_bps: u128) -> O
 
 enum Priced {
     Reject(&'static str, u128),
-    Ok { amount: u128, fee: u128, kept: u128, buffer: u128, impact: u128, partial: bool },
+    Ok {
+        amount: u128,
+        fee: u128,
+        kept: u128,
+        buffer: u128,
+        impact: u128,
+        partial: bool,
+    },
 }
 
 /// Steps 5-6 of the reference model. `None` = arithmetic overflow.
@@ -168,7 +194,14 @@ fn price(order: &Order, snap: &Snapshot, cfg: &FillConfig) -> Option<Priced> {
     }
     let keep_bps = BPS.saturating_sub(cfg.adverse_slippage_bps as u128);
     let kept = q.out.checked_mul(keep_bps)? / BPS; // buffer rounds against us
-    Some(Priced::Ok { amount, fee: q.fee, kept, buffer: q.out - kept, impact: q.impact_bps, partial })
+    Some(Priced::Ok {
+        amount,
+        fee: q.fee,
+        kept,
+        buffer: q.out - kept,
+        impact: q.impact_bps,
+        partial,
+    })
 }
 
 pub fn simulate_fill(order: &Order, snap: Option<&Snapshot>, cfg: &FillConfig) -> Outcome {
@@ -195,18 +228,37 @@ pub fn simulate_fill(order: &Order, snap: Option<&Snapshot>, cfg: &FillConfig) -
     }
     let (amount, fee, kept, buffer, impact, partial) = match price(order, snap, cfg) {
         None => return Outcome::rejected("arithmetic_overflow", Some(age), 0),
-        Some(Priced::Reject(reason, impact)) => return Outcome::rejected(reason, Some(age), impact as u32),
-        Some(Priced::Ok { amount, fee, kept, buffer, impact, partial }) => (amount, fee, kept, buffer, impact, partial),
+        Some(Priced::Reject(reason, impact)) => {
+            return Outcome::rejected(reason, Some(age), impact as u32)
+        }
+        Some(Priced::Ok {
+            amount,
+            fee,
+            kept,
+            buffer,
+            impact,
+            partial,
+        }) => (amount, fee, kept, buffer, impact, partial),
     };
     if kept == 0 {
         return Outcome::rejected("dust_output", Some(age), impact as u32);
     }
     // 7. transaction failure: submitted, network fee burned, nothing swapped
     if failure_draw_bps(cfg.seed, order.order_seq) < cfg.failure_rate_bps {
-        return Outcome::terminal(FillStatus::Failed, "tx_failed", Some(age), impact as u32, cfg.network_fee_native);
+        return Outcome::terminal(
+            FillStatus::Failed,
+            "tx_failed",
+            Some(age),
+            impact as u32,
+            cfg.network_fee_native,
+        );
     }
     Outcome {
-        status: if partial { FillStatus::Partial } else { FillStatus::Filled },
+        status: if partial {
+            FillStatus::Partial
+        } else {
+            FillStatus::Filled
+        },
         reject_reason: None,
         amount_in_used: amount,
         amount_out: kept,
@@ -241,8 +293,12 @@ mod tests {
     /// Cross-language determinism gate: Rust must match the Python reference bit-for-bit.
     #[test]
     fn matches_reference_vectors() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../contracts/fixtures/fill_model_v1_vectors.json");
-        let doc: Doc = serde_json::from_str(&std::fs::read_to_string(path).expect("vectors file")).expect("vectors json");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../../contracts/fixtures/fill_model_v1_vectors.json"
+        );
+        let doc: Doc = serde_json::from_str(&std::fs::read_to_string(path).expect("vectors file"))
+            .expect("vectors json");
         assert_eq!(doc.model_version, MODEL_VERSION);
         assert!(doc.vectors.len() >= 10);
         for v in doc.vectors {

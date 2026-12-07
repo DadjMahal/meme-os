@@ -19,7 +19,8 @@ fn run(events_path: &str, cfg_path: &str) -> Result<(), Box<dyn std::error::Erro
         if line.trim().is_empty() {
             continue;
         }
-        let ev: MarketEvent = serde_json::from_str(&line).map_err(|e| format!("{}:{}: {}", events_path, n + 1, e))?;
+        let ev: MarketEvent =
+            serde_json::from_str(&line).map_err(|e| format!("{}:{}: {}", events_path, n + 1, e))?;
         events.push(ev);
     }
     let mut strategy = build_strategy(&cfg.strategy);

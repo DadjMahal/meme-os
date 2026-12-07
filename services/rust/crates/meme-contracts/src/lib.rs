@@ -30,7 +30,10 @@ pub mod ser {
         }
         pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<u128>, D::Error> {
             match Option::<String>::deserialize(d)? {
-                Some(s) => s.parse::<u128>().map(Some).map_err(serde::de::Error::custom),
+                Some(s) => s
+                    .parse::<u128>()
+                    .map(Some)
+                    .map_err(serde::de::Error::custom),
                 None => Ok(None),
             }
         }
@@ -166,12 +169,24 @@ pub struct Envelope<T> {
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let mut h = Sha256::new();
     h.update(bytes);
-    h.finalize().as_slice().iter().map(|b| format!("{:02x}", b)).collect()
+    h.finalize()
+        .as_slice()
+        .iter()
+        .map(|b| format!("{:02x}", b))
+        .collect()
 }
 
 /// Stable id => idempotent ingestion and JetStream dedup (`Nats-Msg-Id` = event_id).
-pub fn derive_event_id(chain_id: &str, source_id: &str, source_event_id: &str, revision: u32) -> String {
-    let joined = format!("{}\u{1f}{}\u{1f}{}\u{1f}{}", chain_id, source_id, source_event_id, revision);
+pub fn derive_event_id(
+    chain_id: &str,
+    source_id: &str,
+    source_event_id: &str,
+    revision: u32,
+) -> String {
+    let joined = format!(
+        "{}\u{1f}{}\u{1f}{}\u{1f}{}",
+        chain_id, source_id, source_event_id, revision
+    );
     sha256_hex(joined.as_bytes())
 }
 
@@ -190,14 +205,27 @@ mod tests {
 
     #[test]
     fn sample_events_roundtrip() {
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../contracts/fixtures/market_events_sample.jsonl");
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../../contracts/fixtures/market_events_sample.jsonl"
+        );
         let text = std::fs::read_to_string(path).expect("fixture");
         let mut n = 0;
         for line in text.lines().filter(|l| !l.trim().is_empty()) {
             let ev: MarketEvent = serde_json::from_str(line).expect("valid MarketEvent");
             assert_eq!(ev.schema_version, MARKET_EVENT_SCHEMA_VERSION);
-            assert_eq!(ev.event_id, derive_event_id(&ev.chain_id, &ev.source_id, &ev.source_event_id, ev.revision));
-            assert!(ev.observed_at_us >= ev.event_time_us && ev.processed_at_us >= ev.observed_at_us);
+            assert_eq!(
+                ev.event_id,
+                derive_event_id(
+                    &ev.chain_id,
+                    &ev.source_id,
+                    &ev.source_event_id,
+                    ev.revision
+                )
+            );
+            assert!(
+                ev.observed_at_us >= ev.event_time_us && ev.processed_at_us >= ev.observed_at_us
+            );
             n += 1;
         }
         assert!(n > 10);
