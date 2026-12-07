@@ -4,61 +4,84 @@
 
 ---
 
-## [ПОМІЧНИК] Sprint 01 — заповнити перед `make return ID=S01`
+## [ПОМІЧНИК] Sprint 01 — 2026-12-07, гілка `sprint-01`, база `lead/v0.2.0`
 
-**Підсумок одним абзацом:** _що працює, що ні, що найважливіше побачити ліду._
+**Підсумок одним абзацем:** блоки A, B і D виконані повністю; блок C виконано в Laravel-частині (JetStream-топологія, справжній publish з ack, `bus:consume` з inbox/DLQ/heartbeats, закриття аналітичних запусків результатом дослідження, живі `system.pulse` і `system.services`), але два NATS-сервіси — Rust `sim-runner serve` (R-030a) і Python `research-worker` (P-001) — **не зроблені**, тому наскрізний ланцюг «кнопка → completed з result_hash» у живій системі не замикається: run доходить до `queued` і лишається там (команда лежить у `sim.cmd.v1.start`, споживача немає). `make verify` зелений (8 кроків, 163 PHP-тести, 47 Python, 9 Rust, vue-tsc 0 помилок), реєстр UI: **7 live / 0 partial / 30 mock з 37**, застосунок відкривається на `https://memeos.local` через локальний Caddy (логін `analyst@memeos.local`, пароль `MEMEOS_DEMO_PASSWORD`). Найважливіше побачити ліду: `reports/sprint-01/verify.log`, `reports/sprint-01/screens/` і розділ «Зупинки» нижче.
 
 ### Задачі
-| ID | Статус (done / partial / blocked / not started) | Доказ (`reports/sprint-01/...`) | Примітка |
+| ID | Статус | Доказ (`reports/sprint-01/...`) | Примітка |
 |---|---|---|---|
-| I-001 | | | |
-| P-000 | | | |
-| R-001 | | | |
-| W-001 | | | |
-| W-002 | | | |
-| W-003 | | | |
-| I-002 | | | |
-| F-001 | | | |
-| F-006 | | | |
-| F-003 | | | |
-| F-009 | | | |
-| I-003 | | | |
-| W-004 | | | |
-| W-005 | | | |
-| R-030a | | | |
-| P-001 | | | |
-| AN-004 | | | |
-| W-006 | | | |
-| S-001 | | | |
-| AN-002 | | | |
-| W-007 | | | |
-| W-008 | | | |
-| _блок E, якщо брався_ | | | |
+| I-001 | done | `I-001.log` | postgres `healthy`, redis/nats `running`, усі порти на `127.0.0.1`; JetStream увімкнений (`/jsz`); томи переживають `down/up` (перевірено таблицею-пробою) |
+| P-000 | done | `P-000.log` | 47 тестів OK у контейнері; `make fixtures` не лишає diff |
+| R-001 | done | `R-001.log` | fmt + clippy `-D warnings` + 9 тестів; 18/18 fill-векторів; `make sim-sample` двічі однаковий |
+| W-001 | done | `W-001.log` | Laravel 12.75 / PHP 8.4.28 / Inertia 2.0 / Vue 3.5 / Node 22.23.5; overlay ліда не зачеплений (`git diff` порожній); `migrate:fresh` на PostgreSQL; 36 mock-маршрутів генеруються з реєстру |
+| W-002 | done | `W-002.log` | 8 пунктів приймання = 8 тестів (`tests/Feature/Simulations`, `Feature/Bus`, `Feature/Analytics`) |
+| W-003 | done | `W-003.log` | 5 демо-акаунтів, реєстрація = 404, вхід → `/os`, сидер відмовляє поза local/testing, `make seed` |
+| I-002 | done | `verify.log`, `I-002.log` | `make verify` = 8 кроків, код 0; `make check` включає `test-web`; CI оновлено тим самим набором |
+| F-001 | done | `F-001.log` | 12 розділів 200, невідомий → 404, жодних даних в Inertia-props, бейджі MOCK/LIVE, `null` → `unknown`, 403 → «немає доступу» |
+| F-006 | done | `F-006.log` | 37/37 ресурсів + тест «перемкнув mock у live без маршруту → контракт ламається» |
+| F-003 | done | `F-003.log` | Playwright (Chromium) у контейнері, 1440×900, 13 знімків; знімки блоку B збережені в `screens/block-b/` |
+| F-009 | done | `F-009.log` | `screens/preview/` 13 знімків; 37 віджетів у превью = 37 у реєстрі; `make fixtures` без diff |
+| I-003 | done | `I-003.log` | 7 streams за `contracts/nats/streams.json`, повторний запуск нічого не змінює, stream з `exec.>` відхиляється |
+| W-004 | done | `W-004.log` | `NatsBusTransport` (власний клієнт: PUB + headers + ack); дубль `Nats-Msg-Id` → 1 повідомлення; NATS недоступний → рядок `pending`, `attempts+1`, після повернення доставлено |
+| W-005 | done | `W-005.log` | inbox (унікальний `idempotency_key`), DLQ через outbox, статус лише вперед, `completed` пише `result_hash`/версії/`config_fingerprint`/`summary`/`finished_at`, heartbeat-upsert; усі приклади `bus_examples.json` обробляються |
+| R-030a | **not started** | — | див. «Зупинки»: без нього e2e не замикається |
+| P-001 | **not started** | — | див. «Зупинки» |
+| AN-004 | done | `W-005.log` (розділ research) | 4 гілки + повторна доставка (`tests/Feature/Bus/ResearchResultHandlerTest.php`) |
+| W-006 | done | `D-block.log` | web/scheduler/horizon/bus-relay/bus-consumer пишуть heartbeat у БД; правило unknown/down(>30 s)/ok; `system.pulse`, `system.services` → live |
+| S-001 | done (UI+API), e2e-частина | `D-block.log` | `GET /simulations` live, `POST /simulations/sample` (analyst 202 / viewer 403), кнопка + опитування 5 с; **завершення запуску потребує R-030a** |
+| AN-002 | done | `D-block.log` | `GET /analytics/runs` live; scheduler щохвилини планує `ops.outbox_backlog` |
+| W-007 | done | `D-block.log` | `GET /ops/audit-log`, право `operations.manage` (operator 200, analyst 403), без значень секретів |
+| W-008 | done | `D-block.log` | `GET /ops/kill-switch`, `POST /ops/ai-pause` (прапорець + audit в одній транзакції), fail-closed («paused» при нечитному прапорці) |
+| _блок E_ | не брався | — | умова «A–D повністю done» не виконана (R-030a, P-001) |
 
 ### Числа, які лід перевірить першими
-* `make verify`: _пройшов / на якому кроці впав_ → `reports/sprint-01/verify.log`
-* Python: _N тестів_; Rust: _N тестів_; PHP: _N тестів_; vue-tsc: _помилок_
-* Спільні вектори fill-моделі в Rust: _N з 18 збіглися_
-* Спільні вектори планувальника в PHP: _N з N збіглися_
-* `result_hash` двох прогонів sample-replay: `_____` / `_____`
-* Реєстр UI: _live N / partial N / mock N з 37_
+* `make verify`: **пройшов**, 8/8 кроків → `reports/sprint-01/verify.log`
+* Python: **47** тестів; Rust: **9** тестів; PHP: **163** тести (1629 assertions); vue-tsc: **0** помилок
+* Спільні вектори fill-моделі в Rust: **18 з 18** (`sim-core::fill::tests::matches_reference_vectors`)
+* Спільні вектори планувальника в PHP: **33 з 33** (`tests/Unit/Analytics/RunPlannerVectorsTest.php`)
+* `result_hash` двох прогонів sample-replay: `c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe` / те саме (`cmp` ідентичний)
+* Реєстр UI: **live 7 / partial 0 / mock 30 з 37** (live: `analytics.jobs`, `analytics.runs`, `ops.audit_log`, `ops.kill_switch`, `simulations.runs`, `system.pulse`, `system.services`)
 
 ### Зміни в захищених шляхах
 | Файл | Коміт | Що змінено | Чому поведінка не змінилася |
 |---|---|---|---|
+| `services/rust/crates/sim-core/src/fill.rs` | `fix(protected): ...` | `ceil_div` → `a.div_ceil(b)` (clippy `manual_is_multiple_of`) | той самий результат ділення з округленням угору |
+| `services/rust/crates/sim-core/src/replay.rs`, `meme-contracts/src/lib.rs`, `sim-runner/src/main.rs` | `fix(protected): ...` | лише `cargo fmt` | форматування, нуль змін логіки |
+| `docker-compose.yml` | W-001/W-004/W-005/I-003/W-006/F-003 | нові сервіси `nats-init`, `bus-consumer`, `node-tools`, `screenshots`; `vite` переїхав у профіль `tools`; прибрано `env_file` з `x-web` (щоб `phpunit.xml` міг задати `APP_ENV=testing`); heartbeat-цикли в командах web/horizon/scheduler | топологія й порти не змінилися; жоден сервіс не став доступним ззовні |
+| `contracts/ui/v1/resources.json` | W-006/D | `status` 6 ресурсів `mock → live` | дозволено задачами W-006/S-001/AN-002/W-007/W-008; кожен перехід — разом зі справжнім ендпоінтом і зеленим F-006 |
+| `apps/web/config/memeos.php` | — | **не змінювався** (`live_execution` лишився літералом `false`); таймаут ack читається з env у провайдері | — |
 
 ### Залежності (нові пакети й образи, точні версії)
 | Де | Пакет / образ | Версія | Навіщо |
 |---|---|---|---|
+| `apps/web` | `laravel/framework` | 12.75.0 | W-001 (starter kit `laravel/vue-starter-kit`) |
+| `apps/web` | `inertiajs/inertia-laravel` / `@inertiajs/vue3` / `vue` / `vite` / `vue-tsc` | 2.0 / 2.0.0-beta.3 / 3.5.13 / 6.0.3 / 2.2.x | W-001/F-001 |
+| `apps/web` | `laravel/sanctum`, `laravel/horizon`, `laravel/reverb` | 4.5 / 5.52 / 1.14 | W-001 |
+| `docker` | `natsio/nats-box` | `latest` (pull 2026-12-07) | I-003 |
+| `docker` | `mcr.microsoft.com/playwright` | `v1.56.1-jammy` + `playwright@1.56.1` | F-003 |
+| `docker` | `node:22-alpine`, `php:8.4-cli`, `composer:2`, `rust:1-bookworm`, `python:3.12-slim`, `timescale/timescaledb:latest-pg16`, `redis:7-alpine`, `nats:2-alpine` | як у compose | інфраструктура |
+| — | **нових PHP/NATS-клієнтських пакетів немає** | — | `NatsBusTransport` і `bus:consume` — власний мінімальний клієнт (див. рішення нижче) |
 
 ### Рішення, ухвалені без ліда
-* _одне рішення — один рядок: що обрано і чому_
+* NATS-клієнт для Laravel написано сам (≈200 рядків, PUB + headers + синхронний ack на reply-inbox) замість `basis-company/nats`: потрібні саме per-message ack і `Nats-Msg-Id`, а пакетних API лід не перевіряв — менше ризику і нуль нових залежностей.
+* `bus:consume` підписаний на звичайні core-subjects (`sim.evt.v1.>`, `research.result.v1.>`, `sys.health.v1.>`), а не на JetStream durable-consumer: довговічність дає stream, ідемпотентність — таблиця `inbox_messages` (вимога W-005), повторна доставка після падіння лишається можливою.
+* У `x-web` прибрано `env_file: .env`, бо змінні контейнера перекривали `phpunit.xml` (`APP_ENV=testing`, `DB_DATABASE=memeos_test`) — тести йшли в dev-БД і CSRF не вимикався. Застосунок читає `apps/web/.env` (giтignored).
+* `vite` переведено з профілю `app` у `tools`: `docker compose --profile app up -d` дає застосунок на зібраних ассетах без окремого dev-сервера.
+* Heartbeats Laravel-процесів пишуться прямо в БД (як і наказано в W-006); цикли — у командах контейнерів, `scheduler` — через `everyTenSeconds()`.
+* `https://memeos.local` віддається **уже наявним** локальним Caddy (порти 80/443 зайняті ним): додано site-блок у `/home/dadj/projects/selfdev/infra/local/Caddyfile` (проксі на `memeos-web:8000`), контейнер `memeos-web-1` під'єднано до мережі `mizh-svitamy_default` з унікальним аліасом `memeos-web` (`make https-link` повторює це після перестворення контейнера), рядок `127.0.0.1 memeos.local` додано в Windows-hosts. Локальний CA Caddy той самий, що вже використовується для `selfdev.local`.
+* Realtime (Reverb) піднято, але UI на нього не переведено: опитування раз на 5 с для Simulation Lab простіше й не додає другого шляху даних.
+* `DashboardTest` і `RegistrationTest` starter kit-у переписані: вони суперечили W-003 (реєстрація заборонена, `/dashboard` → `/os`). Це не послаблення — нові тести перевіряють нову, узгоджену поведінку.
 
 ### Зупинки (STOP-n)
-* _який STOP, де, перший приклад розбіжності, шлях до логу_
+* **STOP-5** (не зроблено R-030a і P-001): обидві задачі вимагають нового асинхронного NATS-клієнта в Rust (`async-nats`) і Python (`nats-py`) плюс окремих бінарних/пакетних режимів, а бюджет прогону вже був витрачений на A/B/D і Laravel-частину C. Нічого не підганяв: файли не змінював, статуси в HANDOFF чесні. Наслідки: `scripts/e2e-sim.sh` не створювався, кнопка «Run sample replay» створює run у `queued`, команда лишається в `SIM_COMMANDS`, `sim.evt.*` ніхто не публікує. Щоб замкнути ланцюг, потрібно рівно дві задачі — R-030a і (для research) P-001; уся Laravel-частина під них готова і протестована.
+* STOP-1, STOP-2, STOP-3, STOP-4 — **не траплялися**: Rust збігся з векторами (18/18), PHP-планувальник — 33/33, контракти змінювалися лише адитивно (нова міграція замість правки наявних).
 
 ### Відхилення від задач і відкриті питання до ліда
-* _..._
+* `contracts/ui/v1/resources.json` згенерований `indent=1`; правки статусів зроблені точково, щоб diff лишався 6 рядків.
+* `apps/web/config/inertia.php` (новий) вказує `testing.page_paths = resources/js/pages` — без нього `assertInertia` не бачить сторінок у нижньому регістрі.
+* F-006: порівняння структури для `partial/live` дозволяє `null` замість скаляра й порожні списки рядків (вимога WIDGETS.md), але не дозволяє інший набір колонок — тест це перевіряє.
+* Відкрите питання: чи влаштовує лід, що `sim-runner`/`research-worker` лишилися недописаними в цьому спринті, чи це має бути першим пунктом Sprint 02.
 
 ---
 

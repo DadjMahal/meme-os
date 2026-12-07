@@ -1,0 +1,26 @@
+== W-005 evidence 2026-12-07T05:45:52Z
+
+   PASS  Tests\Feature\Bus\NatsBusTransportTest
+  ✓ the same nats msg id twice is stored once                            1.67s  
+  ✓ publish fails when nats is unreachable and the outbox row survives   0.05s  
+
+   PASS  Tests\Feature\Bus\OutboxRelayTest
+  ✓ pending message becomes sent with the log transport                  0.05s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.05s  
+
+   PASS  Tests\Feature\Bus\ResearchResultHandlerTest
+  ✓ ok marks the run succeeded with metrics                              0.05s  
+  ✓ error expired and unknown task all fail with a reason                0.05s  
+  ✓ unknown and finished runs are left alone                             0.03s  
+  ✓ repeated delivery does not flip a finished run                       0.04s  
+
+   PASS  Tests\Feature\Bus\SimEventInboxTest
+  ✓ the same envelope twice has one effect                               0.07s  
+  ✓ completed stores the engine result and failed stores the error       0.07s  
+  ✓ a late accepted event never pulls a completed run back               0.05s  
+  ✓ an invalid payload becomes a dlq row and is not applied              0.05s  
+  ✓ every bus example is handled without an exception                    0.08s  
+
+  Tests:    13 passed (73 assertions)
+  Duration: 2.39s
+

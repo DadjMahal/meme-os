@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Task S-001: "Run sample replay" above the Simulation Lab table.
 // The button is only rendered for roles that may create a run; the server enforces the same rule (403).
+import type { SharedData } from '../../types';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
-const page = usePage();
+const page = usePage<SharedData>();
 const role = computed(() => (page.props.auth?.user as { role?: string } | undefined)?.role ?? 'viewer');
 const allowed = computed(() => ['analyst', 'strategy_editor', 'operator', 'administrator'].includes(role.value));
 

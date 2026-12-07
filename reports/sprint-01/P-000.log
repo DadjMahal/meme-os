@@ -1,0 +1,5 @@
+== P-000 evidence 2026-12-07T05:45:52Z
+Ran 47 tests in 2.359s
+OK
+-- fixtures deterministic:
+git status contracts ui-preview: []

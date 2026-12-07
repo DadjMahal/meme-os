@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // Task W-008: the AI pause switch for the Operations screen (operator and up).
 // It is fail-closed on the server: an unreadable flag is reported as paused.
+import type { SharedData } from '../../types';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
-const page = usePage();
+const page = usePage<SharedData>();
 const role = computed(() => (page.props.auth?.user as { role?: string } | undefined)?.role ?? 'viewer');
 const allowed = computed(() => ['operator', 'administrator'].includes(role.value));
 

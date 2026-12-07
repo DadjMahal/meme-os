@@ -1,0 +1,20 @@
+== D block evidence 2026-12-07T05:38:46Z
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.02s  
+  ✓ flipping a mock resource to live without a route breaks the contrac… 0.03s  
+
+  Tests:    49 passed (1292 assertions)
+  Duration: 3.28s
+
+
+== live registry
+7 live: analytics.jobs, analytics.runs, ops.audit_log, ops.kill_switch, simulations.runs, system.pulse, system.services
+
+== https://memeos.local via the local Caddy
+login 200
+os 302

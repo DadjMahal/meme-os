@@ -59,6 +59,14 @@ tick-dry: ## what would the analytics planner start right now?
 screenshots: ## task F-003: 12 sections + Build progress, 1440x900, into reports/sprint-01/screens
 	docker compose run --rm --user $(UID_GID) screenshots
 
+# https://memeos.local is served by the ALREADY TRUSTED local Caddy of this machine (ports 80/443 are
+# taken by it). This target re-attaches the app container to that network with a unique alias and
+# reloads Caddy, so the URL keeps working after `docker compose up --force-recreate`.
+https-link: ## wire https://memeos.local through the existing local Caddy (see HANDOFF)
+	-docker network connect --alias memeos-web mizh-svitamy_default memeos-web-1
+	-docker exec mizh-svitamy-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+	@echo "https://memeos.local -> memeos-web:8000 (check: curl -sk -o /dev/null -w '%{http_code}' https://memeos.local/login)"
+
 return: ## archive for the lead: make return ID=S01
 	python3 scripts/patchkit.py return --id $(ID)
 

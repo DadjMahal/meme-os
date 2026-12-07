@@ -1,0 +1,402 @@
+== make verify 2026-12-07T05:42:35Z
+
+[1m== 1. Python reference model (tests/test_*.py)[0m
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 3.076s
+
+OK
+/tmp/tmpfi6p7so9/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpfi6p7so9/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+patch 002: {'same': 3}
+/tmp/tmp054z_5pv/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp054z_5pv/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+DRY RUN patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+/tmp/tmp44kxmi4h/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp44kxmi4h/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+CONFLICT         a.txt
+updated          b.txt
+added            new.txt
+CONFLICT-delete  gone.txt
+patch 002: {'CONFLICT': 1, 'CONFLICT-delete': 1, 'added': 1, 'updated': 1}
+2 conflict(s): merge each <file>.incoming-002 by hand, delete it, and list the merge in docs/tasks/HANDOFF.md
+unresolved patch conflicts, merge them first:
+  a.txt.incoming-002
+/tmp/tmpptoa58px/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpptoa58px/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmpdixxgv6r/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpdixxgv6r/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmpdixxgv6r/asst/meme-os-return-001-D.zip: 5 files (vendor/, node_modules/, target/, storage/, .env and key material are never included)
+
+[1m== 2. Fixtures are deterministic and committed[0m
+
+[1m== 3. Rust: fmt, clippy -D warnings, tests[0m
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+warning: unused dependency `serde_json`
+ --> crates/ingestor/Cargo.toml:8:1
+  |
+8 | serde_json.workspace = true
+  | ^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: `ingestor` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+warning: unused dependency `serde_json`
+ --> crates/ingestor/Cargo.toml:8:1
+  |
+8 | serde_json.workspace = true
+  | ^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: `ingestor` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/main.rs (target/debug/build/ingestor/d3b4cc301339da60/out/ingestor-d3b4cc301339da60)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/meme-contracts/5c5586964502f845/out/meme_contracts-5c5586964502f845)
+
+running 2 tests
+test tests::event_id_is_stable_and_matches_python_fixture_generator ... ok
+test tests::sample_events_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/sim-core/2b027490133c636a/out/sim_core-2b027490133c636a)
+
+running 7 tests
+test fill::tests::splitmix_known_value ... ok
+test fill::tests::matches_reference_vectors ... ok
+test replay::tests::budget_below_order_size_is_rejected_not_silently_resized ... ok
+test replay::tests::quote_is_taken_at_arrival_not_at_signal ... ok
+test replay::tests::same_dataset_and_config_give_identical_result ... ok
+test replay::tests::added_delay_changes_the_fill_in_a_rising_market ... ok
+test replay::tests::orphaned_snapshot_is_not_market_truth ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/sim-runner/0dfc462b195d17cc/out/sim_runner-0dfc462b195d17cc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meme_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests sim_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+[1m== 4. Sample replay is reproducible (two runs, byte-identical)[0m
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+   result_hash sample-replay: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+
+[1m== 5. Laravel: php artisan test (PostgreSQL)[0m
+ Container memeos-postgres-1  Running
+ Container memeos-nats-1  Running
+ Container memeos-redis-1  Running
+
+   PASS  Tests\Unit\AI\TaskRouterTest
+  ✓ primary success                                                      0.01s  
+  ✓ rate limit falls back and both attempts are recorded
+  ✓ classification policy skips a provider without calling it
+  ✓ secret data is never sent anywhere
+  ✓ unknown task and total outage raise ai exception only
+
+   PASS  Tests\Unit\Analytics\NumericGroundingTest
+  ✓ text using only fact numbers is grounded                             0.03s  
+  ✓ invented rounded or recomputed numbers are reported
+  ✓ canonical forms
+  ✓ no numbers is grounded
+
+   PASS  Tests\Unit\Analytics\RunPlannerVectorsTest
+  ✓ matches reference with data set "disabled job never runs"            0.01s  
+  ✓ matches reference with data set "operator pause wins over a due schedule"
+  ✓ matches reference with data set "first run: last closed window"
+  ✓ matches reference with data set "already ran this window"
+  ✓ matches reference with data set "next window becomes due exactly at the boundary"
+  ✓ matches reference with data set "catchup=latest skips missed windows and counts them"
+  ✓ matches reference with data set "catchup=all replays oldest first"
+  ✓ matches reference with data set "overlap: previous run still active"
+  ✓ matches reference with data set "max concurrency 2 allows a second run"
+  ✓ matches reference with data set "offset schedule: before today's offset the newest closed window is yesterday's"
+  ✓ matches reference with data set "offset schedule: at the offset the window that just closed is due"
+  ✓ matches reference with data set "circuit open after 3 failures (60 s)"
+  ✓ matches reference with data set "circuit half-open after backoff"
+  ✓ matches reference with data set "backoff doubles per extra failure"
+  ✓ matches reference with data set "backoff is capped at backoff max s"
+  ✓ matches reference with data set "manual run bypasses the circuit"
+  ✓ matches reference with data set "manual run does not bypass pause"
+  ✓ matches reference with data set "manual run does not bypass overlap"
+  ✓ matches reference with data set "agent loop: first run"
+  ✓ matches reference with data set "agent loop: waits min interval after the previous finish"
+  ✓ matches reference with data set "agent loop: due again"
+  ✓ matches reference with data set "agent loop not due but the daily schedule of the same job is"
+  ✓ matches reference with data set " a i kill switch stops agents"
+  ✓ matches reference with data set " a i kill switch does not stop deterministic jobs"
+  ✓ matches reference with data set "budget: run cap reached"
+  ✓ matches reference with data set "budget: cost cap reached"
+  ✓ matches reference with data set "budget is checked only when something is due"
+  ✓ matches reference with data set "manual run is still budget-gated"
+  ✓ matches reference with data set "event trigger: coalesced into a debounce bucket"
+  ✓ matches reference with data set "event trigger: sub-subject matches"
+  ✓ matches reference with data set "event trigger: prefix without a dot does not match"
+  ✓ matches reference with data set "event for a job without event triggers"
+  ✓ matches reference with data set "tick ignores event triggers"
+  ✓ vector file is not empty
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    2.24s  
+
+   PASS  Tests\Unit\Risk\ExecutionGateTest
+  ✓ healthy paper order is allowed
+  ✓ each failed check blocks with data set "critical flag"
+  ✓ each failed check blocks with data set "unknown risk is not safe"
+  ✓ each failed check blocks with data set "route missing"
+  ✓ each failed check blocks with data set "stale quote"
+  ✓ each failed check blocks with data set "quote from future"
+  ✓ each failed check blocks with data set "below minimum"
+  ✓ each failed check blocks with data set "big numbers compare as integers"
+  ✓ each failed check blocks with data set "impact above limit"
+  ✓ each failed check blocks with data set "daily loss reached"
+  ✓ each failed check blocks with data set "exposure unknown"
+  ✓ each failed check blocks with data set "feed gap"
+  ✓ each failed check blocks with data set "clock drift"
+  ✓ each failed check blocks with data set "risk service down"
+  ✓ loss limit does not block reducing a position
+  ✓ live is blocked while the flag is off even with role and approval
+  ✓ live needs role and manual approval even when flag is on
+
+   PASS  Tests\Feature\Analytics\AnalyticsTickTest
+  ✓ one run per window the second tick adds nothing and the run succeed… 0.22s  
+  ✓ dry run writes nothing                                               0.07s  
+  ✓ live approve is denied even to the administrator                     0.06s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.07s  
+  ✓ users can authenticate using the login screen                        0.05s  
+  ✓ users can not authenticate with invalid password                     0.23s  
+  ✓ users can logout                                                     0.03s  
+
+   PASS  Tests\Feature\Auth\DemoAccountsTest
+  ✓ seeder creates exactly one account per role                          0.05s  
+  ✓ seeder is idempotent                                                 0.05s  
+  ✓ every role can log in and reaches the os shell                       0.09s  
+  ✓ guest is redirected to login                                         0.03s  
+  ✓ seeder refuses to run outside local and testing                      0.02s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                            0.04s  
+  ✓ email can be verified                                                0.04s  
+  ✓ email is not verified with invalid hash                              0.04s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.03s  
+  ✓ password can be confirmed                                            0.03s  
+  ✓ password is not confirmed with invalid password                      0.23s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                           0.03s  
+  ✓ reset password link can be requested                                 0.23s  
+  ✓ reset password screen can be rendered                                0.23s  
+  ✓ password can be reset with valid token                               0.31s  
+
+   PASS  Tests\Feature\Auth\RegistrationDisabledTest
+  ✓ registration screen is not available                                 0.03s  
+  ✓ nobody can register                                                  0.03s  
+
+   PASS  Tests\Feature\Bus\NatsBusTransportTest
+  ✓ the same nats msg id twice is stored once                            0.05s  
+  ✓ publish fails when nats is unreachable and the outbox row survives   0.05s  
+
+   PASS  Tests\Feature\Bus\OutboxRelayTest
+  ✓ pending message becomes sent with the log transport                  0.04s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.05s  
+
+   PASS  Tests\Feature\Bus\ResearchResultHandlerTest
+  ✓ ok marks the run succeeded with metrics                              0.04s  
+  ✓ error expired and unknown task all fail with a reason                0.05s  
+  ✓ unknown and finished runs are left alone                             0.03s  
+  ✓ repeated delivery does not flip a finished run                       0.04s  
+
+   PASS  Tests\Feature\Bus\SimEventInboxTest
+  ✓ the same envelope twice has one effect                               0.05s  
+  ✓ completed stores the engine result and failed stores the error       0.05s  
+  ✓ a late accepted event never pulls a completed run back               0.05s  
+  ✓ an invalid payload becomes a dlq row and is not applied              0.04s  
+  ✓ every bus example is handled without an exception                    0.10s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ guests are redirected to the login page                              0.03s  
+  ✓ authenticated users are sent to the os shell                         0.03s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ returns a successful response                                        0.04s  
+
+   PASS  Tests\Feature\Ops\LiveResourcesTest
+  ✓ simulations table is live and role gated                             0.07s  
+  ✓ analytics runs reflect the planner ledger                            0.09s  
+  ✓ audit log needs operations manage and carries no secrets             0.05s  
+  ✓ kill switch is live and the ai pause is audited                      0.05s  
+  ✓ an unreadable flag is reported as paused                             0.04s  
+  ✓ system pulse and services report heartbeat states                    0.09s  
+
+   PASS  Tests\Feature\Settings\PasswordUpdateTest
+  ✓ password can be updated                                              0.05s  
+  ✓ correct password must be provided to update password                 0.04s  
+
+   PASS  Tests\Feature\Settings\ProfileUpdateTest
+  ✓ profile page is displayed                                            0.04s  
+  ✓ profile information can be updated                                   0.05s  
+  ✓ email verification status is unchanged when the email address is un… 0.04s  
+  ✓ user can delete their account                                        0.05s  
+  ✓ correct password must be provided to delete account                  0.04s  
+
+   PASS  Tests\Feature\Simulations\StartSimulationSliceTest
+  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.07s  
+  ✓ viewer gets 403 and nothing is written                               0.05s  
+  ✓ guest gets 401                                                       0.04s  
+  ✓ outbox failure rolls back the run and the audit record               0.08s  
+  ✓ audit events are append only in the database                         0.05s  
+  ✓ a simulation row with another environment is rejected by the databa… 0.03s  
+
+   PASS  Tests\Feature\Ui\OsShellTest
+  ✓ os home renders the shell without data props                         0.04s  
+  ✓ every registry section opens and an unknown one is 404               0.06s  
+  ✓ build progress page renders from the registry                        0.03s  
+  ✓ guest is redirected to the login screen                              0.03s  
+  ✓ registry resource counts every section and widget                    0.03s  
+
+   PASS  Tests\Feature\Ui\ResourceContractTest
+  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ris… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "per… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.23s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ flipping a mock resource to live without a route breaks the contrac… 0.04s  
+
+  Tests:    163 passed (1629 assertions)
+  Duration: 8.10s
+
+
+[1m== 6. Vue shell: vue-tsc --noEmit + npm run build[0m
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> build
+> vite build
+
+vite v6.1.1 building for production...
+transforming...
+Browserslist: browsers data (caniuse-lite) is 22 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 2029 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                                                         9.54 kB │ gzip:  1.07 kB
+public/build/assets/MemeOsShell-BLVLfP7O.css                                       5.43 kB │ gzip:  1.68 kB
+public/build/assets/app-Bq3jcZcl.css                                              71.39 kB │ gzip: 12.61 kB
+public/build/assets/TextLink.vue_vue_type_script_setup_true_lang-DDd0J1sj.js       0.52 kB │ gzip:  0.35 kB
+public/build/assets/VerifyEmail-C0Hz4jRj.js                                        1.38 kB │ gzip:  0.76 kB
+public/build/assets/ConfirmPassword-C2heGuOm.js                                    1.50 kB │ gzip:  0.80 kB
+public/build/assets/Label.vue_vue_type_script_setup_true_lang-CNruAd7t.js          1.55 kB │ gzip:  0.82 kB
+public/build/assets/AuthLayout.vue_vue_type_script_setup_true_lang-D8nIksyR.js     1.56 kB │ gzip:  0.82 kB
+public/build/assets/Dashboard-4FU3P_jR.js                                          1.75 kB │ gzip:  0.82 kB
+public/build/assets/ForgotPassword-CoQfhbHA.js                                     1.87 kB │ gzip:  0.96 kB
+public/build/assets/ResetPassword-DCvijPft.js                                      2.41 kB │ gzip:  0.94 kB
+public/build/assets/Progress-C6kGQIH2.js                                           2.48 kB │ gzip:  1.14 kB
+public/build/assets/Layout.vue_vue_type_script_setup_true_lang-Dc2hsdrW.js         2.49 kB │ gzip:  1.18 kB
+public/build/assets/MemeOsShell.vue_vue_type_script_setup_true_lang-BqtI0CAP.js    2.61 kB │ gzip:  1.36 kB
+public/build/assets/Appearance-BVQJmvnv.js                                         2.83 kB │ gzip:  1.23 kB
+public/build/assets/Register-CN1JYzCU.js                                           3.04 kB │ gzip:  1.15 kB
+public/build/assets/index-wzDCCIcZ.js                                              3.04 kB │ gzip:  1.56 kB
+public/build/assets/Password-Bqr3S33q.js                                           3.17 kB │ gzip:  1.18 kB
+public/build/assets/Login-BLoULqsK.js                                              4.07 kB │ gzip:  1.80 kB
+public/build/assets/Profile-BznWFWHY.js                                            8.46 kB │ gzip:  2.94 kB
+public/build/assets/transition-DgsFOOIK.js                                        10.51 kB │ gzip:  4.14 kB
+public/build/assets/Section-CLvXJakM.js                                           11.67 kB │ gzip:  4.47 kB
+public/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-C-2Dlmg1.js     28.74 kB │ gzip:  7.44 kB
+public/build/assets/Welcome-B4ou0HVd.js                                           47.25 kB │ gzip:  8.76 kB
+public/build/assets/AppLogoIcon.vue_vue_type_script_setup_true_lang-CbBPJHwv.js  115.48 kB │ gzip: 36.34 kB
+public/build/assets/app-jjGmpgCZ.js                                              239.94 kB │ gzip: 85.10 kB
+✓ built in 7.68s
+
+[1m== 7. Guardrails (secrets, determinism boundary, live execution flag)[0m
+
+[1m== 8. UI registry totals[0m
+   UI registry: live 7, partial 0, mock 30 of 37
+
+[32mVERIFY OK: 8 steps passed[0m
+EXIT=0

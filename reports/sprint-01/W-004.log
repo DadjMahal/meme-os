@@ -1,0 +1,9 @@
+== W-004 evidence 2026-12-07T05:45:52Z
+
+   PASS  Tests\Feature\Bus\NatsBusTransportTest
+  ✓ the same nats msg id twice is stored once                            1.54s  
+  ✓ publish fails when nats is unreachable and the outbox row survives   0.06s  
+
+  Tests:    2 passed (8 assertions)
+  Duration: 1.65s
+

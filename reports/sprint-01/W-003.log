@@ -1,0 +1,27 @@
+== W-003 evidence 2026-12-07T05:45:52Z
+
+   PASS  Tests\Feature\Auth\RegistrationDisabledTest
+  ✓ registration screen is not available                                 0.04s  
+  ✓ nobody can register                                                  0.03s  
+
+  Tests:    21 passed (67 assertions)
+  Duration: 3.50s
+
+-- make seed (idempotent):
+  Database\Seeders\DemoUsersSeeder ................................... RUNNING  
+  viewer@memeos.local    demo user        role=viewer
+  analyst@memeos.local   demo user        role=analyst
+  strategy@memeos.local  demo user        role=strategy_editor
+  operator@memeos.local  demo user        role=operator
+  administrator@memeos.local demo user        role=administrator
+  Database\Seeders\DemoUsersSeeder ............................... 414 ms DONE  
+
+           email            |      role       
+----------------------------+-----------------
+ viewer@memeos.local        | viewer
+ analyst@memeos.local       | analyst
+ strategy@memeos.local      | strategy_editor
+ operator@memeos.local      | operator
+ administrator@memeos.local | administrator
+(5 rows)
+
