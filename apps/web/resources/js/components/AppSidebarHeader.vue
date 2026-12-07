@@ -2,10 +2,13 @@
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItemType } from '@/types';
+import { computed } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     breadcrumbs?: BreadcrumbItemType[];
 }>();
+
+const breadcrumbs = computed<BreadcrumbItemType[]>(() => props.breadcrumbs ?? []);
 </script>
 
 <template>

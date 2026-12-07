@@ -11,12 +11,16 @@ export interface BreadcrumbItem {
 
 export interface NavItem {
     title: string;
+    /** Inertia/plain URL. `url` is accepted as an alias by the sidebar components. */
     href: string;
+    url?: string;
     icon?: LucideIcon;
     isActive?: boolean;
 }
 
 export interface SharedData {
+    // Inertia's `PageProps` requires an index signature; every page gets exactly these props.
+    [key: string]: unknown;
     name: string;
     quote: { message: string; author: string };
     auth: Auth;

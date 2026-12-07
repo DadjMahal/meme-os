@@ -16,12 +16,13 @@ class DashboardTest extends TestCase
         $response->assertRedirect('/login');
     }
 
-    public function test_authenticated_users_can_visit_the_dashboard()
+    public function test_authenticated_users_are_sent_to_the_os_shell()
     {
         $user = User::factory()->create();
         $this->actingAs($user);
 
+        // Task W-003: the starter kit's /dashboard is only a signpost into the MEME OS shell.
         $response = $this->get('/dashboard');
-        $response->assertStatus(200);
+        $response->assertRedirect('/os');
     }
 }

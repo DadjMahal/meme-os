@@ -1,4 +1,7 @@
-.PHONY: init up down check test-research test-rust test-web sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry return
+.PHONY: init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots return
+
+# Container user: keeps files created inside containers owned by the developer, not root.
+UID_GID := $(shell id -u):$(shell id -g)
 
 init: ## first run
 	@test -f .env || cp .env.example .env
@@ -16,8 +19,24 @@ test-research: ## Python reference model + contract fixtures
 test-rust: ## fmt + clippy + tests for the Rust workspace
 	docker compose run --rm rust sh -c 'cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace'
 
-test-web: ## Laravel tests (after W-001)
-	docker compose run --rm web-tools php artisan test
+test-web: ## Laravel tests (filter with FILTER=..., e.g. make test-web FILTER=tests/Feature/Bus)
+	docker compose run --rm --user $(UID_GID) web-tools sh -c 'php artisan test $(FILTER)'
+
+test-js: ## vue-tsc --noEmit + production build of the Vue shell
+	docker compose run --rm node-tools sh -c 'npx vue-tsc --noEmit && npm run build'
+
+guardrails: ## the three CI guardrails, runnable locally (task I-002)
+	@! git ls-files | grep -E '(^|/)\.env$$|\.pem$$|\.key$$|keypair.*\.json$$|(^|/)id\.json$$' || (echo "FAIL secrets: a .env/key file is tracked"; exit 1)
+	@! git grep -nEI '(BEGIN (RSA|EC|OPENSSH) PRIVATE KEY|sk-[A-Za-z0-9]{32,})' -- . ':!.github/workflows/ci.yml' || (echo "FAIL secrets: key material in the tree"; exit 1)
+	@! grep -RnE 'SystemTime|Instant::now|std::thread|tokio|rand::|HashMap|f32|f64' services/rust/crates/sim-core/src || (echo "FAIL determinism: sim-core must stay pure"; exit 1)
+	@grep -q "'enabled' => false" apps/web/config/memeos.php || (echo "FAIL live execution flag is not false"; exit 1)
+	@echo "guardrails: OK (secrets, determinism boundary, live execution flag)"
+
+verify: ## task I-002: every gate, in order, stopping at the first failure
+	@bash scripts/verify.sh
+
+seed: ## task W-003: demo accounts, one per role (local/testing only)
+	docker compose run --rm --user $(UID_GID) web-tools php artisan db:seed --force
 
 sim-sample: ## deterministic replay of the sample dataset; run twice - result_hash must be identical
 	docker compose run --rm rust cargo run -q -p sim-runner -- /workspace/contracts/fixtures/market_events_sample.jsonl /workspace/contracts/fixtures/run_config_sample.json
@@ -25,7 +44,7 @@ sim-sample: ## deterministic replay of the sample dataset; run twice - result_ha
 bootstrap-web: ## task W-001
 	./scripts/bootstrap-web.sh
 
-app: ## Laravel stack: web, horizon, reverb, bus-relay, scheduler, vite -> http://localhost:8000/os
+app: ## Laravel stack: web, horizon, reverb, bus-relay, scheduler, sim-runner, research-worker -> http://localhost:8000/os
 	docker compose --profile app up -d
 
 fixtures: ## regenerate every generated contract artefact (must leave `git diff` empty)
@@ -35,9 +54,12 @@ ui-preview: ## static preview of all screens with dummy data -> ui-preview/index
 	python3 scripts/build_ui_preview.py
 
 tick-dry: ## what would the analytics planner start right now?
-	docker compose run --rm web-tools php artisan analytics:tick --dry-run
+	docker compose run --rm --user $(UID_GID) web-tools php artisan analytics:tick --dry-run
+
+screenshots: ## task F-003: 12 sections + Build progress, 1440x900, into reports/sprint-01/screens
+	docker compose run --rm --user $(UID_GID) screenshots
 
 return: ## archive for the lead: make return ID=S01
 	python3 scripts/patchkit.py return --id $(ID)
 
-check: test-research test-rust ## the gate every PR must pass locally (add test-web after W-001)
+check: test-research test-rust test-web ## the gate every PR must pass locally

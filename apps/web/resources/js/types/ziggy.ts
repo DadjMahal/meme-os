@@ -1,4 +1,6 @@
+import type { Page } from '@inertiajs/core';
 import { Config, RouteParams } from 'ziggy-js';
+import type { SharedData } from './index';
 
 declare global {
     function route(): Config;
@@ -8,5 +10,6 @@ declare global {
 declare module '@vue/runtime-core' {
     interface ComponentCustomProperties {
         route: typeof route;
+        $page: Page<SharedData>;
     }
 }

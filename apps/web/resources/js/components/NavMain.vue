@@ -6,8 +6,9 @@ import type { Component } from 'vue';
 
 interface NavItem {
     title: string;
-    url: string;
-    icon: Component;
+    url?: string;
+    href: string;
+    icon?: Component;
 }
 
 defineProps<{
@@ -15,6 +16,7 @@ defineProps<{
 }>();
 
 const page = usePage<SharedData>();
+const to = (item: NavItem): string => item.url ?? item.href;
 </script>
 
 <template>
@@ -22,8 +24,8 @@ const page = usePage<SharedData>();
         <SidebarGroupLabel>Platform</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in items" :key="item.title">
-                <SidebarMenuButton as-child :is-active="item.url === page.url">
-                    <Link :href="item.url">
+                <SidebarMenuButton as-child :is-active="to(item) === page.url">
+                    <Link :href="to(item)">
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
                     </Link>

@@ -1,0 +1,330 @@
+== I-002 make verify 2026-12-07T02:49:14Z
+
+[1m== 1. Python reference model (tests/test_*.py)[0m
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 1.928s
+
+OK
+/tmp/tmpfz4x_syb/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpfz4x_syb/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+patch 002: {'same': 3}
+/tmp/tmpodqoj67_/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpodqoj67_/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+DRY RUN patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+/tmp/tmpqw11ghep/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpqw11ghep/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+CONFLICT         a.txt
+updated          b.txt
+added            new.txt
+CONFLICT-delete  gone.txt
+patch 002: {'CONFLICT': 1, 'CONFLICT-delete': 1, 'added': 1, 'updated': 1}
+2 conflict(s): merge each <file>.incoming-002 by hand, delete it, and list the merge in docs/tasks/HANDOFF.md
+unresolved patch conflicts, merge them first:
+  a.txt.incoming-002
+/tmp/tmph3ahej5b/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmph3ahej5b/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp_rcx5y7_/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp_rcx5y7_/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp_rcx5y7_/asst/meme-os-return-001-D.zip: 5 files (vendor/, node_modules/, target/, storage/, .env and key material are never included)
+
+[1m== 2. Fixtures are deterministic and committed[0m
+
+[1m== 3. Rust: fmt, clippy -D warnings, tests[0m
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+warning: unused dependency `serde_json`
+ --> crates/ingestor/Cargo.toml:8:1
+  |
+8 | serde_json.workspace = true
+  | ^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: `ingestor` (manifest) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+warning: unused dependency `serde_json`
+ --> crates/ingestor/Cargo.toml:8:1
+  |
+8 | serde_json.workspace = true
+  | ^^^^^^^^^^
+  |
+  = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: `ingestor` (manifest) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/ingestor/d3b4cc301339da60/out/ingestor-d3b4cc301339da60)
+     Running unittests src/lib.rs (target/debug/build/meme-contracts/5c5586964502f845/out/meme_contracts-5c5586964502f845)
+
+running 2 tests
+test tests::event_id_is_stable_and_matches_python_fixture_generator ... ok
+test tests::sample_events_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (target/debug/build/sim-core/2b027490133c636a/out/sim_core-2b027490133c636a)
+
+running 7 tests
+test fill::tests::splitmix_known_value ... ok
+test replay::tests::quote_is_taken_at_arrival_not_at_signal ... ok
+test replay::tests::budget_below_order_size_is_rejected_not_silently_resized ... ok
+test fill::tests::matches_reference_vectors ... ok
+test replay::tests::added_delay_changes_the_fill_in_a_rising_market ... ok
+test replay::tests::same_dataset_and_config_give_identical_result ... ok
+test replay::tests::orphaned_snapshot_is_not_market_truth ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/sim-runner/0dfc462b195d17cc/out/sim_runner-0dfc462b195d17cc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meme_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests sim_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+[1m== 4. Sample replay is reproducible (two runs, byte-identical)[0m
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+info: syncing channel updates for stable-x86_64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `stable-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+   result_hash sample-replay: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+
+[1m== 5. Laravel: php artisan test (PostgreSQL)[0m
+ Container memeos-nats-1  Running
+ Container memeos-redis-1  Running
+ Container memeos-postgres-1  Running
+
+   PASS  Tests\Unit\AI\TaskRouterTest
+  ✓ primary success
+  ✓ rate limit falls back and both attempts are recorded
+  ✓ classification policy skips a provider without calling it
+  ✓ secret data is never sent anywhere
+  ✓ unknown task and total outage raise ai exception only
+
+   PASS  Tests\Unit\Analytics\NumericGroundingTest
+  ✓ text using only fact numbers is grounded                             0.01s  
+  ✓ invented rounded or recomputed numbers are reported
+  ✓ canonical forms
+  ✓ no numbers is grounded
+
+   PASS  Tests\Unit\Analytics\RunPlannerVectorsTest
+  ✓ matches reference with data set "disabled job never runs"
+  ✓ matches reference with data set "operator pause wins over a due schedule"
+  ✓ matches reference with data set "first run: last closed window"
+  ✓ matches reference with data set "already ran this window"
+  ✓ matches reference with data set "next window becomes due exactly at the boundary"
+  ✓ matches reference with data set "catchup=latest skips missed windows and counts them"
+  ✓ matches reference with data set "catchup=all replays oldest first"
+  ✓ matches reference with data set "overlap: previous run still active"
+  ✓ matches reference with data set "max concurrency 2 allows a second run"
+  ✓ matches reference with data set "offset schedule: before today's offset the newest closed window is yesterday's"
+  ✓ matches reference with data set "offset schedule: at the offset the window that just closed is due"
+  ✓ matches reference with data set "circuit open after 3 failures (60 s)"
+  ✓ matches reference with data set "circuit half-open after backoff"
+  ✓ matches reference with data set "backoff doubles per extra failure"
+  ✓ matches reference with data set "backoff is capped at backoff max s"
+  ✓ matches reference with data set "manual run bypasses the circuit"
+  ✓ matches reference with data set "manual run does not bypass pause"
+  ✓ matches reference with data set "manual run does not bypass overlap"
+  ✓ matches reference with data set "agent loop: first run"
+  ✓ matches reference with data set "agent loop: waits min interval after the previous finish"
+  ✓ matches reference with data set "agent loop: due again"
+  ✓ matches reference with data set "agent loop not due but the daily schedule of the same job is"
+  ✓ matches reference with data set " a i kill switch stops agents"
+  ✓ matches reference with data set " a i kill switch does not stop deterministic jobs"
+  ✓ matches reference with data set "budget: run cap reached"
+  ✓ matches reference with data set "budget: cost cap reached"
+  ✓ matches reference with data set "budget is checked only when something is due"
+  ✓ matches reference with data set "manual run is still budget-gated"
+  ✓ matches reference with data set "event trigger: coalesced into a debounce bucket"
+  ✓ matches reference with data set "event trigger: sub-subject matches"
+  ✓ matches reference with data set "event trigger: prefix without a dot does not match"
+  ✓ matches reference with data set "event for a job without event triggers"
+  ✓ matches reference with data set "tick ignores event triggers"
+  ✓ vector file is not empty
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    1.19s  
+
+   PASS  Tests\Unit\Risk\ExecutionGateTest
+  ✓ healthy paper order is allowed
+  ✓ each failed check blocks with data set "critical flag"
+  ✓ each failed check blocks with data set "unknown risk is not safe"
+  ✓ each failed check blocks with data set "route missing"
+  ✓ each failed check blocks with data set "stale quote"
+  ✓ each failed check blocks with data set "quote from future"
+  ✓ each failed check blocks with data set "below minimum"
+  ✓ each failed check blocks with data set "big numbers compare as integers"
+  ✓ each failed check blocks with data set "impact above limit"
+  ✓ each failed check blocks with data set "daily loss reached"
+  ✓ each failed check blocks with data set "exposure unknown"
+  ✓ each failed check blocks with data set "feed gap"
+  ✓ each failed check blocks with data set "clock drift"
+  ✓ each failed check blocks with data set "risk service down"
+  ✓ loss limit does not block reducing a position
+  ✓ live is blocked while the flag is off even with role and approval
+  ✓ live needs role and manual approval even when flag is on
+
+   PASS  Tests\Feature\Analytics\AnalyticsTickTest
+  ✓ one run per window the second tick adds nothing and the run succeed… 0.13s  
+  ✓ dry run writes nothing                                               0.06s  
+  ✓ live approve is denied even to the administrator                     0.04s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.04s  
+  ✓ users can authenticate using the login screen                        0.04s  
+  ✓ users can not authenticate with invalid password                     0.23s  
+  ✓ users can logout                                                     0.03s  
+
+   PASS  Tests\Feature\Auth\DemoAccountsTest
+  ✓ seeder creates exactly one account per role                          0.05s  
+  ✓ seeder is idempotent                                                 0.06s  
+  ✓ every role can log in and reaches the os shell                       0.09s  
+  ✓ guest is redirected to login                                         0.02s  
+  ✓ seeder refuses to run outside local and testing                      0.02s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                            0.03s  
+  ✓ email can be verified                                                0.03s  
+  ✓ email is not verified with invalid hash                              0.03s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.04s  
+  ✓ password can be confirmed                                            0.04s  
+  ✓ password is not confirmed with invalid password                      0.23s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                           0.02s  
+  ✓ reset password link can be requested                                 0.23s  
+  ✓ reset password screen can be rendered                                0.24s  
+  ✓ password can be reset with valid token                               0.24s  
+
+   PASS  Tests\Feature\Auth\RegistrationDisabledTest
+  ✓ registration screen is not available                                 0.02s  
+  ✓ nobody can register                                                  0.03s  
+
+   PASS  Tests\Feature\Bus\OutboxRelayTest
+  ✓ pending message becomes sent with the log transport                  0.03s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.04s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ guests are redirected to the login page                              0.02s  
+  ✓ authenticated users are sent to the os shell                         0.02s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ returns a successful response                                        0.02s  
+
+   PASS  Tests\Feature\Settings\PasswordUpdateTest
+  ✓ password can be updated                                              0.03s  
+  ✓ correct password must be provided to update password                 0.03s  
+
+   PASS  Tests\Feature\Settings\ProfileUpdateTest
+  ✓ profile page is displayed                                            0.03s  
+  ✓ profile information can be updated                                   0.04s  
+  ✓ email verification status is unchanged when the email address is un… 0.03s  
+  ✓ user can delete their account                                        0.03s  
+  ✓ correct password must be provided to delete account                  0.03s  
+
+   PASS  Tests\Feature\Simulations\StartSimulationSliceTest
+  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.05s  
+  ✓ viewer gets 403 and nothing is written                               0.03s  
+  ✓ guest gets 401                                                       0.02s  
+  ✓ outbox failure rolls back the run and the audit record               0.05s  
+  ✓ audit events are append only in the database                         0.05s  
+  ✓ a simulation row with another environment is rejected by the databa… 0.03s  
+
+  Tests:    103 passed (278 assertions)
+  Duration: 3.92s
+
+
+[1m== 6. Vue shell: vue-tsc --noEmit + npm run build[0m
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> build
+> vite build
+
+vite v6.1.1 building for production...
+transforming...
+Browserslist: browsers data (caniuse-lite) is 22 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 2025 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                                                         9.54 kB │ gzip:  1.07 kB
+public/build/assets/MemeOsShell-BqqE_ULh.css                                       4.86 kB │ gzip:  1.52 kB
+public/build/assets/app-Ctm5NWpM.css                                              69.03 kB │ gzip: 12.24 kB
+public/build/assets/TextLink.vue_vue_type_script_setup_true_lang-Ci884w66.js       0.52 kB │ gzip:  0.35 kB
+public/build/assets/VerifyEmail-D-uUTHZ0.js                                        1.38 kB │ gzip:  0.76 kB
+public/build/assets/ConfirmPassword-B5j1MUzS.js                                    1.50 kB │ gzip:  0.80 kB
+public/build/assets/Label.vue_vue_type_script_setup_true_lang-JJPH3Ftc.js          1.55 kB │ gzip:  0.82 kB
+public/build/assets/AuthLayout.vue_vue_type_script_setup_true_lang-D-rA_RGt.js     1.56 kB │ gzip:  0.82 kB
+public/build/assets/Dashboard-DKEKsPXE.js                                          1.75 kB │ gzip:  0.82 kB
+public/build/assets/ForgotPassword-_68P06kw.js                                     1.87 kB │ gzip:  0.96 kB
+public/build/assets/ResetPassword-nmq6DuWN.js                                      2.41 kB │ gzip:  0.94 kB
+public/build/assets/Progress-Dlh_rv2p.js                                           2.48 kB │ gzip:  1.14 kB
+public/build/assets/Layout.vue_vue_type_script_setup_true_lang-DGpg2Qy-.js         2.49 kB │ gzip:  1.18 kB
+public/build/assets/MemeOsShell.vue_vue_type_script_setup_true_lang-6BKJttdx.js    2.60 kB │ gzip:  1.35 kB
+public/build/assets/Appearance-4qNp4ASR.js                                         2.83 kB │ gzip:  1.23 kB
+public/build/assets/Register-asZubhbA.js                                           3.04 kB │ gzip:  1.15 kB
+public/build/assets/index-DDbNINSp.js                                              3.04 kB │ gzip:  1.56 kB
+public/build/assets/Password-BqGxY-wj.js                                           3.17 kB │ gzip:  1.18 kB
+public/build/assets/Login-hKn4WK5H.js                                              4.07 kB │ gzip:  1.80 kB
+public/build/assets/Section-CbwxyUfk.js                                            8.16 kB │ gzip:  3.23 kB
+public/build/assets/Profile-B9DXlo8q.js                                            8.46 kB │ gzip:  2.94 kB
+public/build/assets/transition-CY4cttbi.js                                        10.51 kB │ gzip:  4.14 kB
+public/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-BwZGd2xW.js     28.74 kB │ gzip:  7.45 kB
+public/build/assets/Welcome-CRvwe0er.js                                           47.25 kB │ gzip:  8.76 kB
+public/build/assets/AppLogoIcon.vue_vue_type_script_setup_true_lang-DVv_3Qi3.js  115.48 kB │ gzip: 36.34 kB
+public/build/assets/app-DRlKY4JU.js                                              239.94 kB │ gzip: 85.10 kB
+✓ built in 5.94s
+
+[1m== 7. Guardrails (secrets, determinism boundary, live execution flag)[0m
+
+[1m== 8. UI registry totals[0m
+   UI registry: live 1, partial 0, mock 36 of 37
+
+[32mVERIFY OK: 8 steps passed[0m
+EXIT=0
