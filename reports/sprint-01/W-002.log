@@ -1,0 +1,137 @@
+== W-002 evidence 2026-12-07T02:41:55Z
+
+   PASS  Tests\Unit\AI\TaskRouterTest
+  ✓ primary success
+  ✓ rate limit falls back and both attempts are recorded
+  ✓ classification policy skips a provider without calling it
+  ✓ secret data is never sent anywhere
+  ✓ unknown task and total outage raise ai exception only
+
+   PASS  Tests\Unit\Analytics\NumericGroundingTest
+  ✓ text using only fact numbers is grounded
+  ✓ invented rounded or recomputed numbers are reported
+  ✓ canonical forms
+  ✓ no numbers is grounded
+
+   PASS  Tests\Unit\Analytics\RunPlannerVectorsTest
+  ✓ matches reference with data set "disabled job never runs"
+  ✓ matches reference with data set "operator pause wins over a due schedule"
+  ✓ matches reference with data set "first run: last closed window"
+  ✓ matches reference with data set "already ran this window"
+  ✓ matches reference with data set "next window becomes due exactly at the boundary"
+  ✓ matches reference with data set "catchup=latest skips missed windows and counts them"
+  ✓ matches reference with data set "catchup=all replays oldest first"
+  ✓ matches reference with data set "overlap: previous run still active"
+  ✓ matches reference with data set "max concurrency 2 allows a second run"
+  ✓ matches reference with data set "offset schedule: before today's offset the newest closed window is yesterday's"
+  ✓ matches reference with data set "offset schedule: at the offset the window that just closed is due"
+  ✓ matches reference with data set "circuit open after 3 failures (60 s)"
+  ✓ matches reference with data set "circuit half-open after backoff"
+  ✓ matches reference with data set "backoff doubles per extra failure"
+  ✓ matches reference with data set "backoff is capped at backoff max s"
+  ✓ matches reference with data set "manual run bypasses the circuit"
+  ✓ matches reference with data set "manual run does not bypass pause"
+  ✓ matches reference with data set "manual run does not bypass overlap"
+  ✓ matches reference with data set "agent loop: first run"
+  ✓ matches reference with data set "agent loop: waits min interval after the previous finish"
+  ✓ matches reference with data set "agent loop: due again"
+  ✓ matches reference with data set "agent loop not due but the daily schedule of the same job is"
+  ✓ matches reference with data set " a i kill switch stops agents"
+  ✓ matches reference with data set " a i kill switch does not stop deterministic jobs"
+  ✓ matches reference with data set "budget: run cap reached"
+  ✓ matches reference with data set "budget: cost cap reached"
+  ✓ matches reference with data set "budget is checked only when something is due"
+  ✓ matches reference with data set "manual run is still budget-gated"
+  ✓ matches reference with data set "event trigger: coalesced into a debounce bucket"
+  ✓ matches reference with data set "event trigger: sub-subject matches"
+  ✓ matches reference with data set "event trigger: prefix without a dot does not match"
+  ✓ matches reference with data set "event for a job without event triggers"
+  ✓ matches reference with data set "tick ignores event triggers"
+  ✓ vector file is not empty
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    1.17s  
+
+   PASS  Tests\Unit\Risk\ExecutionGateTest
+  ✓ healthy paper order is allowed
+  ✓ each failed check blocks with data set "critical flag"
+  ✓ each failed check blocks with data set "unknown risk is not safe"
+  ✓ each failed check blocks with data set "route missing"
+  ✓ each failed check blocks with data set "stale quote"
+  ✓ each failed check blocks with data set "quote from future"
+  ✓ each failed check blocks with data set "below minimum"
+  ✓ each failed check blocks with data set "big numbers compare as integers"
+  ✓ each failed check blocks with data set "impact above limit"
+  ✓ each failed check blocks with data set "daily loss reached"
+  ✓ each failed check blocks with data set "exposure unknown"
+  ✓ each failed check blocks with data set "feed gap"
+  ✓ each failed check blocks with data set "clock drift"
+  ✓ each failed check blocks with data set "risk service down"
+  ✓ loss limit does not block reducing a position
+  ✓ live is blocked while the flag is off even with role and approval
+  ✓ live needs role and manual approval even when flag is on
+
+   PASS  Tests\Feature\Analytics\AnalyticsTickTest
+  ✓ one run per window the second tick adds nothing and the run succeed… 0.11s  
+  ✓ dry run writes nothing                                               0.05s  
+  ✓ live approve is denied even to the administrator                     0.04s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.04s  
+  ✓ users can authenticate using the login screen                        0.04s  
+  ✓ users can not authenticate with invalid password                     0.23s  
+  ✓ users can logout                                                     0.02s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                            0.03s  
+  ✓ email can be verified                                                0.03s  
+  ✓ email is not verified with invalid hash                              0.03s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.02s  
+  ✓ password can be confirmed                                            0.03s  
+  ✓ password is not confirmed with invalid password                      0.22s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                           0.02s  
+  ✓ reset password link can be requested                                 0.23s  
+  ✓ reset password screen can be rendered                                0.22s  
+  ✓ password can be reset with valid token                               0.23s  
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ registration screen can be rendered                                  0.02s  
+  ✓ new users can register                                               0.03s  
+
+   PASS  Tests\Feature\Bus\OutboxRelayTest
+  ✓ pending message becomes sent with the log transport                  0.03s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.03s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ guests are redirected to the login page                              0.02s  
+  ✓ authenticated users can visit the dashboard                          0.02s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ returns a successful response                                        0.02s  
+
+   PASS  Tests\Feature\Settings\PasswordUpdateTest
+  ✓ password can be updated                                              0.03s  
+  ✓ correct password must be provided to update password                 0.02s  
+
+   PASS  Tests\Feature\Settings\ProfileUpdateTest
+  ✓ profile page is displayed                                            0.02s  
+  ✓ profile information can be updated                                   0.03s  
+  ✓ email verification status is unchanged when the email address is un… 0.03s  
+  ✓ user can delete their account                                        0.03s  
+  ✓ correct password must be provided to delete account                  0.02s  
+
+   PASS  Tests\Feature\Simulations\StartSimulationSliceTest
+  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.04s  
+  ✓ viewer gets 403 and nothing is written                               0.03s  
+  ✓ guest gets 401                                                       0.02s  
+  ✓ outbox failure rolls back the run and the audit record               0.04s  
+  ✓ audit events are append only in the database                         0.03s  
+  ✓ a simulation row with another environment is rejected by the databa… 0.03s  
+
+  Tests:    98 passed (240 assertions)
+  Duration: 3.38s
+
