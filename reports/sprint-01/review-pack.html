@@ -63,8 +63,10 @@
     </div>
     <div class="sub" style="margin-top:8px">Домен віддає <b>спільний edge-проксі</b> хоста (<code>~/projects/_edge</code>,
       80/443). Наш застосунок — <code>127.0.0.1:8000</code>; у нашому compose немає сервісу <code>caddy</code>
-      і немає публікації 80/443 (<code>TEAM-RULES.md</code>). Резолвінг у Windows: <code>127.0.0.1 memeos.local</code>
-      + планова задача «MEME OS local site health» кожні 5 хв (<code>scripts/win/</code>).</div>
+      і немає публікації 80/443 (<code>TEAM-RULES.md</code>). Резолвінг у Windows — статичний рядок
+      <code>127.0.0.1 memeos.local</code> (ручний інструмент <code>scripts/win/local-hosts.ps1</code>,
+      без фонових задач). Усі довгограючі сервіси мають <code>restart: unless-stopped</code>, тому після
+      рестарту WSL стек піднімається сам.</div>
   </div>
 
   <h2>Стан блоків</h2>
@@ -112,6 +114,7 @@
       <tr><td>свій vhost</td><td><code>~/projects/_edge/sites/memeos.local.caddy</code> → <code>reverse_proxy 127.0.0.1:8000</code></td></tr>
       <tr><td>чужі домени не зламані</td><td><code>edge.sh check</code>: <code>memeos.local 200</code>, <code>muster.local 307</code>, <code>selfdev.local 307</code>; «unrecognized directive» у логах Caddy — 0</td></tr>
       <tr><td>CA</td><td>не створювали: том <code>mizh-svitamy_caddy-data</code>, уже довірений у Windows</td></tr>
+      <tr><td>стійкість до рестартів WSL</td><td><code>restart: unless-stopped</code> на всіх довгограючих сервісах; <code>nats-init</code> — одноразовий</td></tr>
     </tbody>
   </table>
   <div class="sub" style="margin-top:8px">Деталі — <a href="../../docs/ops/EDGE.md">docs/ops/EDGE.md</a>, <a href="EDGE.md">reports/sprint-01/EDGE.md</a>.</div>
@@ -163,7 +166,7 @@ bash scripts/e2e-sim.sh              # R-030a — на стабільному Do
       <tr><td>логи-докази</td><td><a href="verify.log">verify.log</a>, <a href="D-block.log">D-block.log</a>, по файлу на задачу</td></tr>
       <tr><td>скріншоти</td><td><a href="screens/">reports/sprint-01/screens/</a> — 13 екранів 1440×900 + block-b, preview</td></tr>
       <tr><td>звіт ліда</td><td><a href="../../docs/tasks/HANDOFF.md">docs/tasks/HANDOFF.md</a></td></tr>
-      <tr><td>інструменти домену</td><td><a href="../../scripts/win/local-hosts.ps1">scripts/win/local-hosts.ps1</a>, <a href="../../scripts/win/fix-memeos-local.cmd">fix-memeos-local.cmd</a>, <a href="../../scripts/win/register-memeos-health.ps1">register-memeos-health.ps1</a></td></tr>
+      <tr><td>інструменти домену (ручні)</td><td><a href="../../scripts/win/local-hosts.ps1">scripts/win/local-hosts.ps1</a>, <a href="../../scripts/win/fix-memeos-local.cmd">fix-memeos-local.cmd</a></td></tr>
       <tr><td>return-архів</td><td><code>reports/sprint-01/meme-os-return-S01-20261207.zip</code> (тимчасово в репозиторії)</td></tr>
     </tbody>
   </table>

@@ -34,6 +34,9 @@ services:
     # PostgreSQL with the TimescaleDB extension available. Hypertables are NOT created until
     # measured need (ADR-0003). Pin to a digest before staging (task I-020).
     image: timescale/timescaledb:latest-pg16
+    # WSL restarts periodically; without a restart policy the whole site answers 502 until someone
+    # brings the stack up by hand. Long-running services are restarted by Docker, one-shot tools are not.
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_DATABASE:-memeos}
       POSTGRES_USER: ${DB_USERNAME:-memeos}
@@ -50,11 +53,13 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
       - "127.0.0.1:6379:6379"
 
   nats:
     image: nats:2-alpine
+    restart: unless-stopped
     command: ["-js", "-sd", "/data", "-m", "8222"]
     ports:
       - "127.0.0.1:4222:4222"
@@ -90,6 +95,7 @@ services:
   web:
     <<: *web
     profiles: ["app"]
+    restart: unless-stopped
     # Task W-006: the container reports its own liveness every 10 s (heartbeat rule: >30 s = down).
     command: ["sh", "-c", "php artisan heartbeat:tick web >/dev/null 2>&1; (while true; do sleep 10; php artisan heartbeat:tick web >/dev/null 2>&1; done) & exec php artisan serve --host=0.0.0.0 --port=8000"]
     ports:
@@ -98,11 +104,13 @@ services:
   horizon:
     <<: *web
     profiles: ["app"]
+    restart: unless-stopped
     command: ["sh", "-c", "php artisan heartbeat:tick horizon >/dev/null 2>&1; (while true; do sleep 10; php artisan heartbeat:tick horizon >/dev/null 2>&1; done) & exec php artisan horizon"]
 
   reverb:
     <<: *web
     profiles: ["app"]
+    restart: unless-stopped
     command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
     ports:
       - "127.0.0.1:8080:8080"
@@ -123,6 +131,7 @@ services:
   bus-relay:
     <<: *web
     profiles: ["app"]
+    restart: unless-stopped
     environment:
       MEMEOS_CONTRACTS_PATH: /contracts
       MEMEOS_BUS_TRANSPORT: nats
@@ -131,6 +140,7 @@ services:
   # Task R-030a: the Rust engine in NATS mode - consumes sim.cmd.v1.start, publishes sim.evt.v1.*.
   sim-runner:
     profiles: ["app"]
+    restart: unless-stopped
     image: rust:1-bookworm
     working_dir: /workspace/services/rust
     volumes:
@@ -141,6 +151,10 @@ services:
       NATS_URL: nats://nats:4222
       SIM_DATASET_ROOT: /workspace
       MEMEOS_VERSION: "0.2.0"
+      # rust-toolchain.toml asks for rustfmt+clippy; the serve container only needs cargo run, and
+      # installing components inside the image loops on a rustup conflict. RUSTUP_TOOLCHAIN makes
+      # rustup ignore the toolchain file (tests still run with components via `make rust`).
+      RUSTUP_TOOLCHAIN: stable
     command: ["cargo", "run", "-q", "-p", "sim-runner", "--", "serve"]
     depends_on:
       nats:
@@ -150,6 +164,7 @@ services:
   bus-consumer:
     <<: *web
     profiles: ["app"]
+    restart: unless-stopped
     environment:
       MEMEOS_CONTRACTS_PATH: /contracts
       MEMEOS_BUS_TRANSPORT: nats
@@ -160,6 +175,7 @@ services:
   scheduler:
     <<: *web
     profiles: ["app"]
+    restart: unless-stopped
     command: ["sh", "-c", "php artisan heartbeat:tick scheduler >/dev/null 2>&1; exec php artisan schedule:work"]
 
   # JS toolchain (npm ci / vue-tsc / vite build). Separate from the PHP image on purpose:

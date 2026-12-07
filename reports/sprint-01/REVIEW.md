@@ -41,6 +41,9 @@ Laravel-бік: Rust `sim-runner serve` **написаний** (2 unit-тест�
 порти 80/443, `network_mode: host`). У нашому `docker-compose.yml` **немає** сервісу `caddy` і **немає**
 публікації 80/443 — це вимога `~/projects/_edge/TEAM-RULES.md`.
 
+* **стійкість до рестартів**: усі довгограючі сервіси мають `restart: unless-stopped` (postgres,
+  redis, nats, web, horizon, reverb, bus-relay, bus-consumer, scheduler, sim-runner); одноразовий
+  `nats-init` — без політики. Після рестарту WSL стек піднімається сам, без ручного `up -d`.
 * наш vhost: `~/projects/_edge/sites/memeos.local.caddy` → `reverse_proxy 127.0.0.1:8000`;
   це єдиний файл поза репозиторієм, який ми редагуємо; чужі `sites/*.caddy` не змінювалися;
 * наші порти (усі на 127.0.0.1): `8000` застосунок, `5432` Postgres, `6379` Redis, `4222/8222` NATS,
@@ -53,16 +56,17 @@ Laravel-бік: Rust `sim-runner serve` **написаний** (2 unit-тест�
 
 Windows має знати адресу локального домену. Стан і інструменти:
 
-* у `C:\Windows\System32\drivers\etc\hosts` — **окремий рядок на кожен домен**
+* у `C:\Windows\System32\drivers\etc\hosts` — **окремий статичний рядок на кожен домен**
   (`127.0.0.1 memeos.local`), тому резолвер повертає чистий A-запис саме для цього імені;
-* скрипт `scripts/win/local-hosts.ps1` (запуск — `scripts/win/fix-memeos-local.cmd`, потрібен UAC):
-  вибирає адресу (спершу localhost-релей WSL `127.0.0.1`, інакше поточний IP WSL), переписує **лише**
-  записи про `memeos.local` (чужі домени в тих самих рядках зберігаються), пише через тимчасовий файл
-  із резервною копією, скидає DNS-кеш, друкує перевірку; `-DryRun` — безпечний прогін без запису;
-* планова задача Windows **«MEME OS local site health»** — кожні 5 хв перевіряє домен і за потреби
-  лікує свій рядок у hosts (реєстрація — `scripts/win/register-memeos-health.ps1` у підвищеному
-  PowerShell). Останній прогін: `result=0`, `https://memeos.local/login → 200`, лог
-  `memeos-health.log`;
+* жодних фонових перевірок для цього не потрібно: адреса `127.0.0.1` не залежить від того,
+  який IP отримала WSL після чергового рестарту — трафік іде через localhost-релей WSL, і
+  зміна IP на цей шлях не впливає;
+* ручний інструмент: `scripts/win/local-hosts.ps1` (запуск — `scripts/win/fix-memeos-local.cmd`,
+  один UAC): вибирає адресу (спершу `127.0.0.1`, інакше поточний IP WSL), переписує **лише** записи
+  про `memeos.local` (чужі домени в тих самих рядках зберігаються), пише через тимчасовий файл із
+  резервною копією, скидає DNS-кеш і друкує перевірку; `-DryRun` — безпечний прогін без запису;
+* **планових задач ми не створюємо**: `powershell.exe` у плановій задачі показує консольне вікно
+  щоразу (навіть із `-WindowStyle Hidden`), а періодична перевірка тут не потрібна;
 * перевірка вручну: `ping memeos.local` → `127.0.0.1`, `curl -k https://memeos.local/login` → `200`.
 
 ---
@@ -197,7 +201,7 @@ Simulation Lab → «Run sample replay» (видно лише Analyst+); Operati
 | логи-докази (по файлу на задачу) | `reports/sprint-01/*.log` (+ `verify.log`, `D-block.log`) |
 | скріншоти | `reports/sprint-01/screens/` (13 екранів 1440×900), `screens/block-b/`, `screens/preview/` |
 | інфраструктура домену | `docs/ops/EDGE.md`, `reports/sprint-01/EDGE.md` |
-| інструменти резолвінгу в Windows | `scripts/win/local-hosts.ps1`, `fix-memeos-local.cmd`, `register-memeos-health.ps1` |
+| інструменти резолвінгу в Windows (ручні, без фонових задач) | `scripts/win/local-hosts.ps1`, `fix-memeos-local.cmd` |
 | звіт ліда (рішення, зупинки, захищені шляхи) | `docs/tasks/HANDOFF.md` |
 | return-архів снапшота | `reports/sprint-01/meme-os-return-S01-20261207.zip` (у репозиторії тимчасово, приберемо після завершення проєкту) |
 | git | `origin/sprint-01`, тег `sprint-01/done` |
