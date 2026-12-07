@@ -55,26 +55,47 @@ final class ResourceContractTest extends TestCase
         return $this->registry()->fixtureData($key);
     }
 
-    /** Structural fingerprint: same key sets, scalars compared by type only. */
-    private function shape(mixed $value): mixed
+    /**
+     * Structural parity per WIDGETS.md rule 3: the same key sets (columns included), but a live scalar may
+     * be `null` ("unknown" is legal, a missing column is not) and an empty row list is allowed.
+     */
+    private function sameShape(mixed $fixture, mixed $live): bool
     {
-        if (is_array($value)) {
-            if ($value === []) {
-                return [];
-            }
-            if (array_is_list($value)) {
-                return [$this->shape($value[0])];
-            }
-            ksort($value);
-            $out = [];
-            foreach ($value as $k => $v) {
-                $out[$k] = $this->shape($v);
-            }
-
-            return $out;
+        if (is_array($fixture) !== is_array($live)) {
+            return false;
         }
 
-        return is_null($value) ? 'null' : gettype($value);
+        if (! is_array($fixture)) {
+            return true; // scalars and nulls are interchangeable here
+        }
+
+        if ($fixture === [] || $live === []) {
+            return true; // an empty list (no rows yet) is allowed
+        }
+
+        if (array_is_list($fixture) || array_is_list($live)) {
+            if (! array_is_list($fixture) || ! array_is_list($live)) {
+                return false;
+            }
+
+            return $this->sameShape($fixture[0], $live[0]);
+        }
+
+        $fixtureKeys = array_keys($fixture);
+        $liveKeys = array_keys($live);
+        sort($fixtureKeys);
+        sort($liveKeys);
+        if ($fixtureKeys !== $liveKeys) {
+            return false;
+        }
+
+        foreach ($fixtureKeys as $key) {
+            if (! $this->sameShape($fixture[$key], $live[$key])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -155,9 +176,8 @@ final class ResourceContractTest extends TestCase
             $this->assertEquals($fixture, $body['data'], "{$key}: a mock resource must serve its fixture unchanged");
             $this->assertNull($body['meta']['as_of'], "{$key}: dummy data has no observation time");
         } else {
-            $this->assertSame(
-                $this->shape($fixture),
-                $this->shape($body['data']),
+            $this->assertTrue(
+                $this->sameShape($fixture, $body['data']),
                 "{$key}: a {$res['status']} endpoint must keep the fixture's key structure (WIDGETS.md rule 3)"
             );
         }

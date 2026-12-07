@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Shared\Bus\BusTransport;
+use App\Domain\Ui\Handlers\HeartbeatRecorder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -27,6 +28,9 @@ final class BusRelayCommand extends Command
         $maxAttempts = (int) config('memeos.bus.max_attempts', 10);
 
         do {
+            // Task W-006: this process reports its own liveness; the reader treats >30 s as down.
+            $this->heartbeat();
+
             $processed = DB::transaction(function () use ($transport, $batch, $maxAttempts): int {
                 $rows = DB::table('outbox_messages')
                     ->where('status', 'pending')
@@ -64,5 +68,21 @@ final class BusRelayCommand extends Command
         } while (true);
 
         return self::SUCCESS;
+    }
+
+    private function heartbeat(): void
+    {
+        try {
+            app(HeartbeatRecorder::class)->record([
+                'service' => 'bus-relay',
+                'instance' => gethostname() ?: 'container',
+                'version' => trim((string) @file_get_contents(base_path('../VERSION'))) ?: 'dev',
+                'status' => 'ok',
+                'at_us' => (int) (microtime(true) * 1_000_000),
+                'details' => null,
+            ]);
+        } catch (Throwable) {
+            // A heartbeat must never stop the relay.
+        }
     }
 }

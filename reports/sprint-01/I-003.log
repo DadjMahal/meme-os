@@ -1,0 +1,66 @@
+== I-003 evidence 2026-12-07T03:00:52Z
+-- run 1
+nats-init: applying /contracts/nats/streams.json -> nats://nats:4222
+  updated stream MARKET_EVENTS [market.events.v1.>]
+  updated stream SIM_COMMANDS [sim.cmd.v1.>]
+  updated stream SIM_EVENTS [sim.evt.v1.>]
+  updated stream RESEARCH_TASKS [research.task.v1.>]
+  updated stream RESEARCH_RESULTS [research.result.v1.>]
+  updated stream SYSTEM [sys.health.v1.>]
+  updated stream DLQ [dlq.>]
+nats-init: streams now on the server:
+╭───────────────────────────────────────────────────────────────────────────────────────╮
+│                                        Streams                                        │
+├──────────────────┬─────────────┬─────────────────────┬──────────┬──────┬──────────────┤
+│ Name             │ Description │ Created             │ Messages │ Size │ Last Message │
+├──────────────────┼─────────────┼─────────────────────┼──────────┼──────┼──────────────┤
+│ DLQ              │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+│ MARKET_EVENTS    │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+│ RESEARCH_RESULTS │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+│ RESEARCH_TASKS   │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+│ SIM_COMMANDS     │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+│ SIM_EVENTS       │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+│ SYSTEM           │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+╰──────────────────┴─────────────┴─────────────────────┴──────────┴──────┴──────────────╯
+
+
+nats-init: done
+-- run 2 (idempotent: no config change)
+nats-init: applying /contracts/nats/streams.json -> nats://nats:4222
+  updated stream MARKET_EVENTS [market.events.v1.>]
+  updated stream SIM_COMMANDS [sim.cmd.v1.>]
+  updated stream SIM_EVENTS [sim.evt.v1.>]
+  updated stream RESEARCH_TASKS [research.task.v1.>]
+  updated stream RESEARCH_RESULTS [research.result.v1.>]
+  updated stream SYSTEM [sys.health.v1.>]
+  updated stream DLQ [dlq.>]
+nats-init: streams now on the server:
+╭───────────────────────────────────────────────────────────────────────────────────────╮
+│                                        Streams                                        │
+├──────────────────┬─────────────┬─────────────────────┬──────────┬──────┬──────────────┤
+│ Name             │ Description │ Created             │ Messages │ Size │ Last Message │
+├──────────────────┼─────────────┼─────────────────────┼──────────┼──────┼──────────────┤
+│ DLQ              │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+│ MARKET_EVENTS    │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+│ RESEARCH_RESULTS │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+│ RESEARCH_TASKS   │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+│ SIM_COMMANDS     │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+│ SIM_EVENTS       │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+│ SYSTEM           │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+╰──────────────────┴─────────────┴─────────────────────┴──────────┴──────┴──────────────╯
+
+
+nats-init: done
+-- SIM_COMMANDS config vs contract (workqueue -> retention workqueue, dedupe 600s)
+{
+  "subjects": [
+    "sim.cmd.v1.>"
+  ],
+  "retention": "workqueue",
+  "duplicate_window": 600000000000,
+  "storage": "file"
+}
+-- guardrail: a stream covering exec.> is refused
+nats-init: applying /tmp/bad.json -> nats://nats:4222
+FATAL: a stream in /tmp/bad.json covers the reserved subject exec.> (ADR-0008)
+expected-failure

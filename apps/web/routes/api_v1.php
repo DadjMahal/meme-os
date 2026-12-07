@@ -5,7 +5,9 @@ declare(strict_types=1);
 
 use App\Domain\Ui\ResourceRegistry;
 use App\Http\Controllers\Api\V1\AnalyticsController;
+use App\Http\Controllers\Api\V1\OpsController;
 use App\Http\Controllers\Api\V1\SimulationController;
+use App\Http\Controllers\Api\V1\SystemController;
 use App\Http\Controllers\Api\V1\SystemHealthController;
 use App\Http\Controllers\Api\V1\UiResourceController;
 use App\Http\Middleware\AssignRequestContext;
@@ -28,6 +30,20 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
 
     Route::post('/simulations', [SimulationController::class, 'store']);
     Route::get('/simulations/{simulation}', [SimulationController::class, 'show'])->whereUuid('simulation');
+
+    // S-001: the Simulation Lab table (last 50 runs) and the one-click sample replay.
+    Route::get('/simulations', [SystemController::class, 'simulations']);
+    Route::post('/simulations/sample', [SystemController::class, 'startSample']);
+
+    // W-006: heartbeats -> live system screens.
+    Route::get('/system/pulse', [SystemController::class, 'pulse']);
+    Route::get('/system/services', [SystemController::class, 'services']);
+
+    // AN-002 / W-007 / W-008: live analytics, audit and operations screens.
+    Route::get('/analytics/runs', [OpsController::class, 'analyticsRuns']);
+    Route::get('/ops/audit-log', [OpsController::class, 'auditLog']);
+    Route::get('/ops/kill-switch', [OpsController::class, 'killSwitch']);
+    Route::post('/ops/ai-pause', [OpsController::class, 'aiPause']);
 
     // Analytics plane (ADR-0010)
     Route::get('/analytics/jobs', [AnalyticsController::class, 'jobs']);

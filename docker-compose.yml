@@ -90,14 +90,15 @@ services:
   web:
     <<: *web
     profiles: ["app"]
-    command: ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+    # Task W-006: the container reports its own liveness every 10 s (heartbeat rule: >30 s = down).
+    command: ["sh", "-c", "php artisan heartbeat:tick web >/dev/null 2>&1; (while true; do sleep 10; php artisan heartbeat:tick web >/dev/null 2>&1; done) & exec php artisan serve --host=0.0.0.0 --port=8000"]
     ports:
       - "127.0.0.1:8000:8000"
 
   horizon:
     <<: *web
     profiles: ["app"]
-    command: ["php", "artisan", "horizon"]
+    command: ["sh", "-c", "php artisan heartbeat:tick horizon >/dev/null 2>&1; (while true; do sleep 10; php artisan heartbeat:tick horizon >/dev/null 2>&1; done) & exec php artisan horizon"]
 
   reverb:
     <<: *web
@@ -106,17 +107,42 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
 
+  # Task I-003: one-shot JetStream topology job. Idempotent; refuses to create anything under exec.>.
+  nats-init:
+    image: natsio/nats-box:latest
+    profiles: ["app", "tools"]
+    depends_on:
+      nats:
+        condition: service_started
+    volumes:
+      - ./contracts:/contracts:ro
+      - ./scripts:/scripts:ro
+    entrypoint: ["sh", "/scripts/nats-init.sh"]
+
+  # Task W-004: the outbox relay publishes to JetStream and waits for the ack.
   bus-relay:
     <<: *web
     profiles: ["app"]
+    environment:
+      MEMEOS_CONTRACTS_PATH: /contracts
+      MEMEOS_BUS_TRANSPORT: nats
     command: ["php", "artisan", "bus:relay"]
+
+  # Task W-005: incoming messages (sim events, research results, heartbeats) -> inbox -> owning module.
+  bus-consumer:
+    <<: *web
+    profiles: ["app"]
+    environment:
+      MEMEOS_CONTRACTS_PATH: /contracts
+      MEMEOS_BUS_TRANSPORT: nats
+    command: ["php", "artisan", "bus:consume"]
 
   # Heartbeat of the continuous analytics plane: runs `analytics:tick` every minute (ADR-0010).
   # Stopping this container stops ALL recurring analysis and nothing else.
   scheduler:
     <<: *web
     profiles: ["app"]
-    command: ["php", "artisan", "schedule:work"]
+    command: ["sh", "-c", "php artisan heartbeat:tick scheduler >/dev/null 2>&1; exec php artisan schedule:work"]
 
   # JS toolchain (npm ci / vue-tsc / vite build). Separate from the PHP image on purpose:
   # the Laravel dev image stays small and Node is only needed to build assets (tasks F-001, I-002).

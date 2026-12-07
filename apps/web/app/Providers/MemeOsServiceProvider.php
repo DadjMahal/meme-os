@@ -12,6 +12,7 @@ use App\Domain\Identity\Role;
 use App\Domain\Risk\ExecutionGate;
 use App\Domain\Shared\Bus\BusTransport;
 use App\Domain\Shared\Bus\LogBusTransport;
+use App\Domain\Shared\Bus\NatsBusTransport;
 use App\Domain\Shared\RequestContext;
 use App\Domain\Ui\ResourceRegistry;
 use Illuminate\Console\Scheduling\Schedule;
@@ -38,7 +39,13 @@ final class MemeOsServiceProvider extends ServiceProvider
         $this->app->bind(BusTransport::class, static function (): BusTransport {
             return match (config('memeos.bus.transport')) {
                 'log' => new LogBusTransport(),
-                // 'nats' => task W-004 (NatsBusTransport: publish + wait for JetStream ack)
+                // Task W-004: publish to JetStream and wait for the ack (the relay retries on failure).
+                'nats' => new NatsBusTransport(
+                    url: (string) config('memeos.bus.nats_url'),
+                    // How long the relay waits for the JetStream ack before treating the publish as failed.
+                    timeoutSeconds: (float) env('NATS_ACK_TIMEOUT_S', 2.0),
+                    clientName: (string) config('memeos.bus.producer'),
+                ),
                 default => throw new RuntimeException('Unsupported MEMEOS_BUS_TRANSPORT.'),
             };
         });
@@ -60,6 +67,9 @@ final class MemeOsServiceProvider extends ServiceProvider
         if (config('memeos.analytics.tick_enabled') === true) {
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
                 $schedule->command('analytics:tick')->everyMinute()->withoutOverlapping(5)->runInBackground();
+                // Task W-006: the heartbeat rule is "older than 30 s = down", so the scheduler reports itself
+                // far more often than once a minute. web/horizon/bus-* report from their own containers.
+                $schedule->command('heartbeat:tick scheduler')->everyTenSeconds();
             });
         }
 

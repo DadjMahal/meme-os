@@ -295,7 +295,7 @@
       "path": "/system/pulse",
       "widget": "stat_tiles",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 0,
       "task": "W-006",
       "fixture": "system.pulse.json"
@@ -304,7 +304,7 @@
       "path": "/system/services",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 0,
       "task": "W-006",
       "fixture": "system.services.json"
@@ -457,7 +457,7 @@
       "path": "/simulations",
       "widget": "table",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 3,
       "task": "S-001",
       "fixture": "simulations.runs.json"
@@ -574,7 +574,7 @@
       "path": "/ops/audit-log",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 0,
       "task": "W-007",
       "fixture": "ops.audit_log.json"
@@ -583,7 +583,7 @@
       "path": "/ops/kill-switch",
       "widget": "kv",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 0,
       "task": "W-008",
       "fixture": "ops.kill_switch.json"
@@ -601,7 +601,7 @@
       "path": "/analytics/runs",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 0,
       "task": "AN-002",
       "fixture": "analytics.runs.json"

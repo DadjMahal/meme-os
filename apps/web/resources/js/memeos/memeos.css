@@ -61,3 +61,11 @@
 .mo-state.error{color:var(--bad)}
 .mo-state.denied{color:var(--warn,#b58900)}
 @media (max-width:900px){.mo-app{grid-template-columns:1fr}.mo-side{position:static;height:auto}.mo-w{grid-column:span 12!important}}
+/* Section actions (tasks S-001 "Run sample replay", W-008 "AI pause"): one row above the widget grid. */
+.mo-actions{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.mo-btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:var(--panel,#161b22);color:inherit;cursor:pointer}
+.mo-btn:hover:not(:disabled){border-color:var(--accent,#58a6ff)}
+.mo-btn:disabled{opacity:.6;cursor:progress}
+.mo-btn.primary{background:var(--accent,#1f6feb);border-color:var(--accent,#1f6feb);color:#fff}
+.mo-action-note{font-size:12px;color:var(--mute)}
+.mo-action-note.error{color:var(--bad)}
