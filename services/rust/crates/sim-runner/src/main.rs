@@ -1,8 +1,14 @@
 //! sim-runner: thin shell around `sim-core`.
 //!
-//! Phase 0: file mode only  ->  `sim-runner <events.jsonl> <run-config.json>` prints RunResult JSON.
-//! Phase 3 (task R-030): NATS mode - consume `sim.cmd.v1.start`, load dataset, publish
-//! `sim.evt.v1.<run_id>.*`, write paper_orders/paper_fills. All I/O lives here, never in sim-core.
+//! Two modes:
+//!   `sim-runner <events.jsonl> <run-config.json>`  file mode: prints RunResult JSON (Phase 0)
+//!   `sim-runner serve`                             NATS mode (task R-030a): consume `sim.cmd.v1.start`
+//!                                                  from JetStream, publish `sim.evt.v1.<run_id>.*`,
+//!                                                  report a heartbeat every 10 s.
+//!
+//! All I/O lives here (never in sim-core); paper_orders/paper_fills persistence stays in R-030 (Phase 3).
+
+mod nats;
 
 use std::io::BufRead;
 use std::process::ExitCode;
@@ -31,8 +37,20 @@ fn run(events_path: &str, cfg_path: &str) -> Result<(), Box<dyn std::error::Erro
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
+
+    if args.len() == 2 && args[1] == "serve" {
+        return match nats::serve() {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("sim-runner serve failed: {}", e);
+                ExitCode::FAILURE
+            }
+        };
+    }
+
     if args.len() != 3 {
         eprintln!("usage: sim-runner <events.jsonl> <run-config.json>");
+        eprintln!("       sim-runner serve");
         return ExitCode::from(2);
     }
     match run(&args[1], &args[2]) {

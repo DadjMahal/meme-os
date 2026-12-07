@@ -128,6 +128,24 @@ services:
       MEMEOS_BUS_TRANSPORT: nats
     command: ["php", "artisan", "bus:relay"]
 
+  # Task R-030a: the Rust engine in NATS mode - consumes sim.cmd.v1.start, publishes sim.evt.v1.*.
+  sim-runner:
+    profiles: ["app"]
+    image: rust:1-bookworm
+    working_dir: /workspace/services/rust
+    volumes:
+      - .:/workspace
+      - cargo-registry:/usr/local/cargo/registry
+      - rust-target:/workspace/services/rust/target
+    environment:
+      NATS_URL: nats://nats:4222
+      SIM_DATASET_ROOT: /workspace
+      MEMEOS_VERSION: "0.2.0"
+    command: ["cargo", "run", "-q", "-p", "sim-runner", "--", "serve"]
+    depends_on:
+      nats:
+        condition: service_started
+
   # Task W-005: incoming messages (sim events, research results, heartbeats) -> inbox -> owning module.
   bus-consumer:
     <<: *web

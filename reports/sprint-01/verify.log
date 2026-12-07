@@ -1,28 +1,28 @@
-== make verify 2026-12-07T05:42:35Z
+== make verify (final, 2026-12-07T07:09:48Z)
 
 [1m== 1. Python reference model (tests/test_*.py)[0m
 ...............................................
 ----------------------------------------------------------------------
-Ran 47 tests in 3.076s
+Ran 47 tests in 3.019s
 
 OK
-/tmp/tmpfi6p7so9/lead/meme-os-v0.1.0-full-D.zip: 4 files
-/tmp/tmpfi6p7so9/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmpqqawrbbk/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpqqawrbbk/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
 updated          a.txt
 updated          b.txt
 added            new.txt
 deleted          gone.txt
 patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
 patch 002: {'same': 3}
-/tmp/tmp054z_5pv/lead/meme-os-v0.1.0-full-D.zip: 4 files
-/tmp/tmp054z_5pv/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmpfwrwpr97/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpfwrwpr97/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
 updated          a.txt
 updated          b.txt
 added            new.txt
 deleted          gone.txt
 DRY RUN patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
-/tmp/tmp44kxmi4h/lead/meme-os-v0.1.0-full-D.zip: 4 files
-/tmp/tmp44kxmi4h/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp449evle5/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp449evle5/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
 CONFLICT         a.txt
 updated          b.txt
 added            new.txt
@@ -31,11 +31,11 @@ patch 002: {'CONFLICT': 1, 'CONFLICT-delete': 1, 'added': 1, 'updated': 1}
 2 conflict(s): merge each <file>.incoming-002 by hand, delete it, and list the merge in docs/tasks/HANDOFF.md
 unresolved patch conflicts, merge them first:
   a.txt.incoming-002
-/tmp/tmpptoa58px/lead/meme-os-v0.1.0-full-D.zip: 4 files
-/tmp/tmpptoa58px/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
-/tmp/tmpdixxgv6r/lead/meme-os-v0.1.0-full-D.zip: 4 files
-/tmp/tmpdixxgv6r/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
-/tmp/tmpdixxgv6r/asst/meme-os-return-001-D.zip: 5 files (vendor/, node_modules/, target/, storage/, .env and key material are never included)
+/tmp/tmpalo4k6ro/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpalo4k6ro/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmpt96ov4k4/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpt96ov4k4/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmpt96ov4k4/asst/meme-os-return-001-D.zip: 5 files (vendor/, node_modules/, target/, storage/, .env and key material are never included)
 
 [1m== 2. Fixtures are deterministic and committed[0m
 
@@ -55,7 +55,8 @@ warning: unused dependency `serde_json`
   = note: `cargo::unused_dependencies` is set to `warn` by default
 help: consider removing the dependency on `serde_json`
 warning: `ingestor` (manifest) generated 1 warning
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+   Compiling sim-runner v0.1.0 (/workspace/services/rust/crates/sim-runner)
 warning: unused dependency `serde_json`
  --> crates/ingestor/Cargo.toml:8:1
   |
@@ -65,7 +66,7 @@ warning: unused dependency `serde_json`
   = note: `cargo::unused_dependencies` is set to `warn` by default
 help: consider removing the dependency on `serde_json`
 warning: `ingestor` (manifest) generated 1 warning
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
      Running unittests src/main.rs (target/debug/build/ingestor/d3b4cc301339da60/out/ingestor-d3b4cc301339da60)
 
 running 0 tests
@@ -85,19 +86,21 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 7 tests
 test fill::tests::splitmix_known_value ... ok
 test fill::tests::matches_reference_vectors ... ok
-test replay::tests::budget_below_order_size_is_rejected_not_silently_resized ... ok
 test replay::tests::quote_is_taken_at_arrival_not_at_signal ... ok
-test replay::tests::same_dataset_and_config_give_identical_result ... ok
+test replay::tests::budget_below_order_size_is_rejected_not_silently_resized ... ok
 test replay::tests::added_delay_changes_the_fill_in_a_rising_market ... ok
+test replay::tests::same_dataset_and_config_give_identical_result ... ok
 test replay::tests::orphaned_snapshot_is_not_market_truth ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/main.rs (target/debug/build/sim-runner/0dfc462b195d17cc/out/sim_runner-0dfc462b195d17cc)
+     Running unittests src/main.rs (target/debug/build/sim-runner/69d28aa400ac0411/out/sim_runner-69d28aa400ac0411)
 
-running 0 tests
+running 2 tests
+test nats::tests::dataset_ref_outside_the_allowed_roots_is_rejected ... ok
+test nats::tests::sim_event_payload_matches_the_shared_examples ... ok
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
    Doc-tests meme_contracts
 
@@ -128,8 +131,8 @@ info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install d
    result_hash sample-replay: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
 
 [1m== 5. Laravel: php artisan test (PostgreSQL)[0m
- Container memeos-postgres-1  Running
  Container memeos-nats-1  Running
+ Container memeos-postgres-1  Running
  Container memeos-redis-1  Running
 
    PASS  Tests\Unit\AI\TaskRouterTest
@@ -140,13 +143,13 @@ info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install d
   ✓ unknown task and total outage raise ai exception only
 
    PASS  Tests\Unit\Analytics\NumericGroundingTest
-  ✓ text using only fact numbers is grounded                             0.03s  
+  ✓ text using only fact numbers is grounded                             0.01s  
   ✓ invented rounded or recomputed numbers are reported
   ✓ canonical forms
   ✓ no numbers is grounded
 
    PASS  Tests\Unit\Analytics\RunPlannerVectorsTest
-  ✓ matches reference with data set "disabled job never runs"            0.01s  
+  ✓ matches reference with data set "disabled job never runs"
   ✓ matches reference with data set "operator pause wins over a due schedule"
   ✓ matches reference with data set "first run: last closed window"
   ✓ matches reference with data set "already ran this window"
@@ -182,7 +185,7 @@ info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install d
   ✓ vector file is not empty
 
    PASS  Tests\Unit\ExampleTest
-  ✓ that true is true                                                    2.24s  
+  ✓ that true is true                                                    1.27s  
 
    PASS  Tests\Unit\Risk\ExecutionGateTest
   ✓ healthy paper order is allowed
@@ -204,147 +207,147 @@ info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install d
   ✓ live needs role and manual approval even when flag is on
 
    PASS  Tests\Feature\Analytics\AnalyticsTickTest
-  ✓ one run per window the second tick adds nothing and the run succeed… 0.22s  
-  ✓ dry run writes nothing                                               0.07s  
-  ✓ live approve is denied even to the administrator                     0.06s  
+  ✓ one run per window the second tick adds nothing and the run succeed… 0.13s  
+  ✓ dry run writes nothing                                               0.06s  
+  ✓ live approve is denied even to the administrator                     0.05s  
 
    PASS  Tests\Feature\Auth\AuthenticationTest
-  ✓ login screen can be rendered                                         0.07s  
-  ✓ users can authenticate using the login screen                        0.05s  
+  ✓ login screen can be rendered                                         0.05s  
+  ✓ users can authenticate using the login screen                        0.04s  
   ✓ users can not authenticate with invalid password                     0.23s  
   ✓ users can logout                                                     0.03s  
 
    PASS  Tests\Feature\Auth\DemoAccountsTest
-  ✓ seeder creates exactly one account per role                          0.05s  
-  ✓ seeder is idempotent                                                 0.05s  
-  ✓ every role can log in and reaches the os shell                       0.09s  
-  ✓ guest is redirected to login                                         0.03s  
+  ✓ seeder creates exactly one account per role                          0.04s  
+  ✓ seeder is idempotent                                                 0.04s  
+  ✓ every role can log in and reaches the os shell                       0.07s  
+  ✓ guest is redirected to login                                         0.02s  
   ✓ seeder refuses to run outside local and testing                      0.02s  
 
    PASS  Tests\Feature\Auth\EmailVerificationTest
-  ✓ email verification screen can be rendered                            0.04s  
-  ✓ email can be verified                                                0.04s  
-  ✓ email is not verified with invalid hash                              0.04s  
+  ✓ email verification screen can be rendered                            0.03s  
+  ✓ email can be verified                                                0.03s  
+  ✓ email is not verified with invalid hash                              0.03s  
 
    PASS  Tests\Feature\Auth\PasswordConfirmationTest
-  ✓ confirm password screen can be rendered                              0.03s  
+  ✓ confirm password screen can be rendered                              0.02s  
   ✓ password can be confirmed                                            0.03s  
-  ✓ password is not confirmed with invalid password                      0.23s  
+  ✓ password is not confirmed with invalid password                      0.22s  
 
    PASS  Tests\Feature\Auth\PasswordResetTest
-  ✓ reset password link screen can be rendered                           0.03s  
+  ✓ reset password link screen can be rendered                           0.02s  
   ✓ reset password link can be requested                                 0.23s  
   ✓ reset password screen can be rendered                                0.23s  
-  ✓ password can be reset with valid token                               0.31s  
+  ✓ password can be reset with valid token                               0.24s  
 
    PASS  Tests\Feature\Auth\RegistrationDisabledTest
-  ✓ registration screen is not available                                 0.03s  
-  ✓ nobody can register                                                  0.03s  
+  ✓ registration screen is not available                                 0.02s  
+  ✓ nobody can register                                                  0.02s  
 
    PASS  Tests\Feature\Bus\NatsBusTransportTest
-  ✓ the same nats msg id twice is stored once                            0.05s  
-  ✓ publish fails when nats is unreachable and the outbox row survives   0.05s  
+  ✓ the same nats msg id twice is stored once                            0.02s  
+  ✓ publish fails when nats is unreachable and the outbox row survives   0.04s  
 
    PASS  Tests\Feature\Bus\OutboxRelayTest
-  ✓ pending message becomes sent with the log transport                  0.04s  
-  ✓ a failing transport retries with backoff and then marks the row fai… 0.05s  
+  ✓ pending message becomes sent with the log transport                  0.03s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.04s  
 
    PASS  Tests\Feature\Bus\ResearchResultHandlerTest
-  ✓ ok marks the run succeeded with metrics                              0.04s  
-  ✓ error expired and unknown task all fail with a reason                0.05s  
-  ✓ unknown and finished runs are left alone                             0.03s  
-  ✓ repeated delivery does not flip a finished run                       0.04s  
+  ✓ ok marks the run succeeded with metrics                              0.03s  
+  ✓ error expired and unknown task all fail with a reason                0.04s  
+  ✓ unknown and finished runs are left alone                             0.02s  
+  ✓ repeated delivery does not flip a finished run                       0.03s  
 
    PASS  Tests\Feature\Bus\SimEventInboxTest
-  ✓ the same envelope twice has one effect                               0.05s  
-  ✓ completed stores the engine result and failed stores the error       0.05s  
-  ✓ a late accepted event never pulls a completed run back               0.05s  
+  ✓ the same envelope twice has one effect                               0.03s  
+  ✓ completed stores the engine result and failed stores the error       0.04s  
+  ✓ a late accepted event never pulls a completed run back               0.03s  
   ✓ an invalid payload becomes a dlq row and is not applied              0.04s  
-  ✓ every bus example is handled without an exception                    0.10s  
+  ✓ every bus example is handled without an exception                    0.05s  
 
    PASS  Tests\Feature\DashboardTest
-  ✓ guests are redirected to the login page                              0.03s  
-  ✓ authenticated users are sent to the os shell                         0.03s  
+  ✓ guests are redirected to the login page                              0.02s  
+  ✓ authenticated users are sent to the os shell                         0.02s  
 
    PASS  Tests\Feature\ExampleTest
-  ✓ returns a successful response                                        0.04s  
+  ✓ returns a successful response                                        0.02s  
 
    PASS  Tests\Feature\Ops\LiveResourcesTest
-  ✓ simulations table is live and role gated                             0.07s  
-  ✓ analytics runs reflect the planner ledger                            0.09s  
-  ✓ audit log needs operations manage and carries no secrets             0.05s  
-  ✓ kill switch is live and the ai pause is audited                      0.05s  
-  ✓ an unreadable flag is reported as paused                             0.04s  
-  ✓ system pulse and services report heartbeat states                    0.09s  
+  ✓ simulations table is live and role gated                             0.05s  
+  ✓ analytics runs reflect the planner ledger                            0.07s  
+  ✓ audit log needs operations manage and carries no secrets             0.04s  
+  ✓ kill switch is live and the ai pause is audited                      0.04s  
+  ✓ an unreadable flag is reported as paused                             0.03s  
+  ✓ system pulse and services report heartbeat states                    0.06s  
 
    PASS  Tests\Feature\Settings\PasswordUpdateTest
-  ✓ password can be updated                                              0.05s  
-  ✓ correct password must be provided to update password                 0.04s  
+  ✓ password can be updated                                              0.03s  
+  ✓ correct password must be provided to update password                 0.02s  
 
    PASS  Tests\Feature\Settings\ProfileUpdateTest
-  ✓ profile page is displayed                                            0.04s  
-  ✓ profile information can be updated                                   0.05s  
-  ✓ email verification status is unchanged when the email address is un… 0.04s  
-  ✓ user can delete their account                                        0.05s  
-  ✓ correct password must be provided to delete account                  0.04s  
+  ✓ profile page is displayed                                            0.03s  
+  ✓ profile information can be updated                                   0.03s  
+  ✓ email verification status is unchanged when the email address is un… 0.03s  
+  ✓ user can delete their account                                        0.03s  
+  ✓ correct password must be provided to delete account                  0.02s  
 
    PASS  Tests\Feature\Simulations\StartSimulationSliceTest
-  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.07s  
-  ✓ viewer gets 403 and nothing is written                               0.05s  
-  ✓ guest gets 401                                                       0.04s  
-  ✓ outbox failure rolls back the run and the audit record               0.08s  
-  ✓ audit events are append only in the database                         0.05s  
-  ✓ a simulation row with another environment is rejected by the databa… 0.03s  
+  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.04s  
+  ✓ viewer gets 403 and nothing is written                               0.03s  
+  ✓ guest gets 401                                                       0.02s  
+  ✓ outbox failure rolls back the run and the audit record               0.04s  
+  ✓ audit events are append only in the database                         0.03s  
+  ✓ a simulation row with another environment is rejected by the databa… 0.02s  
 
    PASS  Tests\Feature\Ui\OsShellTest
-  ✓ os home renders the shell without data props                         0.04s  
-  ✓ every registry section opens and an unknown one is 404               0.06s  
+  ✓ os home renders the shell without data props                         0.03s  
+  ✓ every registry section opens and an unknown one is 404               0.04s  
   ✓ build progress page renders from the registry                        0.03s  
-  ✓ guest is redirected to the login screen                              0.03s  
+  ✓ guest is redirected to the login screen                              0.02s  
   ✓ registry resource counts every section and widget                    0.03s  
 
    PASS  Tests\Feature\Ui\ResourceContractTest
-  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
-  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "sys… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sys… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "ris… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "per… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.02s  
   ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "can… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "ris… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "per… 0.04s  
-  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "wal… 0.04s  
-  ✓ every registered resource satisfies its contract with data set "tok… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.02s  
   ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
   ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "fra… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "fra… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.02s  
   ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.02s  
   ✓ every registered resource satisfies its contract with data set "bud… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.02s  
   ✓ every registered resource satisfies its contract with data set "str… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "str… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.02s  
   ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.02s  
   ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
   ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "ana… 0.23s  
   ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
-  ✓ every registered resource satisfies its contract with data set "ana… 0.05s  
-  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
-  ✓ flipping a mock resource to live without a route breaks the contrac… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.02s  
+  ✓ flipping a mock resource to live without a route breaks the contrac… 0.02s  
 
   Tests:    163 passed (1629 assertions)
-  Duration: 8.10s
+  Duration: 5.61s
 
 
 [1m== 6. Vue shell: vue-tsc --noEmit + npm run build[0m
@@ -391,7 +394,7 @@ public/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-C-2Dlmg1.js   
 public/build/assets/Welcome-B4ou0HVd.js                                           47.25 kB │ gzip:  8.76 kB
 public/build/assets/AppLogoIcon.vue_vue_type_script_setup_true_lang-CbBPJHwv.js  115.48 kB │ gzip: 36.34 kB
 public/build/assets/app-jjGmpgCZ.js                                              239.94 kB │ gzip: 85.10 kB
-✓ built in 7.68s
+✓ built in 5.43s
 
 [1m== 7. Guardrails (secrets, determinism boundary, live execution flag)[0m
 

@@ -25,7 +25,7 @@
 | I-003 | done | `I-003.log` | 7 streams за `contracts/nats/streams.json`, повторний запуск нічого не змінює, stream з `exec.>` відхиляється |
 | W-004 | done | `W-004.log` | `NatsBusTransport` (власний клієнт: PUB + headers + ack); дубль `Nats-Msg-Id` → 1 повідомлення; NATS недоступний → рядок `pending`, `attempts+1`, після повернення доставлено |
 | W-005 | done | `W-005.log` | inbox (унікальний `idempotency_key`), DLQ через outbox, статус лише вперед, `completed` пише `result_hash`/версії/`config_fingerprint`/`summary`/`finished_at`, heartbeat-upsert; усі приклади `bus_examples.json` обробляються |
-| R-030a | **not started** | — | див. «Зупинки»: без нього e2e не замикається |
+| R-030a | **partial** | `reports/sprint-01/R-030a.log` | код написано (Rust-режим `sim-runner serve`, 2 unit-тести, clippy чистий, 18/18 + 33/33 вектори не зачеплені), але **e2e не доведено**: середовище WSL/Docker під час прогону кілька разів втрачало DNS до сервісу `nats` (`Name or service not known` / `Connection refused`), контейнери перезапускалися — див. «Зупинки» |
 | P-001 | **not started** | — | див. «Зупинки» |
 | AN-004 | done | `W-005.log` (розділ research) | 4 гілки + повторна доставка (`tests/Feature/Bus/ResearchResultHandlerTest.php`) |
 | W-006 | done | `D-block.log` | web/scheduler/horizon/bus-relay/bus-consumer пишуть heartbeat у БД; правило unknown/down(>30 s)/ok; `system.pulse`, `system.services` → live |
@@ -37,7 +37,7 @@
 
 ### Числа, які лід перевірить першими
 * `make verify`: **пройшов**, 8/8 кроків → `reports/sprint-01/verify.log`
-* Python: **47** тестів; Rust: **9** тестів; PHP: **163** тести (1629 assertions); vue-tsc: **0** помилок
+* Python: **47** тестів; Rust: **11** тестів (2 contracts + 7 sim-core + 2 sim-runner NATS); PHP: **163** тести (1629 assertions); vue-tsc: **0** помилок
 * Спільні вектори fill-моделі в Rust: **18 з 18** (`sim-core::fill::tests::matches_reference_vectors`)
 * Спільні вектори планувальника в PHP: **33 з 33** (`tests/Unit/Analytics/RunPlannerVectorsTest.php`)
 * `result_hash` двох прогонів sample-replay: `c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe` / те саме (`cmp` ідентичний)
@@ -74,8 +74,9 @@
 * `DashboardTest` і `RegistrationTest` starter kit-у переписані: вони суперечили W-003 (реєстрація заборонена, `/dashboard` → `/os`). Це не послаблення — нові тести перевіряють нову, узгоджену поведінку.
 
 ### Зупинки (STOP-n)
-* **STOP-5** (не зроблено R-030a і P-001): обидві задачі вимагають нового асинхронного NATS-клієнта в Rust (`async-nats`) і Python (`nats-py`) плюс окремих бінарних/пакетних режимів, а бюджет прогону вже був витрачений на A/B/D і Laravel-частину C. Нічого не підганяв: файли не змінював, статуси в HANDOFF чесні. Наслідки: `scripts/e2e-sim.sh` не створювався, кнопка «Run sample replay» створює run у `queued`, команда лишається в `SIM_COMMANDS`, `sim.evt.*` ніхто не публікує. Щоб замкнути ланцюг, потрібно рівно дві задачі — R-030a і (для research) P-001; уся Laravel-частина під них готова і протестована.
+* **STOP-5 — R-030a і P-001.** R-030a: код `sim-runner serve` написано (власний blocking NATS-клієнт, durable-створення, core-sub на `sim.cmd.v1.start`, події `accepted/completed/failed` в Envelope з `Nats-Msg-Id`, heartbeat кожні 10 с, перевірка `dataset_ref` — 2 unit-тести зелені, clippy без попереджень). Довести ланцюг end-to-end **не вдалося**: під час прогону локальна Docker-мережа кілька разів втрачала резолв імені `nats` (`Name or service not known`, `Connection refused`), через що контейнери `sim-runner`/`bus-consumer`/`app` перезапускалися посеред сценарію. Лог спроб — `reports/sprint-01/R-030a.log`, сам сценарій — `scripts/e2e-sim.sh` (готовий, запускати на стабільному Docker: `bash scripts/e2e-sim.sh`). Код не підганяв і тестів не послаблював. P-001 (research worker у режимі NATS) не починав зовсім — бюджет прогону вичерпано; уся Laravel-частина під нього готова (`bus:consume` обробляє `research.result.v1.>` і закриває запуски, AN-004).
 * STOP-1, STOP-2, STOP-3, STOP-4 — **не траплялися**: Rust збігся з векторами (18/18), PHP-планувальник — 33/33, контракти змінювалися лише адитивно (нова міграція замість правки наявних).
+* Зауваження для ліда про середовище: контейнери в цьому WSL інстансі періодично зупиняються самі (спостерігалося тричі), а `docker compose run --rm rust` щоразу заново тягне rust-toolchain (мережа іноді падає на цьому). На стабільному Docker `make verify` і `scripts/e2e-sim.sh` варто прогнати ще раз.
 
 ### Відхилення від задач і відкриті питання до ліда
 * `contracts/ui/v1/resources.json` згенерований `indent=1`; правки статусів зроблені точково, щоб diff лишався 6 рядків.

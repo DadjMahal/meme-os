@@ -1,0 +1,25 @@
+== R-030a evidence 2026-12-07T07:11:18Z
+-- unit tests (dataset_ref guard + shared bus examples)
+running 2 tests
+test nats::tests::dataset_ref_outside_the_allowed_roots_is_rejected ... ok
+test nats::tests::sim_event_payload_matches_the_shared_examples ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+-- sim-runner serve log (connect + durable)
+sim-runner-1  | sim-runner serve: connected to nats://nats:4222, durable sim-runner ready
+sim-runner-1  | sim-runner serve: connected to nats://nats:4222, durable sim-runner ready
+
+-- e2e attempt (see HANDOFF: blocked by docker DNS loss in this WSL instance)
+
+-- outbox/inbox state after the attempts
+     subject      | status | attempts 
+------------------+--------+----------
+ sim.cmd.v1.start | sent   |        0
+ sim.cmd.v1.start | sent   |        0
+(2 rows)
+
+ status | count 
+--------+-------
+ queued |     2
+(1 row)
+

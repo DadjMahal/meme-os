@@ -50,6 +50,20 @@ final class BusConsumeCommand extends Command
             $this->recordOwnHeartbeat();
         }
 
+        // A long-running consumer reconnects instead of dying with the broker: state lives in the
+        // inbox table and in JetStream, so reconnecting is always safe.
+        while (true) {
+            $code = $this->consumeOnce($url, $once, $simEvents, $research, $heartbeats);
+            if ($once || $code !== self::FAILURE) {
+                return $code;
+            }
+            $this->warn('bus:consume: reconnecting in 2 s');
+            sleep(2);
+        }
+    }
+
+    private function consumeOnce(string $url, bool $once, SimEventHandler $simEvents, ResearchResultHandler $research, HeartbeatRecorder $heartbeats): int
+    {
         try {
             $socket = $this->connect($url);
         } catch (Throwable $e) {
@@ -65,6 +79,7 @@ final class BusConsumeCommand extends Command
 
         $deadline = microtime(true) + ($once ? max(1, (int) $this->option('timeout')) : PHP_FLOAT_MAX);
         $processed = 0;
+        $broken = false;
 
         while (microtime(true) < $deadline) {
             $ready = [$socket];
@@ -81,6 +96,7 @@ final class BusConsumeCommand extends Command
             $line = fgets($socket);
             if ($line === false) {
                 $this->warn('NATS connection closed');
+                $broken = true;
                 break;
             }
             $line = rtrim($line, "\r\n");
@@ -92,6 +108,7 @@ final class BusConsumeCommand extends Command
             }
             if (str_starts_with($line, '-ERR')) {
                 $this->error('NATS: ' . $line);
+                $broken = true;
                 break;
             }
             if (! str_starts_with($line, 'MSG ')) {
@@ -103,6 +120,7 @@ final class BusConsumeCommand extends Command
             $size = (int) end($fields);
             $payload = $this->readBytes($socket, $size + 2);
             if ($payload === null) {
+                $broken = true;
                 break;
             }
             $body = substr($payload, 0, $size);
@@ -124,7 +142,8 @@ final class BusConsumeCommand extends Command
             $this->info("bus:consume --once processed {$processed} message(s)");
         }
 
-        return self::SUCCESS;
+        // A broken connection in long-running mode returns FAILURE so the caller reconnects.
+        return $broken && ! $once ? self::FAILURE : self::SUCCESS;
     }
 
     /** One message -> inbox -> validation -> owning handler. Returns the outcome for the log. */
