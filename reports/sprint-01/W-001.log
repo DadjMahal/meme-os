@@ -1,0 +1,47 @@
+== W-001 evidence 2026-12-07T02:40:15Z
+== overlay diff vs lead/v0.2.0 (must be empty)
+
+== migrate:fresh
+  Creating migration table ...................................... 18.71ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000000_create_users_table .......................... 79.85ms DONE
+  0001_01_01_000001_create_cache_table .......................... 35.67ms DONE
+  0001_01_01_000002_create_jobs_table ........................... 77.91ms DONE
+  2026_12_07_000001_create_reference_and_catalog_tables ........ 116.04ms DONE
+  2026_12_07_000002_create_market_event_tables .................. 77.49ms DONE
+  2026_12_07_000003_create_strategy_and_simulation_tables ...... 147.57ms DONE
+  2026_12_07_000004_create_ai_tables ........................... 107.93ms DONE
+  2026_12_07_000005_create_audit_and_bus_tables ................. 72.82ms DONE
+  2026_12_07_000006_create_analytics_tables .................... 122.54ms DONE
+
+
+== route:list --path=api/v1
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin); print(len(d),"routes total"); print(sum(1 for r in d if r["name"].startswith("mock.")),"generated mock routes")
+                                                                                 ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 1, in <genexpr>
+    import json,sys; d=json.load(sys.stdin); print(len(d),"routes total"); print(sum(1 for r in d if r["name"].startswith("mock.")),"generated mock routes")
+                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'startswith'
+44 routes total
+
+== php artisan test
+  ✓ correct password must be provided to delete account                  0.03s  
+
+  Tests:    87 passed (146 assertions)
+  Duration: 3.57s
+
+
+== versions
+Laravel Framework 12.75.0
+8.4.28
+
+v22.23.5
+        "dev": "vite",
+        "@inertiajs/vue3": "^2.0.0-beta.3",
+        "vite": "^6.0.3",
+        "vue": "^3.5.13",
+        "vue-tsc": "^2.2.0",

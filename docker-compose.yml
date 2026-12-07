@@ -16,7 +16,9 @@ x-web: &web
   volumes:
     - ./apps/web:/app
     - ./contracts:/contracts:ro   # UI registry, analytics catalog, fixtures (ADR-0009, ADR-0010)
-  env_file: .env
+  # NOTE: no `env_file` here on purpose. The Laravel app reads apps/web/.env (mounted, gitignored), so the
+  # real environment variables from the container do not shadow the ones phpunit.xml needs for tests
+  # (APP_ENV=testing, DB_DATABASE=memeos_test). Only the container-specific overrides stay here.
   environment:
     MEMEOS_CONTRACTS_PATH: /contracts
   depends_on:
@@ -116,13 +118,31 @@ services:
     profiles: ["app"]
     command: ["php", "artisan", "schedule:work"]
 
-  vite:
-    profiles: ["app"]
+  # JS toolchain (npm ci / vue-tsc / vite build). Separate from the PHP image on purpose:
+  # the Laravel dev image stays small and Node is only needed to build assets (tasks F-001, I-002).
+  node-tools:
+    profiles: ["tools"]
     image: node:22-alpine
     working_dir: /app
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
     volumes:
       - ./apps/web:/app
-    command: ["sh", "-c", "npm install && npm run dev -- --host 0.0.0.0"]
+    command: ["node", "--version"]
+
+  # Hot-reload dev server for the Vue shell. NOT part of the `app` profile: the app runs on
+  # built assets (public/build) so that one `docker compose --profile app up -d` is enough.
+  vite:
+    profiles: ["tools"]
+    image: node:22-alpine
+    working_dir: /app
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./apps/web:/app
+    command: ["sh", "-c", "npm run dev -- --host 0.0.0.0"]
     ports:
       - "127.0.0.1:5173:5173"
 
