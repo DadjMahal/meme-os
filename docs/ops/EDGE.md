@@ -84,3 +84,41 @@ cd ~/projects/memeos && docker compose up -d   # якщо app(:8000) не від
 - і спершу спитати власника хоста, чи така періодичність не заважатиме.
 
 ## Чого MEME OS не робить
+
+## Коли домен не відкривається (розбір 2026-12-07)
+
+Симптом: усі три домени (`memeos.local`, `selfdev.local`, `muster.local`) віддають `000` з Windows,
+хоча всередині WSL `curl https://memeos.local` дає `200`, а `docker ps` показує живі контейнери.
+
+Що відбувається: після рестарту WSL вікно між Windows і WSL (localhost-релей `wslrelay.exe` +
+Hyper-V firewall) піднімається не одразу або не повністю. Тоді ICMP до WSL проходить (`ping` OK),
+а TCP на 443 — ні.
+
+Порядок розбору (зверху вниз, нічого не перезапускаючи навмання):
+
+```bash
+# 1. чи живий edge і застосунки всередині WSL
+~/projects/_edge/edge.sh check         # memeos 200 / selfdev 307 / app(:PORT) відповідає?
+
+# 2. чи є релей на боці Windows (має бути wslrelay.exe на 127.0.0.1:443)
+powershell -NoProfile -Command "Get-NetTCPConnection -LocalPort 443 | Select-Object LocalAddress,State,OwningProcess"
+
+# 3. чи проходять TCP-порти з Windows у WSL (443 має бути True)
+powershell -NoProfile -Command "Test-NetConnection -ComputerName <IP-WSL> -Port 443"
+```
+
+Якщо `edge.sh check` зелений, а з Windows `443` закритий — це місток, не наш код:
+
+* оновити hosts під поточний IP WSL: `~/projects/_edge/edge.sh windows-hosts` (один UAC);
+* перевірити/оновити правила Hyper-V firewall спільним інструментом
+  `~/projects/selfdev-work/tools/wsl-firewall.ps1` (той, що створює правила для TCP 80/443/3000/3001/8000);
+* не робити `wsl --shutdown`, не зупиняти `docker.service` і не перезапускати чужі контейнери —
+  у 2026-12-07 проблема зникла сама, щойно релей піднявся.
+
+Якщо `edge.sh check` показує `app(:PORT): 000` — винен конкретний застосунок, а не місток:
+підняти свій стек (`cd ~/projects/memeos && docker compose up -d`), чужі стеки — не чіпати,
+повідомити власника проєкту (у розборі 2026-12-07 `muster.local` віддавав `502`, бо їхній
+`frontend:3001` саме перезапускався, і піднявся сам).
+
+Після рестарту WSL наш стек піднімається сам завдяки `restart: unless-stopped` — перевірено:
+усі 10 контейнерів `Up` без ручного `up -d`.
