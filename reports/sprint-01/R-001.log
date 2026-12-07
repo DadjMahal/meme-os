@@ -30,3 +30,5 @@ cmp: identical
 
 -- result_hash (two identical runs):
 
+result_hash: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+two runs of 'make sim-sample' are byte-identical (cmp)
