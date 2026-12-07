@@ -72,6 +72,7 @@
 * `https://memeos.local` обслуговує **спільний стек `edge`** (`~/projects/_edge`, порти 80/443, `network_mode: host`), а не Caddy застосунку: у нашому compose сервісу `caddy` немає, 80/443 не публікуються, застосунок сидить на `127.0.0.1:8000`. Наш vhost — єдиний файл поза репозиторієм, який ми редагуємо: `~/projects/_edge/sites/memeos.local.caddy` (`reverse_proxy 127.0.0.1:8000`, `tls internal`, CA з тому `mizh-svitamy_caddy-data` — той самий, що вже довірений у Windows). Перевірка: `make edge-check` або `~/projects/_edge/edge.sh check` (усі три домени), `edge.sh status|logs`. Деталі — `docs/ops/EDGE.md`, докази — `reports/sprint-01/EDGE.md`.
 * Домен спершу (до появи `_edge`) був підключений через Caddy проєкту «Між світами». Після переходу на спільний стек це **прибрано**: site-блок з чужого `selfdev`-конфіга зник разом із перебудовою їхнього стеку (у їхньому git-дереві змін не лишилося — я туди нічого не комітив), зайвий `docker network connect` нашого `web` до мережі `mizh-svitamy_default` знято. Чужі `sites/*.caddy`, чужі compose-файли й контейнери не змінювалися.
 * Realtime (Reverb) піднято, але UI на нього не переведено: опитування раз на 5 с для Simulation Lab простіше й не додає другого шляху даних.
+* Резолвінг `memeos.local` у Windows: домени лежать в `hosts` **окремими рядками** (спільний рядок `IP name1 name2 name3` віддає канонічним перше імʼя, і частина клієнтів бачить `CNAME` без адреси — саме так домен «не резолвився»). Автолікування — своя планова задача «MEME OS local site health» (кожні 5 хв, `LastTaskResult=0`), яка чіпає лише свій рядок. Інструмент спільного хоста `~/projects/selfdev-work/tools/wsl-health.ps1` не запускався: його задача «WSL local sites health» у системі **відсутня**, і він пише всі три домени одним рядком.
 * `DashboardTest` і `RegistrationTest` starter kit-у переписані: вони суперечили W-003 (реєстрація заборонена, `/dashboard` → `/os`). Це не послаблення — нові тести перевіряють нову, узгоджену поведінку.
 
 ### Співіснування на спільному хості (TEAM-RULES.md)
@@ -82,7 +83,7 @@
 | свій vhost | `~/projects/_edge/sites/memeos.local.caddy` → `reverse_proxy 127.0.0.1:8000` (єдиний файл поза репо, який ми редагуємо) |
 | перевірка | `make edge-check` = `edge.sh check`: `memeos.local 200`, `muster.local 307`, `selfdev.local 307`; `unrecognized directive` у логах Caddy — 0 |
 | чужі файли/контейнери | не змінювалися; помилка першої спроби (site-блок у конфігу «Між світами» + network-attach) виправлена, див. `docs/ops/EDGE.md` |
-| hosts | `127.0.0.1 memeos.local` додано (разом з `muster.local`, `selfdev.local` уже були) |
+| hosts | окремий рядок `127.0.0.1 memeos.local`; лікується `scripts/win/local-hosts.ps1` + задача Windows «MEME OS local site health» кожні 5 хв (`scripts/win/register-memeos-health.ps1`) — див. `docs/ops/EDGE.md` |
 | CA | не створювали: використовується том `mizh-svitamy_caddy-data` |
 
 ### Зупинки (STOP-n)

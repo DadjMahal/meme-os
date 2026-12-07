@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEME OS · Sprint 01 · звіт для ревʼю</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--txt:#e6edf3;--mute:#8b949e;
+        --ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 22px 64px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.2px}
+  h2{font-size:17px;margin:32px 0 12px}
+  .sub{color:var(--mute);font-size:13.5px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pill{padding:2px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--mute)}
+  .pill.ok{color:var(--ok);border-color:#238636}.pill.warn{color:var(--warn);border-color:#9e6a03}
+  .pill.bad{color:var(--bad);border-color:#b62324}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card b{display:block;font-size:22px;line-height:1.2}
+  .card span{color:var(--mute);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{text-align:left;padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.6px}
+  code{background:#0b1117;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  pre{background:#0b1117;border:1px solid var(--line);border-radius:10px;padding:13px 15px;overflow:auto}
+  a{color:var(--info)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:760px){.two{grid-template-columns:1fr}}
+  .badge{font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}
+  .badge.done{color:var(--ok);border-color:#238636}
+  .badge.partial{color:var(--warn);border-color:#9e6a03}
+  .badge.none{color:var(--bad);border-color:#b62324}
+  .hr{height:1px;background:var(--line);margin:26px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h1>MEME OS — Sprint 01, звіт для ревʼю</h1>
+      <div class="sub">Гілка <code>sprint-01</code> · тег <code>sprint-01/done</code> · база <code>lead/v0.2.0</code> · 2026-12-07</div>
+    </div>
+    <div class="row">
+      <span class="pill ok">make verify 8/8</span>
+      <span class="pill">live 7 / 37</span>
+      <span class="pill warn">C: partial</span>
+    </div>
+  </div>
+
+  <h2>Відкрити застосунок</h2>
+  <div class="card">
+    <div><b style="font-size:17px">https://memeos.local</b></div>
+    <div class="sub" style="margin-top:6px">
+      Демо-акаунти: <code>viewer@</code>, <code>analyst@</code>, <code>strategy@</code>, <code>operator@</code>,
+      <code>administrator@</code> + <code>memeos.local</code>, пароль <code>memeos-demo-only</code>.
+      Реєстрація вимкнена (<code>POST /register</code> → 404). Після входу — <code>/os</code>, 12 розділів.
+    </div>
+    <div class="sub" style="margin-top:8px">Домен віддає <b>спільний edge-проксі</b> хоста (<code>~/projects/_edge</code>,
+      80/443). Наш застосунок — <code>127.0.0.1:8000</code>; у нашому compose немає сервісу <code>caddy</code>
+      і немає публікації 80/443 (<code>TEAM-RULES.md</code>). Резолвінг у Windows: <code>127.0.0.1 memeos.local</code>
+      + планова задача «MEME OS local site health» кожні 5 хв (<code>scripts/win/</code>).</div>
+  </div>
+
+  <h2>Стан блоків</h2>
+  <table>
+    <thead><tr><th>Блок</th><th>Задачі</th><th>Статус</th><th>Доказ</th></tr></thead>
+    <tbody>
+      <tr><td><b>A</b> · запускається</td><td>I-001, P-000, R-001, W-001, W-002, W-003, I-002</td><td><span class="badge done">done</span></td><td><a href="I-001.log">I-001.log</a>, <a href="P-000.log">P-000.log</a>, <a href="R-001.log">R-001.log</a>, <a href="W-001.log">W-001.log</a>, <a href="W-002.log">W-002.log</a>, <a href="W-003.log">W-003.log</a>, <a href="I-002.log">I-002.log</a></td></tr>
+      <tr><td><b>B</b> · видно</td><td>F-001, F-006, F-003, F-009</td><td><span class="badge done">done</span></td><td><a href="F-001.log">F-001.log</a>, <a href="F-006.log">F-006.log</a>, <a href="F-003.log">F-003.log</a>, <a href="F-009.log">F-009.log</a>, <a href="screens/">screens/</a></td></tr>
+      <tr><td><b>C</b> · шина справжня</td><td>I-003, W-004, W-005, AN-004, W-006 — done; R-030a — partial; P-001 — not started</td><td><span class="badge partial">partial</span></td><td><a href="I-003.log">I-003.log</a>, <a href="W-004.log">W-004.log</a>, <a href="W-005.log">W-005.log</a>, <a href="R-030a.log">R-030a.log</a></td></tr>
+      <tr><td><b>D</b> · перші live-екрани</td><td>S-001, AN-002, W-007, W-008</td><td><span class="badge done">done</span></td><td><a href="D-block.log">D-block.log</a></td></tr>
+      <tr><td><b>E</b> · понад план</td><td>AN-020, A-003, A-004, A-006, W-022, R-010, R-011, AN-003</td><td><span class="badge none">не брався</span></td><td class="sub">умова входу (A–D повністю done) не виконана</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Числа для перевірки</h2>
+  <div class="grid">
+    <div class="card"><b>8 / 8</b><span>кроків <code>make verify</code> (код 0)</span></div>
+    <div class="card"><b>47 · 11 · 163</b><span>тестів Python · Rust · PHP (1629 assertions)</span></div>
+    <div class="card"><b>0</b><span>помилок <code>vue-tsc --noEmit</code></span></div>
+    <div class="card"><b>18 / 18 · 33 / 33</b><span>спільні вектори fill-моделі та планувальника</span></div>
+    <div class="card"><b>live 7</b><span>partial 0 · mock 30 з 37 ресурсів</span></div>
+    <div class="card"><b>байт-у-байт двічі</b><span>sample replay, <code>result_hash c35b46f5…</code></span></div>
+  </div>
+
+  <h2>Що справді живе (7 ресурсів)</h2>
+  <table>
+    <thead><tr><th>Ресурс</th><th>Ендпоінт</th><th>Що всередині</th></tr></thead>
+    <tbody>
+      <tr><td><code>simulations.runs</code></td><td>GET <code>/api/v1/simulations</code> · POST <code>/api/v1/simulations/sample</code></td><td>останні 50 запусків із БД; кнопка «Run sample replay» (Analyst+), оновлення кожні 5 с</td></tr>
+      <tr><td><code>analytics.runs</code></td><td>GET <code>/api/v1/analytics/runs</code></td><td>журнал <code>analysis_runs</code>; scheduler щохвилини планує <code>ops.outbox_backlog</code></td></tr>
+      <tr><td><code>ops.audit_log</code></td><td>GET <code>/api/v1/ops/audit-log</code></td><td>append-only аудит; право <code>operations.manage</code> (analyst → 403)</td></tr>
+      <tr><td><code>ops.kill_switch</code></td><td>GET <code>/api/v1/ops/kill-switch</code> · POST <code>/api/v1/ops/ai-pause</code></td><td>прапорець AI + audit в одній транзакції; нечитний прапорець = «paused» (fail-closed)</td></tr>
+      <tr><td><code>system.pulse</code></td><td>GET <code>/api/v1/system/pulse</code></td><td>реальні лічильники; невимірюване — <code>null</code> → «unknown», не 0</td></tr>
+      <tr><td><code>system.services</code></td><td>GET <code>/api/v1/system/services</code></td><td>heartbeats сервісів: unknown / ok / down (&gt; 30 с)</td></tr>
+      <tr><td><code>analytics.jobs</code></td><td>GET <code>/api/v1/analytics/jobs</code></td><td>каталог аналітики (лід, AN-001)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Співіснування на спільному хості</h2>
+  <table>
+    <thead><tr><th>Вимога <code>TEAM-RULES.md</code></th><th>Стан</th></tr></thead>
+    <tbody>
+      <tr><td>80/443 тільки в стеку <code>edge</code></td><td><span class="pill ok">виконано</span> у нашому compose немає <code>caddy</code> і публікації 80/443</td></tr>
+      <tr><td>свій порт застосунку</td><td><code>127.0.0.1:8000</code>; службові — <code>5432</code>, <code>6379</code>, <code>4222/8222</code>, <code>8080</code>, <code>5173</code></td></tr>
+      <tr><td>свій vhost</td><td><code>~/projects/_edge/sites/memeos.local.caddy</code> → <code>reverse_proxy 127.0.0.1:8000</code></td></tr>
+      <tr><td>чужі домени не зламані</td><td><code>edge.sh check</code>: <code>memeos.local 200</code>, <code>muster.local 307</code>, <code>selfdev.local 307</code>; «unrecognized directive» у логах Caddy — 0</td></tr>
+      <tr><td>CA</td><td>не створювали: том <code>mizh-svitamy_caddy-data</code>, уже довірений у Windows</td></tr>
+    </tbody>
+  </table>
+  <div class="sub" style="margin-top:8px">Деталі — <a href="../../docs/ops/EDGE.md">docs/ops/EDGE.md</a>, <a href="EDGE.md">reports/sprint-01/EDGE.md</a>.</div>
+
+  <h2>Чого немає і чому</h2>
+  <div class="two">
+    <div class="card">
+      <b style="font-size:15px">R-030a — partial</b>
+      <div class="sub" style="margin-top:6px">Код <code>sim-runner serve</code> написано (durable, core-sub на <code>sim.cmd.v1.start</code>,
+        події <code>accepted/completed/failed</code> з <code>Nats-Msg-Id</code>, heartbeat 10 с, DNS-retry);
+        2 unit-тести зелені, clippy чистий.</div>
+      <div class="sub" style="margin-top:8px"><b>Не доведено e2e:</b> у цьому WSL контейнери кілька разів втрачали DNS до
+        <code>nats</code> і перезапускалися посеред сценарію; run лишається в <code>queued</code>.
+        Сценарій готовий: <code>bash scripts/e2e-sim.sh</code> (див. <a href="R-030a.log">R-030a.log</a>).</div>
+    </div>
+    <div class="card">
+      <b style="font-size:15px">P-001 — not started</b>
+      <div class="sub" style="margin-top:6px">Python research-worker у NATS-режимі не починався — бюджет прогону вичерпано.
+        Laravel-частина під нього готова: <code>bus:consume</code> обробляє <code>research.result.v1.&gt;</code>
+        і закриває запуски аналітики (AN-004), 4 гілки + повторна доставка протестовані.</div>
+    </div>
+  </div>
+
+  <h2>Захищені шляхи</h2>
+  <table>
+    <thead><tr><th>Файл</th><th>Зміна</th><th>Обґрунтування</th></tr></thead>
+    <tbody>
+      <tr><td><code>sim-core/src/fill.rs</code></td><td><code>ceil_div</code> → <code>a.div_ceil(b)</code></td><td>clippy; поведінка не змінена — доведено 18/18 векторами</td></tr>
+      <tr><td><code>replay.rs</code>, <code>meme-contracts/lib.rs</code>, <code>sim-runner/main.rs</code></td><td>форматування</td><td><code>cargo fmt</code>, логіка не змінена</td></tr>
+      <tr><td><code>config/memeos.php</code></td><td>—</td><td><code>live_execution</code> лишається буквальним <code>false</code> (guardrail у <code>make verify</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Як перевірити за 5 хвилин</h2>
+<pre>cd ~/projects/memeos
+
+make verify                          # 8/8 кроків: Python, фікстури, Rust, replay, PHP, Vue, guardrails, реєстр
+make edge-check                      # memeos.local 200, muster.local 307, selfdev.local 307
+curl -k https://memeos.local/login   # 200
+make sim-sample                      # двічі → байт-ідентично, result_hash c35b46f5…
+
+bash scripts/e2e-sim.sh              # R-030a — на стабільному Docker: run → completed</pre>
+
+  <h2>Артефакти</h2>
+  <table>
+    <thead><tr><th>Що</th><th>Де</th></tr></thead>
+    <tbody>
+      <tr><td>цей звіт у markdown</td><td><a href="REVIEW.md">reports/sprint-01/REVIEW.md</a></td></tr>
+      <tr><td>логи-докази</td><td><a href="verify.log">verify.log</a>, <a href="D-block.log">D-block.log</a>, по файлу на задачу</td></tr>
+      <tr><td>скріншоти</td><td><a href="screens/">reports/sprint-01/screens/</a> — 13 екранів 1440×900 + block-b, preview</td></tr>
+      <tr><td>звіт ліда</td><td><a href="../../docs/tasks/HANDOFF.md">docs/tasks/HANDOFF.md</a></td></tr>
+      <tr><td>інструменти домену</td><td><a href="../../scripts/win/local-hosts.ps1">scripts/win/local-hosts.ps1</a>, <a href="../../scripts/win/fix-memeos-local.cmd">fix-memeos-local.cmd</a>, <a href="../../scripts/win/register-memeos-health.ps1">register-memeos-health.ps1</a></td></tr>
+      <tr><td>return-архів</td><td><code>reports/sprint-01/meme-os-return-S01-20261207.zip</code> (тимчасово в репозиторії)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="hr"></div>
+  <div class="sub">Звіт зібрано з фактичного виводу команд прогону. Якщо щось тут розходиться з
+    <a href="verify.log">reports/sprint-01/verify.log</a> — правда в логах, а не в текстах.</div>
+</div>
+</body>
+</html>
