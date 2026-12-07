@@ -69,9 +69,21 @@
 * У `x-web` прибрано `env_file: .env`, бо змінні контейнера перекривали `phpunit.xml` (`APP_ENV=testing`, `DB_DATABASE=memeos_test`) — тести йшли в dev-БД і CSRF не вимикався. Застосунок читає `apps/web/.env` (giтignored).
 * `vite` переведено з профілю `app` у `tools`: `docker compose --profile app up -d` дає застосунок на зібраних ассетах без окремого dev-сервера.
 * Heartbeats Laravel-процесів пишуться прямо в БД (як і наказано в W-006); цикли — у командах контейнерів, `scheduler` — через `everyTenSeconds()`.
-* `https://memeos.local` віддається **уже наявним** локальним Caddy (порти 80/443 зайняті ним): додано site-блок у `/home/dadj/projects/selfdev/infra/local/Caddyfile` (проксі на `memeos-web:8000`), контейнер `memeos-web-1` під'єднано до мережі `mizh-svitamy_default` з унікальним аліасом `memeos-web` (`make https-link` повторює це після перестворення контейнера), рядок `127.0.0.1 memeos.local` додано в Windows-hosts. Локальний CA Caddy той самий, що вже використовується для `selfdev.local`.
+* `https://memeos.local` обслуговує **спільний стек `edge`** (`~/projects/_edge`, порти 80/443, `network_mode: host`), а не Caddy застосунку: у нашому compose сервісу `caddy` немає, 80/443 не публікуються, застосунок сидить на `127.0.0.1:8000`. Наш vhost — єдиний файл поза репозиторієм, який ми редагуємо: `~/projects/_edge/sites/memeos.local.caddy` (`reverse_proxy 127.0.0.1:8000`, `tls internal`, CA з тому `mizh-svitamy_caddy-data` — той самий, що вже довірений у Windows). Перевірка: `make edge-check` або `~/projects/_edge/edge.sh check` (усі три домени), `edge.sh status|logs`. Деталі — `docs/ops/EDGE.md`, докази — `reports/sprint-01/EDGE.md`.
+* Домен спершу (до появи `_edge`) був підключений через Caddy проєкту «Між світами». Після переходу на спільний стек це **прибрано**: site-блок з чужого `selfdev`-конфіга зник разом із перебудовою їхнього стеку (у їхньому git-дереві змін не лишилося — я туди нічого не комітив), зайвий `docker network connect` нашого `web` до мережі `mizh-svitamy_default` знято. Чужі `sites/*.caddy`, чужі compose-файли й контейнери не змінювалися.
 * Realtime (Reverb) піднято, але UI на нього не переведено: опитування раз на 5 с для Simulation Lab простіше й не додає другого шляху даних.
 * `DashboardTest` і `RegistrationTest` starter kit-у переписані: вони суперечили W-003 (реєстрація заборонена, `/dashboard` → `/os`). Це не послаблення — нові тести перевіряють нову, узгоджену поведінку.
+
+### Співіснування на спільному хості (TEAM-RULES.md)
+| Вимога | Стан у MEME OS |
+|---|---|
+| 80/443 — тільки стек `edge` | у нашому `docker-compose.yml` немає сервісу `caddy`, порти 80/443 не публікуються |
+| свій порт застосунку | `web` → `127.0.0.1:8000`; решта — лише loopback: `5432`, `6379`, `4222/8222`, `8080`, `5173` |
+| свій vhost | `~/projects/_edge/sites/memeos.local.caddy` → `reverse_proxy 127.0.0.1:8000` (єдиний файл поза репо, який ми редагуємо) |
+| перевірка | `make edge-check` = `edge.sh check`: `memeos.local 200`, `muster.local 307`, `selfdev.local 307`; `unrecognized directive` у логах Caddy — 0 |
+| чужі файли/контейнери | не змінювалися; помилка першої спроби (site-блок у конфігу «Між світами» + network-attach) виправлена, див. `docs/ops/EDGE.md` |
+| hosts | `127.0.0.1 memeos.local` додано (разом з `muster.local`, `selfdev.local` уже були) |
+| CA | не створювали: використовується том `mizh-svitamy_caddy-data` |
 
 ### Зупинки (STOP-n)
 * **STOP-5 — R-030a і P-001.** R-030a: код `sim-runner serve` написано (власний blocking NATS-клієнт, durable-створення, core-sub на `sim.cmd.v1.start`, події `accepted/completed/failed` в Envelope з `Nats-Msg-Id`, heartbeat кожні 10 с, перевірка `dataset_ref` — 2 unit-тести зелені, clippy без попереджень). Довести ланцюг end-to-end **не вдалося**: під час прогону локальна Docker-мережа кілька разів втрачала резолв імені `nats` (`Name or service not known`, `Connection refused`), через що контейнери `sim-runner`/`bus-consumer`/`app` перезапускалися посеред сценарію. Лог спроб — `reports/sprint-01/R-030a.log`, сам сценарій — `scripts/e2e-sim.sh` (готовий, запускати на стабільному Docker: `bash scripts/e2e-sim.sh`). Код не підганяв і тестів не послаблював. P-001 (research worker у режимі NATS) не починав зовсім — бюджет прогону вичерпано; уся Laravel-частина під нього готова (`bus:consume` обробляє `research.result.v1.>` і закриває запуски, AN-004).

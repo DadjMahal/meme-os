@@ -1,4 +1,4 @@
-.PHONY: init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots return
+.PHONY: init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots edge-check return
 
 # Container user: keeps files created inside containers owned by the developer, not root.
 UID_GID := $(shell id -u):$(shell id -g)
@@ -62,10 +62,13 @@ screenshots: ## task F-003: 12 sections + Build progress, 1440x900, into reports
 # https://memeos.local is served by the ALREADY TRUSTED local Caddy of this machine (ports 80/443 are
 # taken by it). This target re-attaches the app container to that network with a unique alias and
 # reloads Caddy, so the URL keeps working after `docker compose up --force-recreate`.
-https-link: ## wire https://memeos.local through the existing local Caddy (see HANDOFF)
-	-docker network connect --alias memeos-web mizh-svitamy_default memeos-web-1
-	-docker exec mizh-svitamy-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
-	@echo "https://memeos.local -> memeos-web:8000 (check: curl -sk -o /dev/null -w '%{http_code}' https://memeos.local/login)"
+edge-check: ## verify our vhost through the shared edge proxy (read-only, see ~/projects/_edge/TEAM-RULES.md)
+	@if [ -x "$$HOME/projects/_edge/edge.sh" ]; then \
+		"$$HOME/projects/_edge/edge.sh" check; \
+	else \
+		echo "edge stack not installed here; check https://memeos.local manually"; \
+	fi
+	@curl -sk -o /dev/null -w '  https://memeos.local/login -> %{http_code}\n' https://memeos.local/login --max-time 10 || true
 
 return: ## archive for the lead: make return ID=S01
 	python3 scripts/patchkit.py return --id $(ID)
