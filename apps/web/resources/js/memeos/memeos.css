@@ -59,4 +59,5 @@
 .mo-legend i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}
 .mo-state{color:var(--mute);padding:14px 0;text-align:center}
 .mo-state.error{color:var(--bad)}
+.mo-state.denied{color:var(--warn,#b58900)}
 @media (max-width:900px){.mo-app{grid-template-columns:1fr}.mo-side{position:static;height:auto}.mo-w{grid-column:span 12!important}}

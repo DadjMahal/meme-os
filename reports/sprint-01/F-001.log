@@ -1,0 +1,12 @@
+== F-001 evidence 2026-12-07T02:59:10Z
+
+   PASS  Tests\Feature\Ui\OsShellTest
+  ✓ os home renders the shell without data props                         1.38s  
+  ✓ every registry section opens and an unknown one is 404               0.07s  
+  ✓ build progress page renders from the registry                        0.03s  
+  ✓ guest is redirected to the login screen                              0.02s  
+  ✓ registry resource counts every section and widget                    0.06s  
+
+  Tests:    5 passed (524 assertions)
+  Duration: 1.60s
+

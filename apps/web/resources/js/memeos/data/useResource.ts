@@ -1,6 +1,6 @@
 import { onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import type { ResourceEnvelope, ResourceMeta } from '../types';
-import { apiGet } from './api';
+import { ApiError, apiGet } from './api';
 
 /**
  * Loads one UI resource. There is no client-side mock switch: dummy data comes from the same
@@ -8,7 +8,7 @@ import { apiGet } from './api';
  * On error the widget shows "unavailable" - never stale numbers, never zeros (spec 14.2).
  */
 export function useResource<T>(path: MaybeRefOrGetter<string>) {
-    const state = ref<'loading' | 'ready' | 'error'>('loading');
+    const state = ref<'loading' | 'ready' | 'error' | 'forbidden'>('loading');
     const data = shallowRef<T | null>(null);
     const meta = shallowRef<ResourceMeta | null>(null);
     const error = ref<string | null>(null);
@@ -31,7 +31,9 @@ export function useResource<T>(path: MaybeRefOrGetter<string>) {
             data.value = null;
             meta.value = null;
             error.value = e instanceof Error ? e.message : 'request failed';
-            state.value = 'error';
+            // If the RBAC says 403 the widget tells the user they have no access
+            // (writer task W-007: viewers and analysts see "no access", not an error).
+            state.value = e instanceof ApiError && e.status === 403 ? 'forbidden' : 'error';
         }
     }
 

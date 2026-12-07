@@ -1,0 +1,45 @@
+== F-006 evidence 2026-12-07T02:59:10Z
+
+   PASS  Tests\Feature\Ui\ResourceContractTest
+  ✓ every registered resource satisfies its contract with data set "sys… 1.36s  
+  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ris… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "per… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.02s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ flipping a mock resource to live without a route breaks the contrac… 0.06s  
+
+  Tests:    38 passed (722 assertions)
+  Duration: 2.56s
+

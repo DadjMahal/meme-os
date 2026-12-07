@@ -1,0 +1,15 @@
+== F-003 evidence 2026-12-07T02:59:10Z
+make screenshots -> 12 sections + Build progress at 1440x900, headless Chromium (playwright v1.56.1)
+-rw-r--r-- 1 dadj dadj 285215 Dec  7 02:58 reports/sprint-01/screens/01-dashboard.png
+-rw-r--r-- 1 dadj dadj 255854 Dec  7 02:58 reports/sprint-01/screens/02-market-radar.png
+-rw-r--r-- 1 dadj dadj 228103 Dec  7 02:58 reports/sprint-01/screens/03-wallets.png
+-rw-r--r-- 1 dadj dadj 153151 Dec  7 02:58 reports/sprint-01/screens/04-tokens.png
+-rw-r--r-- 1 dadj dadj 126596 Dec  7 02:58 reports/sprint-01/screens/05-fraud.png
+-rw-r--r-- 1 dadj dadj 164476 Dec  7 02:58 reports/sprint-01/screens/06-simulation-lab.png
+-rw-r--r-- 1 dadj dadj 145423 Dec  7 02:58 reports/sprint-01/screens/07-budget-lab.png
+-rw-r--r-- 1 dadj dadj 111458 Dec  7 02:58 reports/sprint-01/screens/08-strategy-lab.png
+-rw-r--r-- 1 dadj dadj 125669 Dec  7 02:58 reports/sprint-01/screens/09-ai-control.png
+-rw-r--r-- 1 dadj dadj 313971 Dec  7 02:58 reports/sprint-01/screens/10-analytics.png
+-rw-r--r-- 1 dadj dadj  95845 Dec  7 02:58 reports/sprint-01/screens/11-project-studio.png
+-rw-r--r-- 1 dadj dadj 123645 Dec  7 02:58 reports/sprint-01/screens/12-operations.png
+-rw-r--r-- 1 dadj dadj 275700 Dec  7 02:58 reports/sprint-01/screens/13-progress.png

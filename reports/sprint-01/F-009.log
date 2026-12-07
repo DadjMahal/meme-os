@@ -1,0 +1,22 @@
+== F-009 evidence 2026-12-07T02:59:10Z
+preview screenshots:
+total 1848
+drwxr-xr-x 2 dadj dadj   4096 Dec  7 02:58 .
+drwxr-xr-x 4 dadj dadj   4096 Dec  7 02:59 ..
+-rw-r--r-- 1 dadj dadj 241860 Dec  7 02:58 01-dashboard.png
+-rw-r--r-- 1 dadj dadj 213440 Dec  7 02:58 02-market-radar.png
+-rw-r--r-- 1 dadj dadj 183989 Dec  7 02:58 03-wallets.png
+-rw-r--r-- 1 dadj dadj 111580 Dec  7 02:58 04-tokens.png
+-rw-r--r-- 1 dadj dadj  83228 Dec  7 02:58 05-fraud.png
+-rw-r--r-- 1 dadj dadj 123398 Dec  7 02:58 06-simulation-lab.png
+-rw-r--r-- 1 dadj dadj 104162 Dec  7 02:58 07-budget-lab.png
+-rw-r--r-- 1 dadj dadj  68387 Dec  7 02:58 08-strategy-lab.png
+-rw-r--r-- 1 dadj dadj  82748 Dec  7 02:58 09-ai-control.png
+-rw-r--r-- 1 dadj dadj 270664 Dec  7 02:58 10-analytics.png
+-rw-r--r-- 1 dadj dadj  52692 Dec  7 02:58 11-project-studio.png
+-rw-r--r-- 1 dadj dadj  80559 Dec  7 02:58 12-operations.png
+-rw-r--r-- 1 dadj dadj 234200 Dec  7 02:58 13-progress.png
+registry widgets: 37
+preview widget frames: 37
+make fixtures leaves git diff empty:
+0

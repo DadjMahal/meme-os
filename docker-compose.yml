@@ -131,6 +131,22 @@ services:
       - ./apps/web:/app
     command: ["node", "--version"]
 
+  # Headless Chromium for task F-003 / F-009: `make screenshots` writes reports/sprint-01/screens/.
+  screenshots:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/screenshots/Dockerfile
+    working_dir: /work
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+      BASE_URL: http://web:8000
+      MEMEOS_DEMO_PASSWORD: ${MEMEOS_DEMO_PASSWORD:-memeos-demo-only}
+    volumes:
+      - .:/work
+    command: ["node", "scripts/screenshots.mjs"]
+
   # Hot-reload dev server for the Vue shell. NOT part of the `app` profile: the app runs on
   # built assets (public/build) so that one `docker compose --profile app up -d` is enough.
   vite:

@@ -28,6 +28,7 @@ const source = computed(() => meta.value?.source ?? props.def.status);
         </header>
         <div class="mo-w-body">
             <p v-if="state === 'loading'" class="mo-state">loading…</p>
+            <p v-else-if="state === 'forbidden'" class="mo-state denied">немає доступу — your role cannot read this resource</p>
             <p v-else-if="state === 'error'" class="mo-state error">unavailable — {{ error }}</p>
             <component :is="body[def.widget]" v-else :data="data" />
         </div>
