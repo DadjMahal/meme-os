@@ -1,0 +1,12 @@
+[project]
+name = "memeos-research"
+version = "0.1.0"
+description = "MEME OS research / ML workers"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+worker = []  # task P-001: add the NATS client here after the spike; keep the reference model dependency-free
+
+[tool.setuptools.packages.find]
+include = ["memeos_research*"]

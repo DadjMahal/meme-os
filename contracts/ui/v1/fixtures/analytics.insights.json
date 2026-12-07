@@ -1,0 +1,36 @@
+{
+ "resource": "analytics.insights",
+ "widget": "list",
+ "data": {
+  "items": [
+   {
+    "title": "New-pool rate up 38% vs 24h average",
+    "body": "Driven by one launchpad; median liquidity unchanged. Based on 3 computed facts.",
+    "tag": "market_analyst",
+    "severity": "info",
+    "at": "2026-12-07T00:30:00Z"
+   },
+   {
+    "title": "token:demo-4: momentum high, safety low",
+    "body": "Deployer history dominates the risk. Not a safety verdict.",
+    "tag": "token_analyst",
+    "severity": "warn",
+    "at": "2026-12-07T00:34:00Z"
+   },
+   {
+    "title": "wallet:demo-1 edge is latency-bound",
+    "body": "Paper P&L turns negative above +2 s added delay.",
+    "tag": "wallet_analyst",
+    "severity": "info",
+    "at": "2026-12-07T00:41:00Z"
+   },
+   {
+    "title": "Insight rejected: ungrounded number",
+    "body": "Agent output contained a figure absent from the fact sheet; discarded.",
+    "tag": "quality_gate",
+    "severity": "bad",
+    "at": "2026-12-07T00:44:00Z"
+   }
+  ]
+ }
+}

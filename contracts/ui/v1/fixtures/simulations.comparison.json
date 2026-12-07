@@ -1,0 +1,60 @@
+{
+ "resource": "simulations.comparison",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "metric",
+    "label": "Metric",
+    "align": "left"
+   },
+   {
+    "key": "strategy",
+    "label": "Strategy (paper)",
+    "align": "right"
+   },
+   {
+    "key": "baseline",
+    "label": "Baseline, no costs",
+    "align": "right"
+   },
+   {
+    "key": "source",
+    "label": "Source wallet (actual)",
+    "align": "right"
+   }
+  ],
+  "rows": [
+   {
+    "metric": "Net P&L, SOL",
+    "strategy": "1.2400",
+    "baseline": "0.3100",
+    "source": "2.9000"
+   },
+   {
+    "metric": "Fill rate, %",
+    "strategy": "71.3",
+    "baseline": "100.0",
+    "source": null
+   },
+   {
+    "metric": "Max drawdown, %",
+    "strategy": "18.4",
+    "baseline": "9.1",
+    "source": "22.0"
+   },
+   {
+    "metric": "Trades",
+    "strategy": "84",
+    "baseline": "84",
+    "source": "91"
+   },
+   {
+    "metric": "Total costs, SOL",
+    "strategy": "0.4100",
+    "baseline": "0.0000",
+    "source": null
+   }
+  ]
+ }
+}

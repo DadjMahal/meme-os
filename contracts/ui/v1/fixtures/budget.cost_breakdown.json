@@ -1,0 +1,60 @@
+{
+ "resource": "budget.cost_breakdown",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "cost",
+    "label": "Cost item",
+    "align": "left"
+   },
+   {
+    "key": "per_trade_usd",
+    "label": "Per trade, USD",
+    "align": "right"
+   },
+   {
+    "key": "share_of_gross",
+    "label": "Share of gross, %",
+    "align": "right"
+   }
+  ],
+  "rows": [
+   {
+    "cost": "DEX fee",
+    "per_trade_usd": "0.506",
+    "share_of_gross": "1.24"
+   },
+   {
+    "cost": "Priority fee",
+    "per_trade_usd": "0.209",
+    "share_of_gross": "0.23"
+   },
+   {
+    "cost": "Network fee",
+    "per_trade_usd": "0.160",
+    "share_of_gross": "0.38"
+   },
+   {
+    "cost": "Slippage",
+    "per_trade_usd": "0.173",
+    "share_of_gross": "1.36"
+   },
+   {
+    "cost": "Price impact",
+    "per_trade_usd": "0.359",
+    "share_of_gross": "2.12"
+   },
+   {
+    "cost": "Failed tx cost",
+    "per_trade_usd": "0.550",
+    "share_of_gross": "0.82"
+   },
+   {
+    "cost": "Latency drift",
+    "per_trade_usd": "0.262",
+    "share_of_gross": "0.53"
+   }
+  ]
+ }
+}

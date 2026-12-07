@@ -1,0 +1,60 @@
+{
+ "resource": "ai.task_routes",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "task_key",
+    "label": "Task",
+    "align": "left"
+   },
+   {
+    "key": "primary",
+    "label": "Primary",
+    "align": "left"
+   },
+   {
+    "key": "fallback",
+    "label": "Fallback",
+    "align": "left"
+   },
+   {
+    "key": "timeout_s",
+    "label": "Timeout, s",
+    "align": "right"
+   }
+  ],
+  "rows": [
+   {
+    "task_key": "market.overview",
+    "primary": "omniroute/auto",
+    "fallback": "deepseek-direct",
+    "timeout_s": "30"
+   },
+   {
+    "task_key": "wallet.research",
+    "primary": "deepseek-direct",
+    "fallback": "omniroute/auto",
+    "timeout_s": "45"
+   },
+   {
+    "task_key": "token.dossier",
+    "primary": "deepseek-direct",
+    "fallback": "omniroute/auto",
+    "timeout_s": "45"
+   },
+   {
+    "task_key": "fraud.explain",
+    "primary": "deepseek-direct",
+    "fallback": null,
+    "timeout_s": "60"
+   },
+   {
+    "task_key": "content.draft",
+    "primary": "free-pi-cli",
+    "fallback": "omniroute/auto",
+    "timeout_s": "90"
+   }
+  ]
+ }
+}

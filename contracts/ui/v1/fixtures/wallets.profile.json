@@ -1,0 +1,40 @@
+{
+ "resource": "wallets.profile",
+ "widget": "kv",
+ "data": {
+  "pairs": [
+   {
+    "k": "Wallet",
+    "v": "wallet:demo-1"
+   },
+   {
+    "k": "Style",
+    "v": "sniper"
+   },
+   {
+    "k": "First seen",
+    "v": "2026-09-14"
+   },
+   {
+    "k": "Trades",
+    "v": "412"
+   },
+   {
+    "k": "Median hold",
+    "v": "6 min"
+   },
+   {
+    "k": "Latency sensitivity",
+    "v": "high — edge gone after +2 s"
+   },
+   {
+    "k": "Funding source",
+    "v": null
+   },
+   {
+    "k": "Score version",
+    "v": "wallet-score-v0 (dummy)"
+   }
+  ]
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "resource": "ops.audit_log",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "at",
+    "label": "Time",
+    "align": "left"
+   },
+   {
+    "key": "actor",
+    "label": "Actor",
+    "align": "left"
+   },
+   {
+    "key": "action",
+    "label": "Action",
+    "align": "left"
+   },
+   {
+    "key": "entity",
+    "label": "Entity",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "at": "2026-12-07T00:00:00Z",
+    "actor": "system",
+    "action": "simulation.started",
+    "entity": "simulation_run run:demo-8"
+   },
+   {
+    "at": "2026-12-07T00:03:00Z",
+    "actor": "analyst@demo",
+    "action": "ai.route.changed",
+    "entity": "ai_task_route wallet.research"
+   },
+   {
+    "at": "2026-12-07T00:06:00Z",
+    "actor": "system",
+    "action": "analytics.job.paused",
+    "entity": "analysis_job agent.token_analyst"
+   },
+   {
+    "at": "2026-12-07T00:09:00Z",
+    "actor": "system",
+    "action": "strategy.version.created",
+    "entity": "strategy mirror-copy v3"
+   },
+   {
+    "at": "2026-12-07T00:12:00Z",
+    "actor": "admin@demo",
+    "action": "auth.login",
+    "entity": "user admin@demo"
+   },
+   {
+    "at": "2026-12-07T00:15:00Z",
+    "actor": "analyst@demo",
+    "action": "analytics.run.manual",
+    "entity": "analysis_job data.coverage"
+   }
+  ]
+ }
+}

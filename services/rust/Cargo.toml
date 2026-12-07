@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/meme-contracts", "crates/sim-core", "crates/sim-runner", "crates/ingestor"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Keep this list SHORT. Every new dependency in sim-core needs lead approval (AGENTS.md, rule P-3).
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+meme-contracts = { path = "crates/meme-contracts" }
+sim-core = { path = "crates/sim-core" }

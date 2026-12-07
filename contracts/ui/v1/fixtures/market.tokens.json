@@ -1,0 +1,250 @@
+{
+ "resource": "market.tokens",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "token_id",
+    "label": "Token",
+    "align": "left"
+   },
+   {
+    "key": "symbol",
+    "label": "Symbol",
+    "align": "left"
+   },
+   {
+    "key": "age",
+    "label": "Age",
+    "align": "right"
+   },
+   {
+    "key": "liquidity_sol",
+    "label": "Liquidity, SOL",
+    "align": "right"
+   },
+   {
+    "key": "volume_1h_sol",
+    "label": "Volume 1h, SOL",
+    "align": "right"
+   },
+   {
+    "key": "holders",
+    "label": "Holders",
+    "align": "right"
+   },
+   {
+    "key": "safety",
+    "label": "Safety 0-100",
+    "align": "right"
+   },
+   {
+    "key": "state",
+    "label": "State",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "token_id": "token:demo-1",
+    "symbol": "DEMO1",
+    "age": "29 min",
+    "liquidity_sol": "603.1",
+    "volume_1h_sol": "173.0",
+    "holders": "3770",
+    "safety": "79",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-2",
+    "symbol": "DEMO2",
+    "age": "86 min",
+    "liquidity_sol": "216.1",
+    "volume_1h_sol": "142.3",
+    "holders": "453",
+    "safety": "58",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-3",
+    "symbol": "DEMO3",
+    "age": "322 min",
+    "liquidity_sol": "844.8",
+    "volume_1h_sol": "333.2",
+    "holders": "3873",
+    "safety": "26",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-4",
+    "symbol": "DEMO4",
+    "age": "404 min",
+    "liquidity_sol": "854.5",
+    "volume_1h_sol": "286.8",
+    "holders": "2798",
+    "safety": "48",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-5",
+    "symbol": "DEMO5",
+    "age": "98 min",
+    "liquidity_sol": "469.8",
+    "volume_1h_sol": "349.0",
+    "holders": "2875",
+    "safety": "81",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-6",
+    "symbol": "DEMO6",
+    "age": "180 min",
+    "liquidity_sol": "710.6",
+    "volume_1h_sol": "181.9",
+    "holders": "2079",
+    "safety": "55",
+    "state": "risky"
+   },
+   {
+    "token_id": "token:demo-7",
+    "symbol": "DEMO7",
+    "age": "537 min",
+    "liquidity_sol": "205.6",
+    "volume_1h_sol": "175.4",
+    "holders": "2605",
+    "safety": null,
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-8",
+    "symbol": "DEMO8",
+    "age": "345 min",
+    "liquidity_sol": "443.4",
+    "volume_1h_sol": "10.6",
+    "holders": "144",
+    "safety": "71",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-9",
+    "symbol": "DEMO9",
+    "age": "27 min",
+    "liquidity_sol": "426.8",
+    "volume_1h_sol": "118.9",
+    "holders": "156",
+    "safety": "28",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-10",
+    "symbol": "DEMO10",
+    "age": "75 min",
+    "liquidity_sol": "304.0",
+    "volume_1h_sol": "390.2",
+    "holders": "2506",
+    "safety": "86",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-11",
+    "symbol": "DEMO11",
+    "age": "207 min",
+    "liquidity_sol": "528.6",
+    "volume_1h_sol": "37.9",
+    "holders": "1439",
+    "safety": "24",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-12",
+    "symbol": "DEMO12",
+    "age": "216 min",
+    "liquidity_sol": "826.8",
+    "volume_1h_sol": "116.4",
+    "holders": "344",
+    "safety": "49",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-13",
+    "symbol": "DEMO13",
+    "age": "498 min",
+    "liquidity_sol": "840.7",
+    "volume_1h_sol": "337.8",
+    "holders": "109",
+    "safety": "6",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-14",
+    "symbol": "DEMO14",
+    "age": "80 min",
+    "liquidity_sol": "702.0",
+    "volume_1h_sol": "236.2",
+    "holders": "129",
+    "safety": null,
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-15",
+    "symbol": "DEMO15",
+    "age": "335 min",
+    "liquidity_sol": "285.8",
+    "volume_1h_sol": "77.3",
+    "holders": "1679",
+    "safety": "24",
+    "state": "risky"
+   },
+   {
+    "token_id": "token:demo-16",
+    "symbol": "DEMO16",
+    "age": "385 min",
+    "liquidity_sol": "742.4",
+    "volume_1h_sol": "149.9",
+    "holders": "3023",
+    "safety": "70",
+    "state": "risky"
+   },
+   {
+    "token_id": "token:demo-17",
+    "symbol": "DEMO17",
+    "age": "503 min",
+    "liquidity_sol": "462.3",
+    "volume_1h_sol": "257.6",
+    "holders": "3100",
+    "safety": "35",
+    "state": "risky"
+   },
+   {
+    "token_id": "token:demo-18",
+    "symbol": "DEMO18",
+    "age": "360 min",
+    "liquidity_sol": "320.7",
+    "volume_1h_sol": "178.3",
+    "holders": "3412",
+    "safety": "92",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-19",
+    "symbol": "DEMO19",
+    "age": "485 min",
+    "liquidity_sol": "700.6",
+    "volume_1h_sol": "126.2",
+    "holders": "1387",
+    "safety": "23",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-20",
+    "symbol": "DEMO20",
+    "age": "235 min",
+    "liquidity_sol": "630.0",
+    "volume_1h_sol": "203.8",
+    "holders": "21",
+    "safety": "61",
+    "state": "watch"
+   }
+  ]
+ }
+}

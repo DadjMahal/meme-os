@@ -1,0 +1,138 @@
+{
+  "_comment": "Hand-written examples of every bus payload defined in contracts/{events,commands}/v1 besides MarketEvent. Each group is validated against its schema by services/research/tests/test_bus_contracts.py; implementations (Rust, PHP, Python) should round-trip these in their own tests. Hashes are placeholders, not real results.",
+  "sim_event": {
+    "schema": "events/v1/sim_event.schema.json",
+    "examples": [
+      {
+        "run_id": "0b1c2d3e-0000-4000-8000-000000000001",
+        "status": "accepted",
+        "engine_version": "replay-v1",
+        "fill_model_version": "cpmm-v1",
+        "config_fingerprint": null,
+        "result_hash": null,
+        "summary": null,
+        "progress": null,
+        "error": null
+      },
+      {
+        "run_id": "0b1c2d3e-0000-4000-8000-000000000001",
+        "status": "progress",
+        "engine_version": "replay-v1",
+        "fill_model_version": "cpmm-v1",
+        "config_fingerprint": null,
+        "result_hash": null,
+        "summary": null,
+        "progress": {
+          "events_done": 100,
+          "events_total": 240
+        },
+        "error": null
+      },
+      {
+        "run_id": "0b1c2d3e-0000-4000-8000-000000000001",
+        "status": "completed",
+        "engine_version": "replay-v1",
+        "fill_model_version": "cpmm-v1",
+        "config_fingerprint": "3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e3b7e",
+        "result_hash": "9c419c419c419c419c419c419c419c419c419c419c419c419c419c419c419c41",
+        "summary": {
+          "events_total": 240,
+          "orders_total": 6,
+          "counters": {
+            "filled": 5,
+            "rejected": 1
+          },
+          "final_cash_quote": "9876543210",
+          "open_positions": 1
+        },
+        "progress": null,
+        "error": null
+      },
+      {
+        "run_id": "0b1c2d3e-0000-4000-8000-000000000002",
+        "status": "failed",
+        "engine_version": null,
+        "fill_model_version": null,
+        "config_fingerprint": null,
+        "result_hash": null,
+        "summary": null,
+        "progress": null,
+        "error": {
+          "code": "dataset_ref_rejected",
+          "message": "dataset_ref must stay inside the dataset root"
+        }
+      }
+    ]
+  },
+  "heartbeat": {
+    "schema": "events/v1/heartbeat.schema.json",
+    "examples": [
+      {
+        "service": "sim-runner",
+        "instance": "sim-runner-1",
+        "version": "0.2.0",
+        "status": "ok",
+        "at_us": 1796600000000000,
+        "details": {
+          "runs_in_flight": 0
+        }
+      },
+      {
+        "service": "research-worker",
+        "instance": "research-1",
+        "version": "0.2.0",
+        "status": "degraded",
+        "at_us": 1796600000000000,
+        "details": null
+      }
+    ]
+  },
+  "research_task": {
+    "schema": "commands/v1/research_task.schema.json",
+    "examples": [
+      {
+        "run_id": null,
+        "echo": "hello"
+      },
+      {
+        "run_id": "7a000000-0000-4000-8000-000000000003",
+        "job_key": "data.coverage",
+        "window_start_s": 1796598000,
+        "window_end_s": 1796598900
+      }
+    ]
+  },
+  "research_result": {
+    "schema": "events/v1/research_result.schema.json",
+    "examples": [
+      {
+        "run_id": null,
+        "task_type": "ping",
+        "status": "ok",
+        "result": {
+          "pong": true,
+          "echo": {
+            "run_id": null,
+            "echo": "hello"
+          }
+        },
+        "error": null,
+        "code_version": "0.2.0",
+        "dataset_ref": null,
+        "params": null
+      },
+      {
+        "run_id": "7a000000-0000-4000-8000-000000000003",
+        "task_type": "data_coverage",
+        "status": "error",
+        "result": null,
+        "error": "dataset not available",
+        "code_version": "0.2.0",
+        "dataset_ref": null,
+        "params": {
+          "max_gap_us": 2000000
+        }
+      }
+    ]
+  }
+}

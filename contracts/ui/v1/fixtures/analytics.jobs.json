@@ -1,0 +1,162 @@
+{
+ "resource": "analytics.jobs",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "job",
+    "label": "Job",
+    "align": "left"
+   },
+   {
+    "key": "executor",
+    "label": "Executor",
+    "align": "left"
+   },
+   {
+    "key": "triggers",
+    "label": "Triggers",
+    "align": "left"
+   },
+   {
+    "key": "phase",
+    "label": "Phase",
+    "align": "right"
+   },
+   {
+    "key": "state",
+    "label": "State",
+    "align": "left"
+   },
+   {
+    "key": "last_run",
+    "label": "Last run",
+    "align": "left"
+   },
+   {
+    "key": "last_status",
+    "label": "Last status",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "job": "ops.outbox_backlog",
+    "executor": "laravel",
+    "triggers": "schedule 60s",
+    "phase": "0",
+    "state": "enabled",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "data.coverage",
+    "executor": "python",
+    "triggers": "schedule 900s",
+    "phase": "1",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "market.pulse_rollup",
+    "executor": "rust",
+    "triggers": "schedule 60s",
+    "phase": "1",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "wallet.score_recompute",
+    "executor": "python",
+    "triggers": "schedule 3600s, event",
+    "phase": "2",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "token.risk_refresh",
+    "executor": "python",
+    "triggers": "schedule 600s, event",
+    "phase": "2",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "fraud.graph_refresh",
+    "executor": "python",
+    "triggers": "schedule 21600s",
+    "phase": "2",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "sim.calibration_check",
+    "executor": "python",
+    "triggers": "schedule 86400s",
+    "phase": "4",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "agent.market_analyst",
+    "executor": "ai_agent",
+    "triggers": "agent_loop 900s, schedule 86400s",
+    "phase": "5",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "agent.wallet_analyst",
+    "executor": "ai_agent",
+    "triggers": "agent_loop 1800s",
+    "phase": "5",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "agent.token_analyst",
+    "executor": "ai_agent",
+    "triggers": "event, agent_loop 1800s",
+    "phase": "5",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "agent.fraud_analyst",
+    "executor": "ai_agent",
+    "triggers": "schedule 21600s",
+    "phase": "5",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "agent.strategy_researcher",
+    "executor": "ai_agent",
+    "triggers": "schedule 86400s",
+    "phase": "5",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   },
+   {
+    "job": "agent.performance_analyst",
+    "executor": "ai_agent",
+    "triggers": "event",
+    "phase": "5",
+    "state": "not built",
+    "last_run": null,
+    "last_status": null
+   }
+  ]
+ }
+}

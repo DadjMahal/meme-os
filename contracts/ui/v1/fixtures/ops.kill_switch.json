@@ -1,0 +1,32 @@
+{
+ "resource": "ops.kill_switch",
+ "widget": "kv",
+ "data": {
+  "pairs": [
+   {
+    "k": "Environment",
+    "v": "PAPER"
+   },
+   {
+    "k": "Live execution",
+    "v": "disabled in code (ADR-0008)"
+   },
+   {
+    "k": "Kill switch",
+    "v": "not engaged"
+   },
+   {
+    "k": "AI agents",
+    "v": "running"
+   },
+   {
+    "k": "New paper orders",
+    "v": "allowed"
+   },
+   {
+    "k": "Last mode change",
+    "v": null
+   }
+  ]
+ }
+}

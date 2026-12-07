@@ -1,0 +1,56 @@
+{
+ "resource": "strategies.list",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "strategy",
+    "label": "Strategy",
+    "align": "left"
+   },
+   {
+    "key": "version",
+    "label": "Version",
+    "align": "left"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "align": "left"
+   },
+   {
+    "key": "class",
+    "label": "Class",
+    "align": "left"
+   },
+   {
+    "key": "updated",
+    "label": "Updated",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "strategy": "mirror-copy",
+    "version": "v3",
+    "stage": "paper",
+    "class": "wallet mirror",
+    "updated": "2026-12-07T00:04:00Z"
+   },
+   {
+    "strategy": "momentum-entry",
+    "version": "v1",
+    "stage": "draft",
+    "class": "new pools",
+    "updated": "2026-12-07T00:09:00Z"
+   },
+   {
+    "strategy": "baseline-hold",
+    "version": "v1",
+    "stage": "paper",
+    "class": "benchmark",
+    "updated": "2026-12-07T00:15:00Z"
+   }
+  ]
+ }
+}

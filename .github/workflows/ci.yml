@@ -1,0 +1,96 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts-and-research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fixtures are in sync with the reference model
+        working-directory: services/research
+        run: |
+          python tools/gen_fill_vectors.py
+          python tools/gen_sample_events.py
+          python tools/gen_planner_vectors.py
+          python tools/gen_ui_fixtures.py
+          python ../../scripts/build_ui_preview.py
+          git diff --exit-code -- ../../contracts ../../ui-preview
+      - name: Python tests
+        working-directory: services/research
+        run: python -m unittest discover -s tests -t . -v
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - working-directory: services/rust
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
+      - name: Replay is reproducible (spec 18.3)
+        working-directory: services/rust
+        run: |
+          cargo run -q -p sim-runner -- ../../contracts/fixtures/market_events_sample.jsonl ../../contracts/fixtures/run_config_sample.json > /tmp/a.json
+          cargo run -q -p sim-runner -- ../../contracts/fixtures/market_events_sample.jsonl ../../contracts/fixtures/run_config_sample.json > /tmp/b.json
+          cmp /tmp/a.json /tmp/b.json
+
+  web:
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('apps/web/composer.json') != '' }}
+    services:
+      postgres:
+        image: timescale/timescaledb:latest-pg16
+        env:
+          POSTGRES_DB: memeos_test
+          POSTGRES_USER: memeos
+          POSTGRES_PASSWORD: memeos_dev_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U memeos" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, redis, pcntl, sockets, bcmath
+      - working-directory: apps/web
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: memeos_test
+          DB_USERNAME: memeos
+          DB_PASSWORD: memeos_dev_only
+        run: |
+          composer install --no-interaction --prefer-dist
+          if [ -f package.json ]; then npm ci && npm run build; fi   # Inertia pages need the Vite manifest (task F-001 adds vue-tsc)
+          cp -n .env.example .env || true
+          php artisan key:generate
+          php artisan migrate --force
+          php artisan test
+
+  guardrails:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No secrets or key material in the tree
+        run: |
+          ! git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|keypair.*\.json$|(^|/)id\.json$'
+          ! git grep -nEI '(BEGIN (RSA|EC|OPENSSH) PRIVATE KEY|sk-[A-Za-z0-9]{32,})' -- . ':!.github/workflows/ci.yml'
+      - name: Determinism boundary - sim-core stays pure
+        run: |
+          ! grep -RnE 'SystemTime|Instant::now|std::thread|tokio|rand::|HashMap|f32|f64' services/rust/crates/sim-core/src
+      - name: Live execution flag is off
+        run: grep -q "'enabled' => false" apps/web/config/memeos.php

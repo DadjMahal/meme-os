@@ -1,0 +1,44 @@
+{
+ "resource": "tokens.dossier",
+ "widget": "kv",
+ "data": {
+  "pairs": [
+   {
+    "k": "Token",
+    "v": "token:demo-1 (DEMO1)"
+   },
+   {
+    "k": "Chain",
+    "v": "solana"
+   },
+   {
+    "k": "Deployer",
+    "v": "wallet:demo-77"
+   },
+   {
+    "k": "Deployer history",
+    "v": "4 tokens, 3 dead"
+   },
+   {
+    "k": "Mint authority",
+    "v": "revoked"
+   },
+   {
+    "k": "Freeze authority",
+    "v": null
+   },
+   {
+    "k": "Top-10 holders",
+    "v": "41.2 %"
+   },
+   {
+    "k": "LP locked",
+    "v": null
+   },
+   {
+    "k": "Evidence",
+    "v": "12 on-chain facts, 2 provider estimates"
+   }
+  ]
+ }
+}

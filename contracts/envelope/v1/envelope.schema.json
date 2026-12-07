@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/envelope/v1/envelope.schema.json",
+  "title": "Envelope v1",
+  "description": "Wrapper for every inter-service command/event except raw market events (spec 3.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message_id",
+    "message_type",
+    "schema_version",
+    "correlation_id",
+    "causation_id",
+    "idempotency_key",
+    "deadline_us",
+    "produced_at_us",
+    "producer",
+    "audit",
+    "payload"
+  ],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "description": "UUID, unique per message; used as Nats-Msg-Id"
+    },
+    "message_type": {
+      "type": "string",
+      "description": "e.g. sim.cmd.v1.start"
+    },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Propagated from the originating HTTP request / job"
+    },
+    "causation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Consumers must treat a repeated key as already-processed"
+    },
+    "deadline_us": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Commands: drop after this UTC microsecond instant"
+    },
+    "produced_at_us": {
+      "type": "integer",
+      "description": "UTC microseconds"
+    },
+    "producer": {
+      "type": "string",
+      "description": "service identity, e.g. web, sim-runner"
+    },
+    "audit": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "actor_id",
+        "actor_role",
+        "request_id"
+      ],
+      "properties": {
+        "actor_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actor_role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

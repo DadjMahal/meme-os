@@ -1,0 +1,649 @@
+{
+  "model_version": "cpmm-v1",
+  "generated_by": "services/research/tools/gen_fill_vectors.py",
+  "vectors": [
+    {
+      "name": "filled_basic",
+      "order": {
+        "order_seq": 1,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "filled",
+        "reject_reason": null,
+        "amount_in_used": "1000000",
+        "amount_out": "495513472",
+        "trading_fee_in": "3000",
+        "adverse_buffer_out": "2490018",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "filled_odd_amount_fee_rounds_up",
+      "order": {
+        "order_seq": 2,
+        "amount_in": "1000001",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "filled",
+        "reject_reason": null,
+        "amount_in_used": "1000001",
+        "amount_out": "495513472",
+        "trading_fee_in": "3001",
+        "adverse_buffer_out": "2490018",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "filled_no_adverse_buffer",
+      "order": {
+        "order_seq": 3,
+        "amount_in": "7777777",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 0,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "filled",
+        "reject_reason": null,
+        "amount_in_used": "7777777",
+        "amount_out": "3847387155",
+        "trading_fee_in": "23334",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 77,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "no_route_no_snapshot",
+      "order": {
+        "order_seq": 4,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": null,
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "no_route",
+        "reject_reason": "no_snapshot",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 0,
+        "network_fee_native": "0",
+        "quote_age_us": null,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "no_route_empty_pool",
+      "order": {
+        "order_seq": 5,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "0",
+        "reserve_out": "500",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "no_route",
+        "reject_reason": "empty_pool",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 0,
+        "network_fee_native": "0",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "rejected_stale_quote",
+      "order": {
+        "order_seq": 6,
+        "amount_in": "1000000",
+        "arrival_ts_us": 12000001
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "rejected",
+        "reject_reason": "stale_quote",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 0,
+        "network_fee_native": "0",
+        "quote_age_us": 2000001,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "filled_quote_age_exactly_at_limit",
+      "order": {
+        "order_seq": 7,
+        "amount_in": "1000000",
+        "arrival_ts_us": 12000000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "filled",
+        "reject_reason": null,
+        "amount_in_used": "1000000",
+        "amount_out": "495513472",
+        "trading_fee_in": "3000",
+        "adverse_buffer_out": "2490018",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 2000000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "rejected_snapshot_from_future",
+      "order": {
+        "order_seq": 8,
+        "amount_in": "1000000",
+        "arrival_ts_us": 9999999
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "rejected",
+        "reject_reason": "snapshot_from_future",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 0,
+        "network_fee_native": "0",
+        "quote_age_us": -1,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "rejected_below_minimum",
+      "order": {
+        "order_seq": 9,
+        "amount_in": "999",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "rejected",
+        "reject_reason": "below_minimum",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 0,
+        "network_fee_native": "0",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "rejected_price_impact",
+      "order": {
+        "order_seq": 10,
+        "amount_in": "100000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "rejected",
+        "reject_reason": "price_impact",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 907,
+        "network_fee_native": "0",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "partial_price_impact",
+      "order": {
+        "order_seq": 11,
+        "amount_in": "100000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "partial",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "partial",
+        "reject_reason": null,
+        "amount_in_used": "31020897",
+        "amount_out": "14924999507",
+        "trading_fee_in": "93063",
+        "adverse_buffer_out": "74999998",
+        "price_impact_bps": 300,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "rejected_dust_output",
+      "order": {
+        "order_seq": 12,
+        "amount_in": "1000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000000000",
+        "reserve_out": "10",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "rejected",
+        "reject_reason": "dust_output",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 1,
+        "network_fee_native": "0",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "failed_tx_deterministic",
+      "order": {
+        "order_seq": 13,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 10000,
+        "seed": 42
+      },
+      "expected": {
+        "status": "failed",
+        "reject_reason": "tx_failed",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "rejected_arithmetic_overflow",
+      "order": {
+        "order_seq": 14,
+        "amount_in": "100000000000000000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000000000000000000000000",
+        "reserve_out": "1000000000000000000000000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "rejected",
+        "reject_reason": "arithmetic_overflow",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 0,
+        "network_fee_native": "0",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "filled_tiny_pool_high_fee",
+      "order": {
+        "order_seq": 15,
+        "amount_in": "50000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "9000000",
+        "reserve_out": "123456789",
+        "fee_bps": 100,
+        "snapshot_ts_us": 10400000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 100,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 0,
+        "seed": 42
+      },
+      "expected": {
+        "status": "filled",
+        "reject_reason": null,
+        "amount_in_used": "50000",
+        "amount_out": "671921",
+        "trading_fee_in": "500",
+        "adverse_buffer_out": "3377",
+        "price_impact_bps": 55,
+        "network_fee_native": "5000",
+        "quote_age_us": 100000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "failure_draw_seed_7_fail_a",
+      "order": {
+        "order_seq": 27,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 2500,
+        "seed": 7
+      },
+      "expected": {
+        "status": "failed",
+        "reject_reason": "tx_failed",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "failure_draw_seed_7_fail_b",
+      "order": {
+        "order_seq": 31,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 2500,
+        "seed": 7
+      },
+      "expected": {
+        "status": "failed",
+        "reject_reason": "tx_failed",
+        "amount_in_used": "0",
+        "amount_out": "0",
+        "trading_fee_in": "0",
+        "adverse_buffer_out": "0",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    },
+    {
+      "name": "failure_draw_seed_7_pass",
+      "order": {
+        "order_seq": 16,
+        "amount_in": "1000000",
+        "arrival_ts_us": 10500000
+      },
+      "snapshot": {
+        "reserve_in": "1000000000",
+        "reserve_out": "500000000000",
+        "fee_bps": 30,
+        "snapshot_ts_us": 10000000
+      },
+      "config": {
+        "max_quote_age_us": 2000000,
+        "min_amount_in": "1000",
+        "max_price_impact_bps": 300,
+        "on_impact_exceeded": "reject",
+        "adverse_slippage_bps": 50,
+        "network_fee_native": "5000",
+        "failure_rate_bps": 2500,
+        "seed": 7
+      },
+      "expected": {
+        "status": "filled",
+        "reject_reason": null,
+        "amount_in_used": "1000000",
+        "amount_out": "495513472",
+        "trading_fee_in": "3000",
+        "adverse_buffer_out": "2490018",
+        "price_impact_bps": 10,
+        "network_fee_native": "5000",
+        "quote_age_us": 500000,
+        "model_version": "cpmm-v1"
+      }
+    }
+  ]
+}

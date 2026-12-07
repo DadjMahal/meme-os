@@ -1,0 +1,30 @@
+# secrets - never commit (AGENTS.md S-1)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+id.json
+*keypair*.json
+secrets/
+wallets/
+
+# build / deps
+target/
+vendor/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+apps/web/storage/logs/*
+apps/web/storage/framework/cache/*
+apps/web/storage/framework/sessions/*
+apps/web/storage/framework/views/*
+apps/web/public/build/
+apps/web/public/hot
+.phpunit.result.cache
+.DS_Store
+.idea/
+.vscode/
+data/local/

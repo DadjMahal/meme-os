@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/events/v1/sim_event.schema.json",
+  "title": "sim.evt.v1.<run_id>.<status> payload",
+  "description": "Payload of an Envelope v1 published by sim-runner (stream SIM_EVENTS). The subject suffix equals `status`. Envelope.causation_id = message_id of the sim.cmd.v1.start command. Envelope.idempotency_key = 'sim-evt:<run_id>:<status>' (for progress: ':<events_done>' appended). Money is a decimal string in base units; nothing here is a float. Every field is always present; what does not apply yet is null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "status",
+    "engine_version",
+    "fill_model_version",
+    "config_fingerprint",
+    "result_hash",
+    "summary",
+    "progress",
+    "error"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "description": "simulation_runs.id"
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "progress",
+        "completed",
+        "failed"
+      ]
+    },
+    "engine_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fill_model_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "config_fingerprint": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "RunResult.config_fingerprint; set on completed"
+    },
+    "result_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "RunResult.result_hash; set on completed. Same dataset + config => same hash."
+    },
+    "summary": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Set on completed. Copied from RunResult, never recomputed by Laravel.",
+      "required": [
+        "events_total",
+        "orders_total",
+        "counters",
+        "final_cash_quote",
+        "open_positions"
+      ],
+      "properties": {
+        "events_total": {
+          "type": "integer"
+        },
+        "orders_total": {
+          "type": "integer"
+        },
+        "counters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "fill status -> count (RunResult.counters)"
+        },
+        "final_cash_quote": {
+          "type": "string"
+        },
+        "open_positions": {
+          "type": "integer",
+          "description": "number of pools with a non-zero position"
+        }
+      }
+    },
+    "progress": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "events_done",
+        "events_total"
+      ],
+      "properties": {
+        "events_done": {
+          "type": "integer"
+        },
+        "events_total": {
+          "type": "integer"
+        }
+      }
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "description": "Set on failed.",
+      "properties": {
+        "code": {
+          "enum": [
+            "dataset_not_found",
+            "dataset_ref_rejected",
+            "invalid_config",
+            "deadline_exceeded",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

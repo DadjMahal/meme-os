@@ -1,0 +1,50 @@
+{
+ "resource": "ai.usage",
+ "widget": "stat_tiles",
+ "data": {
+  "tiles": [
+   {
+    "label": "Requests",
+    "value": "312",
+    "unit": null,
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Success rate",
+    "value": "97.4",
+    "unit": "%",
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Fallback rate",
+    "value": "6.1",
+    "unit": "%",
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Tokens in / out",
+    "value": "1.9M / 0.3M",
+    "unit": null,
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Cost",
+    "value": "0.84",
+    "unit": "USD",
+    "state": "ok",
+    "hint": "daily cap 5.00"
+   },
+   {
+    "label": "Rate-limit events",
+    "value": "3",
+    "unit": null,
+    "state": "warn",
+    "hint": null
+   }
+  ]
+ }
+}

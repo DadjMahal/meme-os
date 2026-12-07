@@ -1,0 +1,36 @@
+{
+ "resource": "projects.launch_checklist",
+ "widget": "list",
+ "data": {
+  "items": [
+   {
+    "title": "Narrative & brand",
+    "body": "draft ready",
+    "tag": "done",
+    "severity": "info",
+    "at": null
+   },
+   {
+    "title": "Tokenomics reviewed",
+    "body": null,
+    "tag": "todo",
+    "severity": "warn",
+    "at": null
+   },
+   {
+    "title": "Legal review",
+    "body": "required before any public launch",
+    "tag": "todo",
+    "severity": "bad",
+    "at": null
+   },
+   {
+    "title": "Content calendar",
+    "body": "14 posts drafted",
+    "tag": "doing",
+    "severity": "info",
+    "at": null
+   }
+  ]
+ }
+}

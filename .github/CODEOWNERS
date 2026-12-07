@@ -1,0 +1,21 @@
+# Protected paths: a PR touching these needs the lead's approval (see AGENTS.md "Protected paths").
+# Replace @LEAD with the real GitHub handle.
+/contracts/                               @LEAD
+/services/rust/crates/sim-core/           @LEAD
+/services/rust/crates/meme-contracts/     @LEAD
+/services/research/memeos_research/fillmodel_ref.py  @LEAD
+/apps/web/app/Domain/Risk/                @LEAD
+/apps/web/app/Domain/Audit/               @LEAD
+/apps/web/app/Domain/Shared/              @LEAD
+/apps/web/config/memeos.php               @LEAD
+/apps/web/app/Domain/Analytics/RunPlanner.php        @LEAD
+/apps/web/app/Domain/Analytics/RunLedger.php         @LEAD
+/apps/web/app/Domain/Analytics/Agents/               @LEAD
+/services/research/memeos_research/planner_ref.py    @LEAD
+/scripts/patchkit.py                      @LEAD
+/apps/web/database/migrations/            @LEAD
+/docs/adr/                                @LEAD
+/docs/architecture/                       @LEAD
+/AGENTS.md                                @LEAD
+/.github/                                 @LEAD
+/docker-compose.yml                       @LEAD

@@ -1,0 +1,130 @@
+{
+ "resource": "simulations.runs",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "run_id",
+    "label": "Run",
+    "align": "left"
+   },
+   {
+    "key": "mode",
+    "label": "Mode",
+    "align": "left"
+   },
+   {
+    "key": "environment",
+    "label": "Env",
+    "align": "left"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "align": "left"
+   },
+   {
+    "key": "strategy",
+    "label": "Strategy",
+    "align": "left"
+   },
+   {
+    "key": "net_pnl_sol",
+    "label": "Net P&L, SOL",
+    "align": "right"
+   },
+   {
+    "key": "fill_rate",
+    "label": "Fill rate, %",
+    "align": "right"
+   },
+   {
+    "key": "result_hash",
+    "label": "Result hash",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "run_id": "run:demo-1",
+    "mode": "live_paper",
+    "environment": "paper",
+    "status": "completed",
+    "strategy": "mirror-v1",
+    "net_pnl_sol": "-1.2769",
+    "fill_rate": "66.4",
+    "result_hash": "8b24e5407bc0a25e"
+   },
+   {
+    "run_id": "run:demo-2",
+    "mode": "mirror_copy",
+    "environment": "paper",
+    "status": "completed",
+    "strategy": "mirror-v1",
+    "net_pnl_sol": "2.0855",
+    "fill_rate": "80.4",
+    "result_hash": "e57410c1166b247e"
+   },
+   {
+    "run_id": "run:demo-3",
+    "mode": "mirror_copy",
+    "environment": "paper",
+    "status": "running",
+    "strategy": "mirror-v1",
+    "net_pnl_sol": null,
+    "fill_rate": null,
+    "result_hash": null
+   },
+   {
+    "run_id": "run:demo-4",
+    "mode": "historical_replay",
+    "environment": "paper",
+    "status": "completed",
+    "strategy": "mirror-v1",
+    "net_pnl_sol": "-0.3866",
+    "fill_rate": "79.4",
+    "result_hash": "83eea2c26e7cb329"
+   },
+   {
+    "run_id": "run:demo-5",
+    "mode": "live_paper",
+    "environment": "paper",
+    "status": "completed",
+    "strategy": "mirror-v2",
+    "net_pnl_sol": "1.6307",
+    "fill_rate": "68.2",
+    "result_hash": "e499fd7f60416377"
+   },
+   {
+    "run_id": "run:demo-6",
+    "mode": "live_paper",
+    "environment": "paper",
+    "status": "completed",
+    "strategy": "mirror-v1",
+    "net_pnl_sol": "1.6432",
+    "fill_rate": "61.5",
+    "result_hash": "8c23fa1d15fe2b78"
+   },
+   {
+    "run_id": "run:demo-7",
+    "mode": "live_paper",
+    "environment": "paper",
+    "status": "running",
+    "strategy": "mirror-v3",
+    "net_pnl_sol": null,
+    "fill_rate": null,
+    "result_hash": null
+   },
+   {
+    "run_id": "run:demo-8",
+    "mode": "live_paper",
+    "environment": "paper",
+    "status": "completed",
+    "strategy": "mirror-v2",
+    "net_pnl_sol": "2.3734",
+    "fill_rate": "78.0",
+    "result_hash": "13a0821c42e42a55"
+   }
+  ]
+ }
+}

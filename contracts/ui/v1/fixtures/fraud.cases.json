@@ -1,0 +1,29 @@
+{
+ "resource": "fraud.cases",
+ "widget": "list",
+ "data": {
+  "items": [
+   {
+    "title": "cluster:demo-2 — likely one operator",
+    "body": "Alternative hypothesis: shared CEX withdrawal wallet. Weak signal, not an accusation.",
+    "tag": "AI",
+    "severity": "warn",
+    "at": "2026-12-07T00:03:00Z"
+   },
+   {
+    "title": "cluster:demo-5 — wash loop",
+    "body": "Volume circulates between 4 wallets; net flow near zero.",
+    "tag": "AI",
+    "severity": "bad",
+    "at": "2026-12-07T00:08:00Z"
+   },
+   {
+    "title": "cluster:demo-6 — insufficient evidence",
+    "body": null,
+    "tag": "AI",
+    "severity": "info",
+    "at": "2026-12-07T00:20:00Z"
+   }
+  ]
+ }
+}

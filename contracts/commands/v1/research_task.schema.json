@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/commands/v1/research_task.schema.json",
+  "title": "research.task.v1.<task_type> payload",
+  "description": "Payload of an Envelope v1 (stream RESEARCH_TASKS). Writer: web through the outbox. run_id is analysis_runs.id when the task belongs to an analytics run, null for ad-hoc tasks (e.g. ping). Task-specific parameters are additional properties. Never contains secrets or credentials.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "run_id"
+  ],
+  "properties": {
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "job_key": {
+      "type": "string"
+    },
+    "window_start_s": {
+      "type": "integer"
+    },
+    "window_end_s": {
+      "type": "integer"
+    }
+  }
+}

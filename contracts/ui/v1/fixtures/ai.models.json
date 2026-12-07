@@ -1,0 +1,63 @@
+{
+ "resource": "ai.models",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "provider",
+    "label": "Provider",
+    "align": "left"
+   },
+   {
+    "key": "model",
+    "label": "Model",
+    "align": "left"
+   },
+   {
+    "key": "max_class",
+    "label": "Max data class",
+    "align": "left"
+   },
+   {
+    "key": "health",
+    "label": "Health",
+    "align": "left"
+   },
+   {
+    "key": "p95_ms",
+    "label": "Latency p95, ms",
+    "align": "right"
+   }
+  ],
+  "rows": [
+   {
+    "provider": "omniroute",
+    "model": "auto",
+    "max_class": "internal",
+    "health": "ok",
+    "p95_ms": "640"
+   },
+   {
+    "provider": "deepseek-direct",
+    "model": "deepseek-chat",
+    "max_class": "confidential",
+    "health": "ok",
+    "p95_ms": "910"
+   },
+   {
+    "provider": "free-pi-cli",
+    "model": "(rotating)",
+    "max_class": "public",
+    "health": "degraded",
+    "p95_ms": "5200"
+   },
+   {
+    "provider": "local",
+    "model": "(none)",
+    "max_class": "confidential",
+    "health": null,
+    "p95_ms": null
+   }
+  ]
+ }
+}

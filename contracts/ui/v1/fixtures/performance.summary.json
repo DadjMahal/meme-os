@@ -1,0 +1,43 @@
+{
+ "resource": "performance.summary",
+ "widget": "stat_tiles",
+ "data": {
+  "tiles": [
+   {
+    "label": "Paper net P&L 7d",
+    "value": "-0.42",
+    "unit": "SOL",
+    "state": "warn",
+    "hint": "after all costs"
+   },
+   {
+    "label": "Fill rate",
+    "value": "71.3",
+    "unit": "%",
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Avg added latency",
+    "value": "850",
+    "unit": "ms",
+    "state": "ok",
+    "hint": "signal -> simulated fill"
+   },
+   {
+    "label": "Max drawdown",
+    "value": "18.4",
+    "unit": "%",
+    "state": "warn",
+    "hint": null
+   },
+   {
+    "label": "Break-even budget",
+    "value": null,
+    "unit": "SOL",
+    "state": "unknown",
+    "hint": "needs Budget Lab (Phase 4)"
+   }
+  ]
+ }
+}

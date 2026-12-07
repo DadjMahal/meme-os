@@ -1,0 +1,130 @@
+{
+ "resource": "candidates.new",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "token_id",
+    "label": "Token",
+    "align": "left"
+   },
+   {
+    "key": "symbol",
+    "label": "Symbol",
+    "align": "left"
+   },
+   {
+    "key": "age",
+    "label": "Age",
+    "align": "right"
+   },
+   {
+    "key": "liquidity_sol",
+    "label": "Liquidity, SOL",
+    "align": "right"
+   },
+   {
+    "key": "volume_1h_sol",
+    "label": "Volume 1h, SOL",
+    "align": "right"
+   },
+   {
+    "key": "holders",
+    "label": "Holders",
+    "align": "right"
+   },
+   {
+    "key": "safety",
+    "label": "Safety 0-100",
+    "align": "right"
+   },
+   {
+    "key": "state",
+    "label": "State",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "token_id": "token:demo-1",
+    "symbol": "DEMO1",
+    "age": "289 min",
+    "liquidity_sol": "67.5",
+    "volume_1h_sol": "141.2",
+    "holders": "193",
+    "safety": "59",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-2",
+    "symbol": "DEMO2",
+    "age": "292 min",
+    "liquidity_sol": "328.6",
+    "volume_1h_sol": "286.0",
+    "holders": "3651",
+    "safety": "98",
+    "state": "risky"
+   },
+   {
+    "token_id": "token:demo-3",
+    "symbol": "DEMO3",
+    "age": "410 min",
+    "liquidity_sol": "785.4",
+    "volume_1h_sol": "346.1",
+    "holders": "2228",
+    "safety": "52",
+    "state": "risky"
+   },
+   {
+    "token_id": "token:demo-4",
+    "symbol": "DEMO4",
+    "age": "317 min",
+    "liquidity_sol": "626.7",
+    "volume_1h_sol": "298.1",
+    "holders": "272",
+    "safety": "92",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-5",
+    "symbol": "DEMO5",
+    "age": "519 min",
+    "liquidity_sol": "354.1",
+    "volume_1h_sol": "199.1",
+    "holders": "2079",
+    "safety": "37",
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-6",
+    "symbol": "DEMO6",
+    "age": "111 min",
+    "liquidity_sol": "666.7",
+    "volume_1h_sol": "314.6",
+    "holders": "3768",
+    "safety": "89",
+    "state": "watch"
+   },
+   {
+    "token_id": "token:demo-7",
+    "symbol": "DEMO7",
+    "age": "444 min",
+    "liquidity_sol": "140.8",
+    "volume_1h_sol": "224.0",
+    "holders": "896",
+    "safety": null,
+    "state": "new"
+   },
+   {
+    "token_id": "token:demo-8",
+    "symbol": "DEMO8",
+    "age": "15 min",
+    "liquidity_sol": "642.1",
+    "volume_1h_sol": "225.3",
+    "holders": "3472",
+    "safety": "39",
+    "state": "risky"
+   }
+  ]
+ }
+}

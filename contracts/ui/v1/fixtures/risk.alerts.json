@@ -1,0 +1,43 @@
+{
+ "resource": "risk.alerts",
+ "widget": "list",
+ "data": {
+  "items": [
+   {
+    "title": "Deployer linked to 3 rugged tokens",
+    "body": "token:demo-4 — shared funding source with 3 dead pools",
+    "tag": "token",
+    "severity": "bad",
+    "at": "2026-12-07T00:02:00Z"
+   },
+   {
+    "title": "Liquidity removed 62%",
+    "body": "pool:demo-11 within 4 minutes",
+    "tag": "pool",
+    "severity": "bad",
+    "at": "2026-12-07T00:05:00Z"
+   },
+   {
+    "title": "Ingest lag above threshold",
+    "body": "ingestor p95 2.4 s",
+    "tag": "system",
+    "severity": "warn",
+    "at": "2026-12-07T00:07:00Z"
+   },
+   {
+    "title": "Wallet cluster buying in sync",
+    "body": "7 wallets, 40 s window, token:demo-9",
+    "tag": "fraud",
+    "severity": "warn",
+    "at": "2026-12-07T00:09:00Z"
+   },
+   {
+    "title": "Coverage gap",
+    "body": "pool:demo-2 has no snapshots for 14 min — replay marked incomplete",
+    "tag": "data",
+    "severity": "info",
+    "at": "2026-12-07T00:12:00Z"
+   }
+  ]
+ }
+}

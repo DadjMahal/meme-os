@@ -1,0 +1,42 @@
+{
+ "resource": "projects.list",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "project",
+    "label": "Project",
+    "align": "left"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "align": "left"
+   },
+   {
+    "key": "readiness",
+    "label": "Launch readiness, %",
+    "align": "right"
+   },
+   {
+    "key": "owner",
+    "label": "Owner",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "project": "project:demo-1",
+    "stage": "research",
+    "readiness": "20",
+    "owner": "demo"
+   },
+   {
+    "project": "project:demo-2",
+    "stage": "content",
+    "readiness": "55",
+    "owner": "demo"
+   }
+  ]
+ }
+}

@@ -1,0 +1,81 @@
+{
+  "_comment": "Single source of truth for JetStream topology. Applied by the nats-init job (task I-003). exec.> is RESERVED for the Execution Plane and must not be created before Phase 7.",
+  "streams": [
+    {
+      "name": "MARKET_EVENTS",
+      "subjects": [
+        "market.events.v1.>"
+      ],
+      "retention": "limits",
+      "storage": "file",
+      "max_age": "168h",
+      "duplicate_window": "2m",
+      "note": "payload = MarketEvent v1 (no envelope). Nats-Msg-Id = event_id. Writer: ingestor only."
+    },
+    {
+      "name": "SIM_COMMANDS",
+      "subjects": [
+        "sim.cmd.v1.>"
+      ],
+      "retention": "workqueue",
+      "storage": "file",
+      "max_age": "24h",
+      "duplicate_window": "10m",
+      "note": "Writer: web (via outbox relay). Consumer: sim-runner."
+    },
+    {
+      "name": "SIM_EVENTS",
+      "subjects": [
+        "sim.evt.v1.>"
+      ],
+      "retention": "limits",
+      "storage": "file",
+      "max_age": "720h",
+      "note": "sim.evt.v1.<run_id>.{accepted,progress,completed,failed}. Writer: sim-runner. Consumer: web (inbox)."
+    },
+    {
+      "name": "RESEARCH_TASKS",
+      "subjects": [
+        "research.task.v1.>"
+      ],
+      "retention": "workqueue",
+      "storage": "file",
+      "max_age": "72h",
+      "note": "Writer: web. Consumer: research worker."
+    },
+    {
+      "name": "RESEARCH_RESULTS",
+      "subjects": [
+        "research.result.v1.>"
+      ],
+      "retention": "limits",
+      "storage": "file",
+      "max_age": "720h",
+      "note": "Writer: research worker. Consumer: web."
+    },
+    {
+      "name": "SYSTEM",
+      "subjects": [
+        "sys.health.v1.>"
+      ],
+      "retention": "limits",
+      "storage": "memory",
+      "max_age": "1h",
+      "max_msgs_per_subject": 10,
+      "note": "Heartbeats: sys.health.v1.<service>.<instance>."
+    },
+    {
+      "name": "DLQ",
+      "subjects": [
+        "dlq.>"
+      ],
+      "retention": "limits",
+      "storage": "file",
+      "max_age": "720h",
+      "note": "dlq.<original subject>; payload = original message + failure reason."
+    }
+  ],
+  "reserved_subjects": [
+    "exec.>"
+  ]
+}

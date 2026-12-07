@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/events/v1/heartbeat.schema.json",
+  "title": "sys.health.v1.<service>.<instance> payload",
+  "description": "RAW payload, no envelope (like market events): a heartbeat is not a command and needs no idempotency - the newest at_us per (service, instance) wins. Published every 10 s. Reader rule (web): never seen = 'unknown'; newest heartbeat older than 30 s = 'down'; otherwise the reported status. A service must never be shown as 'ok' without a fresh heartbeat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "service",
+    "instance",
+    "version",
+    "status",
+    "at_us",
+    "details"
+  ],
+  "properties": {
+    "service": {
+      "enum": [
+        "web",
+        "bus-relay",
+        "bus-consumer",
+        "scheduler",
+        "horizon",
+        "sim-runner",
+        "ingestor",
+        "research-worker"
+      ]
+    },
+    "instance": {
+      "type": "string",
+      "description": "hostname or container id; [a-zA-Z0-9_-] only (it is a subject token)"
+    },
+    "version": {
+      "type": "string",
+      "description": "git sha or VERSION of the running code"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "degraded"
+      ]
+    },
+    "at_us": {
+      "type": "integer",
+      "description": "UTC microseconds, sender clock"
+    },
+    "details": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "free-form small diagnostics; no secrets, no payload data"
+    }
+  }
+}

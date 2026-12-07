@@ -1,0 +1,628 @@
+{
+  "_comment": "Single source of truth for the UI: which widget shows which resource, and whether that resource is still dummy data. Flipping status mock -> live here is THE switch (ADR-0009). Paths are relative to /api/v1.",
+  "version": 1,
+  "statuses": {
+    "mock": "served from contracts/ui/v1/fixtures by UiResourceController",
+    "partial": "real endpoint, some fields still dummy (listed in meta.notes)",
+    "live": "real endpoint, shape parity with the fixture is tested"
+  },
+  "kinds": [
+    "onchain_fact",
+    "provider_estimate",
+    "derived_metric",
+    "ai_interpretation",
+    "paper_simulation",
+    "system"
+  ],
+  "widgets": [
+    "stat_tiles",
+    "table",
+    "line",
+    "bars",
+    "list",
+    "kv"
+  ],
+  "phases": {
+    "0": "Foundation",
+    "1": "Data Platform",
+    "2": "Intelligence",
+    "3": "Simulation MVP",
+    "4": "Budget & Strategy Lab",
+    "5": "AI Control Center",
+    "6": "Project Studio"
+  },
+  "sections": [
+    {
+      "key": "dashboard",
+      "title": "Dashboard",
+      "widgets": [
+        {
+          "title": "System pulse",
+          "resource": "system.pulse",
+          "span": 12
+        },
+        {
+          "title": "Market pulse — new tokens / hour",
+          "resource": "market.pulse",
+          "span": 6
+        },
+        {
+          "title": "Performance summary (paper)",
+          "resource": "performance.summary",
+          "span": 6
+        },
+        {
+          "title": "New candidates",
+          "resource": "candidates.new",
+          "span": 8
+        },
+        {
+          "title": "Risk alerts",
+          "resource": "risk.alerts",
+          "span": 4
+        },
+        {
+          "title": "Service health",
+          "resource": "system.services",
+          "span": 12
+        }
+      ]
+    },
+    {
+      "key": "market-radar",
+      "title": "Market Radar",
+      "widgets": [
+        {
+          "title": "Tokens",
+          "resource": "market.tokens",
+          "span": 12
+        },
+        {
+          "title": "New pools",
+          "resource": "market.new_pools",
+          "span": 7
+        },
+        {
+          "title": "Liquidity changes, 1h",
+          "resource": "market.liquidity_changes",
+          "span": 5
+        }
+      ]
+    },
+    {
+      "key": "wallets",
+      "title": "Wallet Intelligence",
+      "widgets": [
+        {
+          "title": "Wallet ranking",
+          "resource": "wallets.ranking",
+          "span": 12
+        },
+        {
+          "title": "Profile",
+          "resource": "wallets.profile",
+          "span": 4
+        },
+        {
+          "title": "Equity curve",
+          "resource": "wallets.equity_curve",
+          "span": 8
+        },
+        {
+          "title": "Hold-time histogram",
+          "resource": "wallets.hold_time_hist",
+          "span": 12
+        }
+      ]
+    },
+    {
+      "key": "tokens",
+      "title": "Token Research",
+      "widgets": [
+        {
+          "title": "Token dossier",
+          "resource": "tokens.dossier",
+          "span": 5
+        },
+        {
+          "title": "Safety / Momentum / Quality",
+          "resource": "tokens.subscores",
+          "span": 7
+        },
+        {
+          "title": "Token timeline",
+          "resource": "tokens.timeline",
+          "span": 12
+        }
+      ]
+    },
+    {
+      "key": "fraud",
+      "title": "Fraud Explorer",
+      "widgets": [
+        {
+          "title": "Wallet clusters",
+          "resource": "fraud.clusters",
+          "span": 8
+        },
+        {
+          "title": "Case notes",
+          "resource": "fraud.cases",
+          "span": 4
+        }
+      ]
+    },
+    {
+      "key": "simulation-lab",
+      "title": "Simulation Lab",
+      "widgets": [
+        {
+          "title": "Simulation runs",
+          "resource": "simulations.runs",
+          "span": 12
+        },
+        {
+          "title": "Latency curve",
+          "resource": "simulations.latency_curve",
+          "span": 6
+        },
+        {
+          "title": "Strategy vs baseline",
+          "resource": "simulations.comparison",
+          "span": 6
+        }
+      ]
+    },
+    {
+      "key": "budget-lab",
+      "title": "Budget Lab",
+      "widgets": [
+        {
+          "title": "Budget ladder",
+          "resource": "budget.ladder",
+          "span": 12
+        },
+        {
+          "title": "Net ROI by budget",
+          "resource": "budget.return_chart",
+          "span": 6
+        },
+        {
+          "title": "Cost breakdown",
+          "resource": "budget.cost_breakdown",
+          "span": 6
+        }
+      ]
+    },
+    {
+      "key": "strategy-lab",
+      "title": "Strategy Lab",
+      "widgets": [
+        {
+          "title": "Strategies",
+          "resource": "strategies.list",
+          "span": 6
+        },
+        {
+          "title": "Experiments",
+          "resource": "strategies.experiments",
+          "span": 6
+        }
+      ]
+    },
+    {
+      "key": "ai-control",
+      "title": "AI Control Center",
+      "widgets": [
+        {
+          "title": "Usage today",
+          "resource": "ai.usage",
+          "span": 12
+        },
+        {
+          "title": "Models",
+          "resource": "ai.models",
+          "span": 6
+        },
+        {
+          "title": "Task routes",
+          "resource": "ai.task_routes",
+          "span": 6
+        }
+      ]
+    },
+    {
+      "key": "analytics",
+      "title": "Analytics & Agents",
+      "widgets": [
+        {
+          "title": "Budgets today",
+          "resource": "analytics.budgets",
+          "span": 12
+        },
+        {
+          "title": "Job catalog",
+          "resource": "analytics.jobs",
+          "span": 12
+        },
+        {
+          "title": "Recent runs",
+          "resource": "analytics.runs",
+          "span": 8
+        },
+        {
+          "title": "Insights",
+          "resource": "analytics.insights",
+          "span": 4
+        }
+      ]
+    },
+    {
+      "key": "project-studio",
+      "title": "Project Studio",
+      "widgets": [
+        {
+          "title": "Projects",
+          "resource": "projects.list",
+          "span": 7
+        },
+        {
+          "title": "Launch checklist",
+          "resource": "projects.launch_checklist",
+          "span": 5
+        }
+      ]
+    },
+    {
+      "key": "operations",
+      "title": "Operations & Security",
+      "widgets": [
+        {
+          "title": "Kill switch & mode",
+          "resource": "ops.kill_switch",
+          "span": 4
+        },
+        {
+          "title": "Audit log",
+          "resource": "ops.audit_log",
+          "span": 8
+        }
+      ]
+    }
+  ],
+  "resources": {
+    "system.pulse": {
+      "path": "/system/pulse",
+      "widget": "stat_tiles",
+      "kind": "system",
+      "status": "mock",
+      "phase": 0,
+      "task": "W-006",
+      "fixture": "system.pulse.json"
+    },
+    "system.services": {
+      "path": "/system/services",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 0,
+      "task": "W-006",
+      "fixture": "system.services.json"
+    },
+    "market.pulse": {
+      "path": "/market/pulse",
+      "widget": "line",
+      "kind": "provider_estimate",
+      "status": "mock",
+      "phase": 1,
+      "task": "D-010",
+      "fixture": "market.pulse.json"
+    },
+    "candidates.new": {
+      "path": "/market/candidates",
+      "widget": "table",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-030",
+      "fixture": "candidates.new.json"
+    },
+    "risk.alerts": {
+      "path": "/risk/alerts",
+      "widget": "list",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-031",
+      "fixture": "risk.alerts.json"
+    },
+    "performance.summary": {
+      "path": "/performance/summary",
+      "widget": "stat_tiles",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 3,
+      "task": "S-010",
+      "fixture": "performance.summary.json"
+    },
+    "market.tokens": {
+      "path": "/market/tokens",
+      "widget": "table",
+      "kind": "provider_estimate",
+      "status": "mock",
+      "phase": 1,
+      "task": "W-020",
+      "fixture": "market.tokens.json"
+    },
+    "market.new_pools": {
+      "path": "/market/pools/new",
+      "widget": "table",
+      "kind": "onchain_fact",
+      "status": "mock",
+      "phase": 1,
+      "task": "D-011",
+      "fixture": "market.new_pools.json"
+    },
+    "market.liquidity_changes": {
+      "path": "/market/liquidity-changes",
+      "widget": "bars",
+      "kind": "onchain_fact",
+      "status": "mock",
+      "phase": 1,
+      "task": "D-012",
+      "fixture": "market.liquidity_changes.json"
+    },
+    "wallets.ranking": {
+      "path": "/wallets",
+      "widget": "table",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-020",
+      "fixture": "wallets.ranking.json"
+    },
+    "wallets.profile": {
+      "path": "/wallets/{id}/profile",
+      "widget": "kv",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "W-021",
+      "fixture": "wallets.profile.json"
+    },
+    "wallets.equity_curve": {
+      "path": "/wallets/{id}/equity-curve",
+      "widget": "line",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-021",
+      "fixture": "wallets.equity_curve.json"
+    },
+    "wallets.hold_time_hist": {
+      "path": "/wallets/{id}/hold-times",
+      "widget": "bars",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-022",
+      "fixture": "wallets.hold_time_hist.json"
+    },
+    "tokens.dossier": {
+      "path": "/tokens/{id}/dossier",
+      "widget": "kv",
+      "kind": "onchain_fact",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-023",
+      "fixture": "tokens.dossier.json"
+    },
+    "tokens.subscores": {
+      "path": "/tokens/{id}/subscores",
+      "widget": "bars",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-024",
+      "fixture": "tokens.subscores.json"
+    },
+    "tokens.timeline": {
+      "path": "/tokens/{id}/timeline",
+      "widget": "line",
+      "kind": "onchain_fact",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-025",
+      "fixture": "tokens.timeline.json"
+    },
+    "fraud.clusters": {
+      "path": "/fraud/clusters",
+      "widget": "table",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "D-026",
+      "fixture": "fraud.clusters.json"
+    },
+    "fraud.cases": {
+      "path": "/fraud/cases",
+      "widget": "list",
+      "kind": "ai_interpretation",
+      "status": "mock",
+      "phase": 5,
+      "task": "AN-031",
+      "fixture": "fraud.cases.json"
+    },
+    "simulations.runs": {
+      "path": "/simulations",
+      "widget": "table",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 3,
+      "task": "S-001",
+      "fixture": "simulations.runs.json"
+    },
+    "simulations.latency_curve": {
+      "path": "/simulations/{id}/latency-curve",
+      "widget": "line",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 3,
+      "task": "S-011",
+      "fixture": "simulations.latency_curve.json"
+    },
+    "simulations.comparison": {
+      "path": "/simulations/{id}/comparison",
+      "widget": "table",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 3,
+      "task": "S-012",
+      "fixture": "simulations.comparison.json"
+    },
+    "budget.ladder": {
+      "path": "/budget/ladder",
+      "widget": "table",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 4,
+      "task": "S-020",
+      "fixture": "budget.ladder.json"
+    },
+    "budget.return_chart": {
+      "path": "/budget/return-chart",
+      "widget": "bars",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 4,
+      "task": "S-021",
+      "fixture": "budget.return_chart.json"
+    },
+    "budget.cost_breakdown": {
+      "path": "/budget/cost-breakdown",
+      "widget": "table",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 4,
+      "task": "S-022",
+      "fixture": "budget.cost_breakdown.json"
+    },
+    "strategies.list": {
+      "path": "/strategies",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 4,
+      "task": "W-022",
+      "fixture": "strategies.list.json"
+    },
+    "strategies.experiments": {
+      "path": "/strategies/experiments",
+      "widget": "table",
+      "kind": "paper_simulation",
+      "status": "mock",
+      "phase": 4,
+      "task": "S-023",
+      "fixture": "strategies.experiments.json"
+    },
+    "ai.models": {
+      "path": "/ai/models",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 5,
+      "task": "A-003",
+      "fixture": "ai.models.json"
+    },
+    "ai.task_routes": {
+      "path": "/ai/task-routes",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 5,
+      "task": "A-004",
+      "fixture": "ai.task_routes.json"
+    },
+    "ai.usage": {
+      "path": "/ai/usage",
+      "widget": "stat_tiles",
+      "kind": "system",
+      "status": "mock",
+      "phase": 5,
+      "task": "A-006",
+      "fixture": "ai.usage.json"
+    },
+    "projects.list": {
+      "path": "/projects",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 6,
+      "task": "PJ-001",
+      "fixture": "projects.list.json"
+    },
+    "projects.launch_checklist": {
+      "path": "/projects/{id}/launch-checklist",
+      "widget": "list",
+      "kind": "system",
+      "status": "mock",
+      "phase": 6,
+      "task": "PJ-002",
+      "fixture": "projects.launch_checklist.json"
+    },
+    "ops.audit_log": {
+      "path": "/ops/audit-log",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 0,
+      "task": "W-007",
+      "fixture": "ops.audit_log.json"
+    },
+    "ops.kill_switch": {
+      "path": "/ops/kill-switch",
+      "widget": "kv",
+      "kind": "system",
+      "status": "mock",
+      "phase": 0,
+      "task": "W-008",
+      "fixture": "ops.kill_switch.json"
+    },
+    "analytics.jobs": {
+      "path": "/analytics/jobs",
+      "widget": "table",
+      "kind": "system",
+      "status": "live",
+      "phase": 0,
+      "task": "AN-001",
+      "fixture": "analytics.jobs.json"
+    },
+    "analytics.runs": {
+      "path": "/analytics/runs",
+      "widget": "table",
+      "kind": "system",
+      "status": "mock",
+      "phase": 0,
+      "task": "AN-002",
+      "fixture": "analytics.runs.json"
+    },
+    "analytics.insights": {
+      "path": "/analytics/insights",
+      "widget": "list",
+      "kind": "ai_interpretation",
+      "status": "mock",
+      "phase": 5,
+      "task": "AN-030",
+      "fixture": "analytics.insights.json"
+    },
+    "analytics.budgets": {
+      "path": "/analytics/budgets",
+      "widget": "stat_tiles",
+      "kind": "system",
+      "status": "mock",
+      "phase": 5,
+      "task": "AN-020",
+      "fixture": "analytics.budgets.json"
+    }
+  }
+}

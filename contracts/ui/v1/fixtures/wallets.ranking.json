@@ -1,0 +1,180 @@
+{
+ "resource": "wallets.ranking",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "wallet_id",
+    "label": "Wallet",
+    "align": "left"
+   },
+   {
+    "key": "style",
+    "label": "Style",
+    "align": "left"
+   },
+   {
+    "key": "pnl_30d_sol",
+    "label": "Realized P&L 30d, SOL",
+    "align": "right"
+   },
+   {
+    "key": "win_rate",
+    "label": "Win rate, %",
+    "align": "right"
+   },
+   {
+    "key": "trades",
+    "label": "Trades",
+    "align": "right"
+   },
+   {
+    "key": "copyability",
+    "label": "Copyability 0-100",
+    "align": "right"
+   },
+   {
+    "key": "confidence",
+    "label": "Confidence",
+    "align": "right"
+   }
+  ],
+  "rows": [
+   {
+    "wallet_id": "wallet:demo-1",
+    "style": "swing",
+    "pnl_30d_sol": "23.29",
+    "win_rate": "36.9",
+    "trades": "592",
+    "copyability": "38",
+    "confidence": "0.37"
+   },
+   {
+    "wallet_id": "wallet:demo-2",
+    "style": "sniper",
+    "pnl_30d_sol": "-8.72",
+    "win_rate": "74.3",
+    "trades": "127",
+    "copyability": "55",
+    "confidence": "0.66"
+   },
+   {
+    "wallet_id": "wallet:demo-3",
+    "style": "scalper",
+    "pnl_30d_sol": "77.18",
+    "win_rate": "45.4",
+    "trades": "653",
+    "copyability": "79",
+    "confidence": "0.67"
+   },
+   {
+    "wallet_id": "wallet:demo-4",
+    "style": "sniper",
+    "pnl_30d_sol": "106.18",
+    "win_rate": "77.2",
+    "trades": "770",
+    "copyability": "83",
+    "confidence": "0.84"
+   },
+   {
+    "wallet_id": "wallet:demo-5",
+    "style": "scalper",
+    "pnl_30d_sol": "46.82",
+    "win_rate": "57.2",
+    "trades": "182",
+    "copyability": null,
+    "confidence": "0.68"
+   },
+   {
+    "wallet_id": "wallet:demo-6",
+    "style": "swing",
+    "pnl_30d_sol": "86.01",
+    "win_rate": "73.2",
+    "trades": "755",
+    "copyability": "57",
+    "confidence": "0.81"
+   },
+   {
+    "wallet_id": "wallet:demo-7",
+    "style": "scalper",
+    "pnl_30d_sol": "21.74",
+    "win_rate": "79.9",
+    "trades": "444",
+    "copyability": "76",
+    "confidence": "0.62"
+   },
+   {
+    "wallet_id": "wallet:demo-8",
+    "style": "sniper",
+    "pnl_30d_sol": "94.37",
+    "win_rate": "49.7",
+    "trades": "422",
+    "copyability": "15",
+    "confidence": "0.74"
+   },
+   {
+    "wallet_id": "wallet:demo-9",
+    "style": "swing",
+    "pnl_30d_sol": "125.70",
+    "win_rate": "51.9",
+    "trades": "736",
+    "copyability": "90",
+    "confidence": "0.82"
+   },
+   {
+    "wallet_id": "wallet:demo-10",
+    "style": "sniper",
+    "pnl_30d_sol": "54.69",
+    "win_rate": "51.2",
+    "trades": "522",
+    "copyability": null,
+    "confidence": "0.31"
+   },
+   {
+    "wallet_id": "wallet:demo-11",
+    "style": "swing",
+    "pnl_30d_sol": "-14.06",
+    "win_rate": "58.5",
+    "trades": "832",
+    "copyability": "42",
+    "confidence": "0.51"
+   },
+   {
+    "wallet_id": "wallet:demo-12",
+    "style": "insider?",
+    "pnl_30d_sol": "121.46",
+    "win_rate": "73.8",
+    "trades": "503",
+    "copyability": "95",
+    "confidence": "0.69"
+   },
+   {
+    "wallet_id": "wallet:demo-13",
+    "style": "insider?",
+    "pnl_30d_sol": "116.10",
+    "win_rate": "68.4",
+    "trades": "189",
+    "copyability": "94",
+    "confidence": "0.70"
+   },
+   {
+    "wallet_id": "wallet:demo-14",
+    "style": "insider?",
+    "pnl_30d_sol": "57.52",
+    "win_rate": "56.2",
+    "trades": "581",
+    "copyability": "57",
+    "confidence": "0.90"
+   },
+   {
+    "wallet_id": "wallet:demo-15",
+    "style": "sniper",
+    "pnl_30d_sol": "44.43",
+    "win_rate": "57.2",
+    "trades": "804",
+    "copyability": null,
+    "confidence": "0.82"
+   }
+  ]
+ }
+}

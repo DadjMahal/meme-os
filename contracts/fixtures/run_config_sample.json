@@ -1,0 +1,27 @@
+{
+  "run_id": "sample-run-1",
+  "dataset_ref": "contracts/fixtures/market_events_sample.jsonl",
+  "strategy": {
+    "kind": "mirror_wallet",
+    "wallet_id": "wallet:leader",
+    "order_size_quote": "1000000000"
+  },
+  "latency": {
+    "added_delay_us": 0,
+    "decision_us": 1000,
+    "risk_us": 1000,
+    "submit_us": 50000,
+    "inclusion_us": 400000
+  },
+  "fill": {
+    "max_quote_age_us": 2000000,
+    "min_amount_in": "1000",
+    "max_price_impact_bps": 300,
+    "on_impact_exceeded": "reject",
+    "adverse_slippage_bps": 50,
+    "network_fee_native": "5000",
+    "failure_rate_bps": 0,
+    "seed": 1
+  },
+  "start_cash_quote": "10000000000"
+}

@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+
+use App\Domain\Ui\ResourceRegistry;
+use App\Http\Controllers\Api\V1\AnalyticsController;
+use App\Http\Controllers\Api\V1\SimulationController;
+use App\Http\Controllers\Api\V1\SystemHealthController;
+use App\Http\Controllers\Api\V1\UiResourceController;
+use App\Http\Middleware\AssignRequestContext;
+use Illuminate\Support\Facades\Route;
+
+/*
+ | Versioned REST API (spec 17.2). Loaded by MemeOsServiceProvider under /api/v1 with the "api" group.
+ | Every mutation: Gate::authorize + audit record (spec 17.2 footnote).
+ |
+ | Frontend-first (ADR-0009): every GET consumed by a widget is a "UI resource" listed in
+ | contracts/ui/v1/resources.json. While its status is `mock`, the route is generated at the bottom
+ | of this file and serves the fixture. To take a resource live:
+ |   1. write the real controller + route HERE (above the generated block), returning ResourceResponse::make();
+ |   2. flip its status to `partial` / `live` in the registry (the generated mock route disappears);
+ |   3. add it to the shape-parity test (tests/Feature/Ui, task F-006).
+ */
+Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function (): void {
+    Route::get('/system/health', SystemHealthController::class);
+    Route::get('/ui/registry', [UiResourceController::class, 'registry']);
+
+    Route::post('/simulations', [SimulationController::class, 'store']);
+    Route::get('/simulations/{simulation}', [SimulationController::class, 'show'])->whereUuid('simulation');
+
+    // Analytics plane (ADR-0010)
+    Route::get('/analytics/jobs', [AnalyticsController::class, 'jobs']);
+    Route::post('/analytics/jobs/{key}/run', [AnalyticsController::class, 'run'])->where('key', '[a-z_.]+');
+    Route::post('/analytics/jobs/{key}/pause', [AnalyticsController::class, 'pause'])->where('key', '[a-z_.]+')->name('analytics.jobs.pause');
+    Route::post('/analytics/jobs/{key}/resume', [AnalyticsController::class, 'pause'])->where('key', '[a-z_.]+')->name('analytics.jobs.resume');
+
+    // Remaining mutation endpoints of the spec's minimal set - see docs/tasks/BACKLOG.md:
+    //   POST /strategies/{id}/versions         W-022
+    //   PUT  /ai/task-routes/{task_key}        A-004
+    //   POST /ai/providers/{id}/test           A-005
+
+    // ---- generated: dummy-data routes for every resource that is still `mock` in the registry ----
+    foreach (app(ResourceRegistry::class)->mockResources() as $key => $resource) {
+        Route::get($resource['path'], [UiResourceController::class, 'mock'])->defaults('resourceKey', $key)->name('mock.' . $key);
+    }
+});

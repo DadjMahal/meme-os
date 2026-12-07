@@ -1,0 +1,281 @@
+{
+  "_comment": "Catalog of every recurring analysis in MEME OS, whatever starts it (ADR-0010). One catalog, one run ledger (analysis_runs), many triggers. Times are seconds; schedule windows are aligned to the UNIX epoch (+offset_s), UTC.",
+  "version": 1,
+  "defaults": {
+    "window_s": null,
+    "timeout_s": 300,
+    "max_concurrency": 1,
+    "catchup": "latest",
+    "failure_threshold": 3,
+    "backoff_base_s": 60,
+    "backoff_max_s": 3600
+  },
+  "executors": {
+    "laravel": "handler class in App\\Domain\\Analytics\\Handlers, runs in a Horizon job",
+    "python": "research.task.v1.<task_type> via outbox -> research worker",
+    "rust": "computed inside a Rust service; ledger row is reported over NATS",
+    "ai_agent": "App\\Domain\\Analytics\\Agents\\AgentRunner via TaskRouter; facts in, schema-validated interpretation out"
+  },
+  "trigger_types": {
+    "schedule": "every_s (+offset_s), window = [k*every_s+offset_s, +every_s)",
+    "agent_loop": "continuous: next run min_interval_s after the previous one finished",
+    "event": "bus subject seen; coalesced per debounce_s bucket",
+    "manual": "operator pressed Run in the UI (always allowed for enabled jobs, still budget-gated)"
+  },
+  "jobs": [
+    {
+      "key": "ops.outbox_backlog",
+      "title": "Outbox backlog & failed messages",
+      "executor": "laravel",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 60,
+          "offset_s": 0
+        }
+      ],
+      "phase": 0,
+      "enabled": true,
+      "handler": "OutboxBacklogCheck",
+      "output": "metric"
+    },
+    {
+      "key": "data.coverage",
+      "title": "Data coverage score per pool (gaps, latency)",
+      "executor": "python",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 900,
+          "offset_s": 0
+        }
+      ],
+      "phase": 1,
+      "enabled": false,
+      "task_type": "data_coverage",
+      "output": "metric"
+    },
+    {
+      "key": "market.pulse_rollup",
+      "title": "Market pulse rollups (new tokens, volume, liquidity)",
+      "executor": "rust",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 60,
+          "offset_s": 0
+        }
+      ],
+      "phase": 1,
+      "enabled": false,
+      "output": "metric"
+    },
+    {
+      "key": "wallet.score_recompute",
+      "title": "Wallet metrics & copyability scores",
+      "executor": "python",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 3600,
+          "offset_s": 0
+        },
+        {
+          "type": "event",
+          "subject": "market.events.v1.swap",
+          "debounce_s": 300
+        }
+      ],
+      "phase": 2,
+      "enabled": false,
+      "task_type": "wallet_scores",
+      "output": "metric"
+    },
+    {
+      "key": "token.risk_refresh",
+      "title": "Token Safety/Momentum/Quality subscores",
+      "executor": "python",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 600,
+          "offset_s": 0
+        },
+        {
+          "type": "event",
+          "subject": "market.events.v1.token_created",
+          "debounce_s": 30
+        }
+      ],
+      "phase": 2,
+      "enabled": false,
+      "task_type": "token_scores",
+      "output": "metric"
+    },
+    {
+      "key": "fraud.graph_refresh",
+      "title": "Wallet graph clustering",
+      "executor": "python",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 21600,
+          "offset_s": 0
+        }
+      ],
+      "phase": 2,
+      "enabled": false,
+      "task_type": "fraud_graph",
+      "output": "metric"
+    },
+    {
+      "key": "sim.calibration_check",
+      "title": "Paper-fill model calibration drift",
+      "executor": "python",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 86400,
+          "offset_s": 10800
+        }
+      ],
+      "phase": 4,
+      "enabled": false,
+      "task_type": "calibration",
+      "output": "metric"
+    },
+    {
+      "key": "agent.market_analyst",
+      "title": "Market Analyst — market overview & anomaly explanation",
+      "executor": "ai_agent",
+      "triggers": [
+        {
+          "type": "agent_loop",
+          "min_interval_s": 900
+        },
+        {
+          "type": "schedule",
+          "every_s": 86400,
+          "offset_s": 21600
+        }
+      ],
+      "phase": 5,
+      "enabled": false,
+      "ai_task_key": "market.overview",
+      "input_classification": "internal",
+      "budget": {
+        "max_runs_per_day": 96,
+        "max_cost_micro_usd_per_day": 2000000
+      },
+      "output": "insight"
+    },
+    {
+      "key": "agent.wallet_analyst",
+      "title": "Wallet Analyst — behaviour & copyability explanation",
+      "executor": "ai_agent",
+      "triggers": [
+        {
+          "type": "agent_loop",
+          "min_interval_s": 1800
+        }
+      ],
+      "phase": 5,
+      "enabled": false,
+      "ai_task_key": "wallet.research",
+      "input_classification": "internal",
+      "budget": {
+        "max_runs_per_day": 48,
+        "max_cost_micro_usd_per_day": 2000000
+      },
+      "output": "insight"
+    },
+    {
+      "key": "agent.token_analyst",
+      "title": "Token Analyst — dossier & risk explanation",
+      "executor": "ai_agent",
+      "triggers": [
+        {
+          "type": "event",
+          "subject": "market.events.v1.token_created",
+          "debounce_s": 120
+        },
+        {
+          "type": "agent_loop",
+          "min_interval_s": 1800
+        }
+      ],
+      "phase": 5,
+      "enabled": false,
+      "ai_task_key": "token.dossier",
+      "input_classification": "internal",
+      "budget": {
+        "max_runs_per_day": 96,
+        "max_cost_micro_usd_per_day": 3000000
+      },
+      "output": "insight"
+    },
+    {
+      "key": "agent.fraud_analyst",
+      "title": "Fraud Analyst — graph links & alternative hypotheses",
+      "executor": "ai_agent",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 21600,
+          "offset_s": 1800
+        }
+      ],
+      "phase": 5,
+      "enabled": false,
+      "ai_task_key": "fraud.explain",
+      "input_classification": "internal",
+      "budget": {
+        "max_runs_per_day": 8,
+        "max_cost_micro_usd_per_day": 1000000
+      },
+      "output": "insight"
+    },
+    {
+      "key": "agent.strategy_researcher",
+      "title": "Strategy Researcher — hypotheses & experiment plans",
+      "executor": "ai_agent",
+      "triggers": [
+        {
+          "type": "schedule",
+          "every_s": 86400,
+          "offset_s": 14400
+        }
+      ],
+      "phase": 5,
+      "enabled": false,
+      "ai_task_key": "strategy.research",
+      "input_classification": "confidential",
+      "budget": {
+        "max_runs_per_day": 2,
+        "max_cost_micro_usd_per_day": 2000000
+      },
+      "output": "proposal"
+    },
+    {
+      "key": "agent.performance_analyst",
+      "title": "Performance Analyst — replay/paper report interpretation",
+      "executor": "ai_agent",
+      "triggers": [
+        {
+          "type": "event",
+          "subject": "sim.evt.v1.completed",
+          "debounce_s": 60
+        }
+      ],
+      "phase": 5,
+      "enabled": false,
+      "ai_task_key": "performance.report",
+      "input_classification": "confidential",
+      "budget": {
+        "max_runs_per_day": 48,
+        "max_cost_micro_usd_per_day": 2000000
+      },
+      "output": "insight"
+    }
+  ]
+}

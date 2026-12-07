@@ -1,0 +1,120 @@
+{
+ "resource": "market.new_pools",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "pool_id",
+    "label": "Pool",
+    "align": "left"
+   },
+   {
+    "key": "pair",
+    "label": "Pair",
+    "align": "left"
+   },
+   {
+    "key": "model",
+    "label": "Model",
+    "align": "left"
+   },
+   {
+    "key": "liquidity_sol",
+    "label": "Liquidity, SOL",
+    "align": "right"
+   },
+   {
+    "key": "fee_bps",
+    "label": "Fee, bps",
+    "align": "right"
+   },
+   {
+    "key": "created_at",
+    "label": "Created",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "pool_id": "pool:demo-1",
+    "pair": "DEMO1/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "247.9",
+    "fee_bps": "100",
+    "created_at": "2026-12-07T00:01:00Z"
+   },
+   {
+    "pool_id": "pool:demo-2",
+    "pair": "DEMO2/SOL",
+    "model": "bonding_curve",
+    "liquidity_sol": "264.5",
+    "fee_bps": "100",
+    "created_at": "2026-12-07T00:02:00Z"
+   },
+   {
+    "pool_id": "pool:demo-3",
+    "pair": "DEMO3/SOL",
+    "model": "bonding_curve",
+    "liquidity_sol": "76.9",
+    "fee_bps": "100",
+    "created_at": "2026-12-07T00:03:00Z"
+   },
+   {
+    "pool_id": "pool:demo-4",
+    "pair": "DEMO4/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "124.9",
+    "fee_bps": "30",
+    "created_at": "2026-12-07T00:04:00Z"
+   },
+   {
+    "pool_id": "pool:demo-5",
+    "pair": "DEMO5/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "185.3",
+    "fee_bps": "100",
+    "created_at": "2026-12-07T00:05:00Z"
+   },
+   {
+    "pool_id": "pool:demo-6",
+    "pair": "DEMO6/SOL",
+    "model": "bonding_curve",
+    "liquidity_sol": "13.1",
+    "fee_bps": "100",
+    "created_at": "2026-12-07T00:06:00Z"
+   },
+   {
+    "pool_id": "pool:demo-7",
+    "pair": "DEMO7/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "80.2",
+    "fee_bps": "30",
+    "created_at": "2026-12-07T00:07:00Z"
+   },
+   {
+    "pool_id": "pool:demo-8",
+    "pair": "DEMO8/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "165.9",
+    "fee_bps": "100",
+    "created_at": "2026-12-07T00:08:00Z"
+   },
+   {
+    "pool_id": "pool:demo-9",
+    "pair": "DEMO9/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "251.8",
+    "fee_bps": "25",
+    "created_at": "2026-12-07T00:09:00Z"
+   },
+   {
+    "pool_id": "pool:demo-10",
+    "pair": "DEMO10/SOL",
+    "model": "cpmm",
+    "liquidity_sol": "198.0",
+    "fee_bps": "25",
+    "created_at": "2026-12-07T00:10:00Z"
+   }
+  ]
+ }
+}

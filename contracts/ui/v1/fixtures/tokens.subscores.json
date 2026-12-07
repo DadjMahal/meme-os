@@ -1,0 +1,25 @@
+{
+ "resource": "tokens.subscores",
+ "widget": "bars",
+ "data": {
+  "x_label": "subscore",
+  "y_label": "0-100",
+  "bars": [
+   {
+    "label": "Safety",
+    "value": 34,
+    "note": "deployer history"
+   },
+   {
+    "label": "Momentum",
+    "value": 78,
+    "note": null
+   },
+   {
+    "label": "Quality",
+    "value": null,
+    "note": "not computed yet"
+   }
+  ]
+ }
+}

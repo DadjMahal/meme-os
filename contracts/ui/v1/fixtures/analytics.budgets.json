@@ -1,0 +1,50 @@
+{
+ "resource": "analytics.budgets",
+ "widget": "stat_tiles",
+ "data": {
+  "tiles": [
+   {
+    "label": "Agent runs today",
+    "value": "61",
+    "unit": null,
+    "state": "ok",
+    "hint": "cap 298"
+   },
+   {
+    "label": "Agent cost today",
+    "value": "0.52",
+    "unit": "USD",
+    "state": "ok",
+    "hint": "cap 12.00"
+   },
+   {
+    "label": "Deterministic runs today",
+    "value": "1904",
+    "unit": null,
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Failed runs 24h",
+    "value": "7",
+    "unit": null,
+    "state": "warn",
+    "hint": null
+   },
+   {
+    "label": "Paused jobs",
+    "value": "1",
+    "unit": null,
+    "state": "warn",
+    "hint": "circuit open"
+   },
+   {
+    "label": "Rejected AI outputs",
+    "value": "2",
+    "unit": null,
+    "state": "warn",
+    "hint": "schema / grounding"
+   }
+  ]
+ }
+}

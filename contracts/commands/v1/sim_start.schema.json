@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/commands/v1/sim_start.schema.json",
+  "title": "sim.cmd.v1.start payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "mode",
+    "config"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "historical_replay",
+        "live_paper",
+        "mirror_copy"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "description": "sim_core::replay::RunConfig - see contracts/fixtures/run_config_sample.json"
+    }
+  }
+}

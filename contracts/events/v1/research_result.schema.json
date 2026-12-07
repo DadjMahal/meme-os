@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/events/v1/research_result.schema.json",
+  "title": "research.result.v1.<task_type> payload",
+  "description": "Payload of an Envelope v1 (stream RESEARCH_RESULTS). Envelope.causation_id = message_id of the task; Envelope.idempotency_key = 'research-result:<task message_id>'. run_id is echoed from the task. code_version / dataset_ref / params make every research number traceable to what produced it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "run_id",
+    "task_type",
+    "status",
+    "result",
+    "error",
+    "code_version",
+    "dataset_ref",
+    "params"
+  ],
+  "properties": {
+    "run_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_type": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "error",
+        "expired",
+        "unknown_task"
+      ]
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "code_version": {
+      "type": "string"
+    },
+    "dataset_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "params": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

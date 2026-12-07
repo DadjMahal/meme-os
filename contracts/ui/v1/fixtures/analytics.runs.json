@@ -1,0 +1,136 @@
+{
+ "resource": "analytics.runs",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "started",
+    "label": "Started",
+    "align": "left"
+   },
+   {
+    "key": "job",
+    "label": "Job",
+    "align": "left"
+   },
+   {
+    "key": "trigger",
+    "label": "Trigger",
+    "align": "left"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "align": "left"
+   },
+   {
+    "key": "duration",
+    "label": "Duration",
+    "align": "right"
+   },
+   {
+    "key": "cost_usd",
+    "label": "Cost, USD",
+    "align": "right"
+   }
+  ],
+  "rows": [
+   {
+    "started": "2026-12-07T00:59:00Z",
+    "job": "ops.outbox_backlog",
+    "trigger": "agent_loop",
+    "status": "succeeded",
+    "duration": "2766 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:55:00Z",
+    "job": "data.coverage",
+    "trigger": "agent_loop",
+    "status": "succeeded",
+    "duration": "7892 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:51:00Z",
+    "job": "agent.market_analyst",
+    "trigger": "event",
+    "status": "succeeded",
+    "duration": "8945 ms",
+    "cost_usd": "0.0198"
+   },
+   {
+    "started": "2026-12-07T00:47:00Z",
+    "job": "token.risk_refresh",
+    "trigger": "manual",
+    "status": "succeeded",
+    "duration": "1474 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:43:00Z",
+    "job": "wallet.score_recompute",
+    "trigger": "manual",
+    "status": "failed",
+    "duration": "3330 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:39:00Z",
+    "job": "agent.token_analyst",
+    "trigger": "schedule",
+    "status": "succeeded",
+    "duration": "242 ms",
+    "cost_usd": "0.0063"
+   },
+   {
+    "started": "2026-12-07T00:35:00Z",
+    "job": "ops.outbox_backlog",
+    "trigger": "event",
+    "status": "succeeded",
+    "duration": "8483 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:31:00Z",
+    "job": "data.coverage",
+    "trigger": "agent_loop",
+    "status": "succeeded",
+    "duration": "5070 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:27:00Z",
+    "job": "agent.market_analyst",
+    "trigger": "manual",
+    "status": "succeeded",
+    "duration": "8043 ms",
+    "cost_usd": "0.0081"
+   },
+   {
+    "started": "2026-12-07T00:23:00Z",
+    "job": "token.risk_refresh",
+    "trigger": "event",
+    "status": "succeeded",
+    "duration": "610 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:19:00Z",
+    "job": "wallet.score_recompute",
+    "trigger": "schedule",
+    "status": "failed",
+    "duration": "7681 ms",
+    "cost_usd": null
+   },
+   {
+    "started": "2026-12-07T00:15:00Z",
+    "job": "agent.token_analyst",
+    "trigger": "manual",
+    "status": "succeeded",
+    "duration": "4467 ms",
+    "cost_usd": "0.0099"
+   }
+  ]
+ }
+}

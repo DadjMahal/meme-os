@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/events/v1/market_event.schema.json",
+  "title": "MarketEvent v1",
+  "description": "Canonical normalized market event (spec 4.2). Subject: market.events.v1.<chain_id>.<event_type>. Nats-Msg-Id = event_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_id",
+    "source_id",
+    "source_event_id",
+    "revision",
+    "supersedes_event_id",
+    "event_type",
+    "finality",
+    "chain_id",
+    "chain_position",
+    "event_time_us",
+    "observed_at_us",
+    "processed_at_us",
+    "asset_id",
+    "pool_id",
+    "wallet_id",
+    "side",
+    "quantity",
+    "quote_amount",
+    "fee",
+    "price",
+    "liquidity_snapshot",
+    "quality_flags",
+    "payload_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(chain_id US source_id US source_event_id US revision), US = 0x1F"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_event_id": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supersedes_event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_type": {
+      "enum": [
+        "swap",
+        "pool_snapshot",
+        "pool_created",
+        "token_created",
+        "transfer",
+        "liquidity_change",
+        "migration"
+      ]
+    },
+    "finality": {
+      "enum": [
+        "provisional",
+        "confirmed",
+        "finalized",
+        "corrected",
+        "orphaned"
+      ]
+    },
+    "chain_id": {
+      "type": "string"
+    },
+    "chain_position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "block_number",
+        "tx_hash",
+        "instruction_index",
+        "log_index"
+      ],
+      "properties": {
+        "slot": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "block_number": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tx_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instruction_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "log_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "event_time_us": {
+      "type": "integer",
+      "description": "T0: time claimed by the source"
+    },
+    "observed_at_us": {
+      "type": "integer",
+      "description": "T1: first receipt by our collector"
+    },
+    "processed_at_us": {
+      "type": "integer",
+      "description": "T2: normalization finished"
+    },
+    "asset_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pool_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "wallet_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell",
+        null
+      ]
+    },
+    "quantity": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+$",
+      "description": "Integer in base units as decimal string"
+    },
+    "quote_amount": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+$",
+      "description": "Integer in base units as decimal string"
+    },
+    "fee": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+$",
+      "description": "Integer in base units as decimal string"
+    },
+    "price": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Informational decimal string; never used in money math"
+    },
+    "liquidity_snapshot": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "reserve_base",
+        "reserve_quote",
+        "fee_bps"
+      ],
+      "properties": {
+        "reserve_base": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "reserve_quote": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "fee_bps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        }
+      }
+    },
+    "quality_flags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "delayed",
+          "incomplete",
+          "unconfirmed",
+          "corrected",
+          "stale_quote",
+          "provider_gap"
+        ]
+      }
+    },
+    "payload_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

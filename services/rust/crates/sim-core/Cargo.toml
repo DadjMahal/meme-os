@@ -1,0 +1,11 @@
+[package]
+name = "sim-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# DETERMINISM BOUNDARY (ADR-0006): no tokio, no clocks, no network, no rand, no HashMap iteration.
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+meme-contracts.workspace = true

@@ -1,0 +1,98 @@
+{
+ "resource": "budget.ladder",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "budget_usd",
+    "label": "Budget, USD",
+    "align": "right"
+   },
+   {
+    "key": "net_pnl_usd",
+    "label": "Net P&L, USD",
+    "align": "right"
+   },
+   {
+    "key": "net_roi",
+    "label": "Net ROI, %",
+    "align": "right"
+   },
+   {
+    "key": "executable",
+    "label": "Executable",
+    "align": "left"
+   },
+   {
+    "key": "reason",
+    "label": "Reason",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "budget_usd": "1",
+    "net_pnl_usd": null,
+    "net_roi": null,
+    "executable": "no",
+    "reason": "below minimum executable amount (fees > edge)"
+   },
+   {
+    "budget_usd": "5",
+    "net_pnl_usd": null,
+    "net_roi": null,
+    "executable": "no",
+    "reason": "below minimum executable amount (fees > edge)"
+   },
+   {
+    "budget_usd": "10",
+    "net_pnl_usd": "-2.69",
+    "net_roi": "-5.3",
+    "executable": "yes",
+    "reason": null
+   },
+   {
+    "budget_usd": "25",
+    "net_pnl_usd": "3.39",
+    "net_roi": "7.4",
+    "executable": "yes",
+    "reason": null
+   },
+   {
+    "budget_usd": "50",
+    "net_pnl_usd": "5.69",
+    "net_roi": "1.7",
+    "executable": "yes",
+    "reason": null
+   },
+   {
+    "budget_usd": "100",
+    "net_pnl_usd": "8.00",
+    "net_roi": "-1.2",
+    "executable": "yes",
+    "reason": null
+   },
+   {
+    "budget_usd": "250",
+    "net_pnl_usd": "5.02",
+    "net_roi": "-0.6",
+    "executable": "yes",
+    "reason": null
+   },
+   {
+    "budget_usd": "500",
+    "net_pnl_usd": "4.48",
+    "net_roi": "11.5",
+    "executable": "yes",
+    "reason": null
+   },
+   {
+    "budget_usd": "1000",
+    "net_pnl_usd": "-2.76",
+    "net_roi": "12.9",
+    "executable": "yes",
+    "reason": null
+   }
+  ]
+ }
+}

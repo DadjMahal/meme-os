@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "memeos/ui/v1/response",
+  "title": "UI resource response (every GET consumed by a widget)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data",
+    "meta"
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "description": "Shape is defined by meta.widget, see contracts/ui/v1/WIDGETS.md. The fixture of the resource is the contract example."
+    },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource",
+        "widget",
+        "source",
+        "kind",
+        "as_of",
+        "confidence",
+        "notes"
+      ],
+      "properties": {
+        "resource": {
+          "type": "string"
+        },
+        "widget": {
+          "enum": [
+            "stat_tiles",
+            "table",
+            "line",
+            "bars",
+            "list",
+            "kv"
+          ]
+        },
+        "source": {
+          "enum": [
+            "mock",
+            "partial",
+            "live"
+          ],
+          "description": "mock = dummy fixture. The UI must badge it; a number from a mock response is never a fact."
+        },
+        "kind": {
+          "enum": [
+            "onchain_fact",
+            "provider_estimate",
+            "derived_metric",
+            "ai_interpretation",
+            "paper_simulation",
+            "system"
+          ],
+          "description": "spec 14.2: the UI distinguishes facts, estimates, AI interpretation and paper output"
+        },
+        "as_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO-8601 UTC time the data was computed/observed; null for mock"
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

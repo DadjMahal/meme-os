@@ -1,0 +1,57 @@
+{
+ "resource": "system.pulse",
+ "widget": "stat_tiles",
+ "data": {
+  "tiles": [
+   {
+    "label": "Events / sec",
+    "value": "412",
+    "unit": null,
+    "state": "ok",
+    "hint": "ingest"
+   },
+   {
+    "label": "Ingest lag p95",
+    "value": "180",
+    "unit": "ms",
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Queue depth",
+    "value": "37",
+    "unit": null,
+    "state": "ok",
+    "hint": "NATS + Horizon"
+   },
+   {
+    "label": "Running simulations",
+    "value": "2",
+    "unit": null,
+    "state": "ok",
+    "hint": "paper"
+   },
+   {
+    "label": "AI cost today",
+    "value": "0.84",
+    "unit": "USD",
+    "state": "ok",
+    "hint": null
+   },
+   {
+    "label": "Risk blocks 24h",
+    "value": "5",
+    "unit": null,
+    "state": "warn",
+    "hint": null
+   },
+   {
+    "label": "Clock drift",
+    "value": null,
+    "unit": "ms",
+    "state": "unknown",
+    "hint": "not measured yet"
+   }
+  ]
+ }
+}

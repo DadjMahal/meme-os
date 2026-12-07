@@ -1,0 +1,77 @@
+{
+ "resource": "strategies.experiments",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "experiment",
+    "label": "Experiment",
+    "align": "left"
+   },
+   {
+    "key": "strategy",
+    "label": "Strategy",
+    "align": "left"
+   },
+   {
+    "key": "stage",
+    "label": "Stage",
+    "align": "left"
+   },
+   {
+    "key": "net_pnl_sol",
+    "label": "Net P&L, SOL",
+    "align": "right"
+   },
+   {
+    "key": "gate",
+    "label": "Gate",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "experiment": "exp:demo-1",
+    "strategy": "momentum-entry v1",
+    "stage": "replay",
+    "net_pnl_sol": "1.47",
+    "gate": "pass"
+   },
+   {
+    "experiment": "exp:demo-2",
+    "strategy": "mirror-copy v3",
+    "stage": "paper",
+    "net_pnl_sol": "-1.77",
+    "gate": "fail"
+   },
+   {
+    "experiment": "exp:demo-3",
+    "strategy": "momentum-entry v1",
+    "stage": "walk-forward",
+    "net_pnl_sol": "-1.64",
+    "gate": "pass"
+   },
+   {
+    "experiment": "exp:demo-4",
+    "strategy": "mirror-copy v3",
+    "stage": "walk-forward",
+    "net_pnl_sol": "0.76",
+    "gate": "pass"
+   },
+   {
+    "experiment": "exp:demo-5",
+    "strategy": "momentum-entry v1",
+    "stage": "walk-forward",
+    "net_pnl_sol": "0.69",
+    "gate": "fail"
+   },
+   {
+    "experiment": "exp:demo-6",
+    "strategy": "mirror-copy v3",
+    "stage": "walk-forward",
+    "net_pnl_sol": "3.36",
+    "gate": null
+   }
+  ]
+ }
+}

@@ -1,0 +1,84 @@
+{
+ "resource": "system.services",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "service",
+    "label": "Service",
+    "align": "left"
+   },
+   {
+    "key": "status",
+    "label": "Status",
+    "align": "left"
+   },
+   {
+    "key": "lag",
+    "label": "Lag",
+    "align": "right"
+   },
+   {
+    "key": "heartbeat",
+    "label": "Last heartbeat",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "service": "web (Laravel)",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "postgres",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "redis",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "nats",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "ingestor (Rust)",
+    "status": "degraded",
+    "lag": "2400 ms",
+    "heartbeat": "2026-12-07T00:00:00Z"
+   },
+   {
+    "service": "sim-runner (Rust)",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "research-worker (Python)",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "scheduler",
+    "status": "ok",
+    "lag": "-",
+    "heartbeat": "2026-12-07T00:01:00Z"
+   },
+   {
+    "service": "ai gateway",
+    "status": null,
+    "lag": null,
+    "heartbeat": null
+   }
+  ]
+ }
+}

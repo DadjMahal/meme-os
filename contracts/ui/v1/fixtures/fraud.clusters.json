@@ -1,0 +1,84 @@
+{
+ "resource": "fraud.clusters",
+ "widget": "table",
+ "data": {
+  "columns": [
+   {
+    "key": "cluster_id",
+    "label": "Cluster",
+    "align": "left"
+   },
+   {
+    "key": "wallets",
+    "label": "Wallets",
+    "align": "right"
+   },
+   {
+    "key": "signal",
+    "label": "Signal",
+    "align": "left"
+   },
+   {
+    "key": "confidence",
+    "label": "Confidence",
+    "align": "right"
+   },
+   {
+    "key": "example",
+    "label": "Example token",
+    "align": "left"
+   }
+  ],
+  "rows": [
+   {
+    "cluster_id": "cluster:demo-1",
+    "wallets": "13",
+    "signal": "shared funding",
+    "confidence": "0.42",
+    "example": "token:demo-8"
+   },
+   {
+    "cluster_id": "cluster:demo-2",
+    "wallets": "3",
+    "signal": "wash loop",
+    "confidence": "0.75",
+    "example": "token:demo-15"
+   },
+   {
+    "cluster_id": "cluster:demo-3",
+    "wallets": "14",
+    "signal": "wash loop",
+    "confidence": "0.49",
+    "example": "token:demo-5"
+   },
+   {
+    "cluster_id": "cluster:demo-4",
+    "wallets": "35",
+    "signal": "wash loop",
+    "confidence": "0.76",
+    "example": "token:demo-10"
+   },
+   {
+    "cluster_id": "cluster:demo-5",
+    "wallets": "23",
+    "signal": "shared funding",
+    "confidence": "0.91",
+    "example": "token:demo-3"
+   },
+   {
+    "cluster_id": "cluster:demo-6",
+    "wallets": "24",
+    "signal": "wash loop",
+    "confidence": "0.83",
+    "example": "token:demo-5"
+   },
+   {
+    "cluster_id": "cluster:demo-7",
+    "wallets": "4",
+    "signal": "synchronous buys",
+    "confidence": "0.93",
+    "example": "token:demo-2"
+   }
+  ]
+ }
+}

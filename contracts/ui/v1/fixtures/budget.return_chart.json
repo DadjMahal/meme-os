@@ -1,0 +1,55 @@
+{
+ "resource": "budget.return_chart",
+ "widget": "bars",
+ "data": {
+  "x_label": "budget, USD",
+  "y_label": "net ROI, %",
+  "bars": [
+   {
+    "label": "1",
+    "value": null,
+    "note": "not executable"
+   },
+   {
+    "label": "5",
+    "value": null,
+    "note": "not executable"
+   },
+   {
+    "label": "10",
+    "value": 14.2,
+    "note": null
+   },
+   {
+    "label": "25",
+    "value": 11.6,
+    "note": null
+   },
+   {
+    "label": "50",
+    "value": 13.3,
+    "note": null
+   },
+   {
+    "label": "100",
+    "value": 14.2,
+    "note": null
+   },
+   {
+    "label": "250",
+    "value": 10.4,
+    "note": null
+   },
+   {
+    "label": "500",
+    "value": 9.0,
+    "note": null
+   },
+   {
+    "label": "1000",
+    "value": 0.4,
+    "note": null
+   }
+  ]
+ }
+}

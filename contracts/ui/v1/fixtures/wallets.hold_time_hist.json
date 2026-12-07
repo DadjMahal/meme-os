@@ -1,0 +1,45 @@
+{
+ "resource": "wallets.hold_time_hist",
+ "widget": "bars",
+ "data": {
+  "x_label": "hold time",
+  "y_label": "trades",
+  "bars": [
+   {
+    "label": "<1m",
+    "value": 50,
+    "note": null
+   },
+   {
+    "label": "1-5m",
+    "value": 5,
+    "note": null
+   },
+   {
+    "label": "5-15m",
+    "value": 54,
+    "note": null
+   },
+   {
+    "label": "15-60m",
+    "value": 63,
+    "note": null
+   },
+   {
+    "label": "1-4h",
+    "value": 22,
+    "note": null
+   },
+   {
+    "label": "4-24h",
+    "value": 118,
+    "note": null
+   },
+   {
+    "label": ">1d",
+    "value": 15,
+    "note": null
+   }
+  ]
+ }
+}
