@@ -1,5 +1,5 @@
 {
-  "_comment": "ADR-0014: every subject that lives in a JetStream stream is consumed by a durable pull consumer with explicit acks. Created by the nats-init job (scripts/nats-init.sh); services only join. A core subscription on these subjects is forbidden - it loses everything published while the reader is down (lead review Z-2).",
+  "_comment": "ADR-0014: every subject that lives in a JetStream stream is consumed by a durable PULL consumer with explicit acks. Created by the nats-init job (scripts/nats-init.sh); services only join. A core subscription on these subjects is forbidden - it loses everything published while the reader is down.",
   "consumers": [
     {
       "stream": "SIM_COMMANDS",
@@ -8,8 +8,7 @@
       "max_deliver": 5,
       "ack_wait_s": 120,
       "owner": "services/rust/crates/sim-runner",
-      "deliver_subject": "deliver.sim-runner.commands",
-      "note": "sim-runner reads start commands. Durable PUSH with explicit acks: the same guarantees as pull (nothing is lost while the process is down, redelivery after a crash, DLQ after max_deliver) and it works with the minimal Rust client, whose pull requests the server never answered in this environment (see reports/sprint-02/R-031.log). A redelivered command must not duplicate rows (R-030)."
+      "note": "sim-runner reads start commands through a durable PULL consumer with explicit acks (ADR-0014, ADR-0022: official async-nats client in crates/meme-bus). A redelivered command must not duplicate rows (R-030)."
     },
     {
       "stream": "SIM_EVENTS",

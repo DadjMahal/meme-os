@@ -101,7 +101,9 @@ services:
     # Task W-006: the container reports its own liveness every 10 s (heartbeat rule: >30 s = down).
     command: ["sh", "-c", "php artisan heartbeat:tick web >/dev/null 2>&1; (while true; do sleep 10; php artisan heartbeat:tick web >/dev/null 2>&1; done) & exec php artisan serve --host=0.0.0.0 --port=8000"]
     ports:
-      - "127.0.0.1:8000:8000"
+      # W-4: the published port comes from the registry row (1003). The app itself stays on 8000
+      # inside the container, so W-030's trusted-proxy/APP_URL setup is unaffected.
+      - "127.0.0.1:${WEB_PORT:-1003}:8000"
 
   horizon:
     <<: *web

@@ -8,7 +8,8 @@
 //!
 //! All I/O lives here (never in sim-core); paper_orders/paper_fills persistence stays in R-030 (Phase 3).
 
-mod nats;
+mod command;
+mod serve;
 
 use std::io::BufRead;
 use std::process::ExitCode;
@@ -39,7 +40,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().collect();
 
     if args.len() == 2 && args[1] == "serve" {
-        return match nats::serve() {
+        return match serve::run() {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("sim-runner serve failed: {}", e);

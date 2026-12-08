@@ -71,7 +71,16 @@ if [ -f "$CONSUMERS_FILE" ]; then
     C_DELIVER=$(jq -r ".consumers[$j].deliver_subject // empty" "$CONSUMERS_FILE")
 
     if nats --server "$NATS_URL" consumer info "$C_STREAM" "$C_DURABLE" >/dev/null 2>&1; then
-      if [ -n "$C_DELIVER" ]; then
+      # The delivery mode cannot be edited: a leftover push consumer is recreated as pull (ADR-0014).
+      C_CURRENT=$(nats --server "$NATS_URL" consumer info "$C_STREAM" "$C_DURABLE" -j 2>/dev/null \
+        | jq -r '.config.deliver_subject // empty' || true)
+      if [ -z "$C_DELIVER" ] && [ -n "$C_CURRENT" ]; then
+        nats --server "$NATS_URL" consumer rm -f "$C_STREAM" "$C_DURABLE" >/dev/null
+        nats --server "$NATS_URL" consumer add "$C_STREAM" "$C_DURABLE" \
+          --pull --ack explicit --defaults --filter "$C_FILTER" \
+          --max-deliver "$C_MAXDELIVER" --wait "${C_ACKWAIT}s" --deliver all >/dev/null
+        echo "  recreated pull consumer $C_DURABLE on $C_STREAM [$C_FILTER]"
+      elif [ -n "$C_DELIVER" ]; then
         # The delivery mode (pull vs push) cannot be edited, so a push consumer is recreated.
         nats --server "$NATS_URL" consumer rm -f "$C_STREAM" "$C_DURABLE" >/dev/null
         nats --server "$NATS_URL" consumer add "$C_STREAM" "$C_DURABLE" \

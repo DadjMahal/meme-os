@@ -1,5 +1,9 @@
 .PHONY: rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
 
+# Registry row for this project (ports, domain): ~/projects/_workspace/registry.txt
+WEB_PORT ?= $(shell sed -n 's/^WEB_PORT=//p' .env 2>/dev/null || echo 1003)
+WEB_PORT := $(if $(WEB_PORT),$(WEB_PORT),1003)
+
 # Container user: keeps files created inside containers owned by the developer, not root.
 UID_GID := $(shell id -u):$(shell id -g)
 
@@ -80,15 +84,11 @@ ui-smoke-edge: ## task F-030: the same pass through https://memeos.local (throug
 	docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs \
 		--base https://memeos.local --label edge --out reports/sprint-02/screens/edge
 
-# https://memeos.local is served by the ALREADY TRUSTED local Caddy of this machine (ports 80/443 are
-# taken by it). This target re-attaches the app container to that network with a unique alias and
-# reloads Caddy, so the URL keeps working after `docker compose up --force-recreate`.
-edge-check: ## verify our vhost through the shared edge proxy (read-only, see ~/projects/_edge/TEAM-RULES.md)
-	@if [ -x "$$HOME/projects/_edge/edge.sh" ]; then \
-		"$$HOME/projects/_edge/edge.sh" check; \
-	else \
-		echo "edge stack not installed here; check https://memeos.local manually"; \
-	fi
+# Layer boundaries: the shared proxy, ports 80/443/2019, hosts, WSL and the Docker daemon belong to the
+# owner of the machine (see ~/projects/_workspace/WORKSPACE-RULES.md). This target only reads our own
+# stack, and never runs or reloads the shared proxy.
+edge-check: ## read-only: our app on 127.0.0.1:$(WEB_PORT) and the site through the shared proxy
+	@curl -s -o /dev/null -w '  app 127.0.0.1:$(WEB_PORT) -> %{http_code}\n' http://127.0.0.1:$(WEB_PORT)/login --max-time 10 || true
 	@curl -sk -o /dev/null -w '  https://memeos.local/login -> %{http_code}\n' https://memeos.local/login --max-time 10 || true
 	@# F-030: a 200 proves nothing, the browser pass through the domain proves the screen renders.
 	@$(MAKE) --no-print-directory ui-smoke-edge
