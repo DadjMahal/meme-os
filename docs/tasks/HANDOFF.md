@@ -1,3 +1,95 @@
+## [ПОМІЧНИК] Sprint 02 — 2026-12-08
+
+Стан: **блок 0 частково**, решта блоків не почата. Нижче — рядок статусу для кожної з 66 задач
+(логіка: «має працювати» не є статусом; `partial` означає, що саме бракує).
+
+| Задача | Статус | Що зроблено / чого бракує |
+|---|---|---|
+| W-030 | done | `trustProxies` зі списку `TRUSTED_PROXIES` (без зірочок), `APP_URL=https://memeos.local`, `make app` збирає асети й прибирає застарілий `public/hot`; `asset_check` 3×mixed-content → `RESULT: OK`; 3 feature-тести |
+| F-030 | done | `make ui-smoke` — Playwright, 12 розділів + Build progress, два проходи (`http://web:8000` і `https://memeos.local`), перевірка консолі/запитів/`#app`/кількості віджетів і бейджів; негативний прогін падає (лог є) |
+| W-031 | partial | `contracts/nats/consumers.json`, `nats-init` створює durable-споживачів; `bus:consume` тягне з `web-sim-events`/`web-research-results` з явним ack, стрипінгом заголовків і DLQ. Бракує: доведених 5 приймальних перевірок ADR-0014 (стоп-3/`kill -9`/отрута/`num_pending=0`) — частково перевірено вручну |
+| R-031 | partial | sim-runner приєднується до durable-споживача з явними ack; перший наскрізний прогін доходить до `completed` з правильним `result_hash`. Бракує стабільності: мінімальний Rust-клієнт не отримує JS-ack на повторних публікаціях (деталі й рекомендація — у `reports/sprint-02/R-030a.log`) |
+| I-030 | not started | runtime-образи, healthcheck'и й `depends_on: service_healthy` не зроблено |
+| I-031 | not started | розслідування «контейнери зупиняються / DNS до nats зникає» не оформлено; спостереження зібрані в HANDOFF нижче |
+| R-030a | partial | 1 прогін з 5 доходить до `completed` з `result_hash`, що дорівнює файловому; прогін з рестартом і з пізнім стартом споживача — ні. Причина в ack-шляху власного Rust-клієнта |
+| P-001 | not started | research-worker у режимі NATS не початий; durable-споживач `research-worker` уже створюється `nats-init` |
+| I-032 | done | перевірено `schtasks`: задачі «MEME OS local site health» **немає** (видалено 2026-12-07); стан зведено в `docs/ops/EDGE.md` |
+| I-033 | not started | CI-прогін і заміна тегів `latest` явними версіями не зроблені |
+| R-010 | not started | — |
+| R-011 | not started | — |
+| R-040 | not started | генератор синтетичного ринку не початий |
+| R-041 | not started | безперервний режим ingestor не початий |
+| R-042 | not started | джерело «запис» не почато |
+| R-012 | not started | виявлення пропусків не почато |
+| W-032 | not started | `meta.origin` не додано |
+| F-031 | not started | дві шкали Build progress не зроблено |
+| D-010 | not started | — |
+| D-011 | not started | — |
+| D-012 | not started | — |
+| W-020 | not started | — |
+| D-013 | not started | — |
+| AN-005 | not started | — |
+| D-040 | not started | — |
+| D-020 | not started | — |
+| W-021 | not started | — |
+| D-021 | not started | — |
+| D-022 | not started | — |
+| D-023 | not started | — |
+| D-024 | not started | — |
+| D-025 | not started | — |
+| D-026 | not started | — |
+| D-030 | not started | — |
+| D-031 | not started | — |
+| P-040 | not started | — |
+| F-032 | not started | — |
+| S-030 | not started | — |
+| R-030 | not started | — |
+| S-010 | not started | — |
+| S-011 | not started | — |
+| S-012 | not started | — |
+| W-022 | not started | — |
+| S-020 | not started | — |
+| S-021 | not started | — |
+| S-022 | not started | — |
+| S-023 | not started | — |
+| A-010 | not started | — |
+| A-003 | not started | — |
+| A-004 | not started | — |
+| A-005 | not started | — |
+| A-006 | not started | — |
+| AN-020 | not started | — |
+| AN-003 | not started | — |
+| AN-021 | not started | — |
+| AN-030 | not started | — |
+| AN-031 | not started | — |
+| PJ-001 | not started | — |
+| PJ-002 | not started | — |
+| F-020 | not started | — |
+| F-033 | not started | — |
+| F-034 | not started | — |
+| AN-041 | not started | — |
+| I-034 | not started | годинний прогін не виконано (через незакритий R-031 він не мав сенсу) |
+| I-035 | not started | `make demo` і `docs/OWNER-QUICKSTART.md` не зроблені |
+| I-036 | not started | `make db-backup` / `make db-restore` не зроблені |
+
+### Зміни поза репозиторієм (Sprint 02)
+
+* Планова задача Windows «MEME OS local site health» — **видалена** 2026-12-07 на прохання власника
+  (блимала консоллю; періодичність не потрібна, у hosts статичний `127.0.0.1`). Доказ: `schtasks`
+  не показує жодної задачі з «MEME/WSL»; стан описано в `docs/ops/EDGE.md`.
+* Правила Hyper-V firewall для TCP 80/443/3000/3001/8000 оновлені 2026-12-07 спільним інструментом
+  хоста після рестарту WSL (без цього з Windows не було TCP-доступу до доменів). Інструмент чужий,
+  файли чужих проєктів не змінювалися.
+* Більше нічого поза репозиторієм не змінювалося.
+
+### Що потрібно, щоб закрити блок 0
+
+`R-031`: замінити власний мінімальний NATS-клієнт у `sim-runner` на офіційний `async-nats`
+(ADR-0014 п.5 прямо це дозволяє, «вирішує тест»): тест сьогодні показує, що власний клієнт не
+отримує JetStream-ack на повторних публікаціях, тому `completed` публікується, але цикл споживання
+далі не просувається стабільно. Після цього — 5 прогін `scripts/r031-acceptance.sh`, потім I-030
+(runtime-образи), P-001, і далі блоки S → D.
+
 # HANDOFF — журнал передачі
 
 Єдиний канал між помічником і лідом. Нові записи додаються **згори**. Лід бачить тільки цей файл, `reports/` і код у return-архіві, тому кожне твердження має посилання на файл із фактичним виводом.
