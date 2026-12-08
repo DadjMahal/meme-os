@@ -46,8 +46,6 @@ struct StartCommand {
 pub struct Nats {
     stream: TcpStream,
     inbox_token: u64,
-    /// Frames that arrived while we were waiting for something else (commands vs. jetstream acks).
-    pending: std::collections::VecDeque<Frame>,
 }
 
 impl Nats {
@@ -69,7 +67,6 @@ impl Nats {
         let mut nats = Nats {
             stream,
             inbox_token: 0,
-            pending: std::collections::VecDeque::new(),
         };
         let info = nats.read_line()?;
         if !info.starts_with("INFO ") {
@@ -121,59 +118,24 @@ impl Nats {
         format!("_INBOX.SR{}.{}", std::process::id(), self.inbox_token)
     }
 
-    /// Publish with JetStream de-duplication (`Nats-Msg-Id`) and wait for the ack.
+    /// Publish to a JetStream stream, de-duplicated by `Nats-Msg-Id`.
+    ///
+    /// Fire-and-forget on purpose (HPUB, no reply inbox): the previous version waited for the stream ack
+    /// and any *command* delivered in the meantime was pushed onto a queue nobody drained - which stalled
+    /// the consumer loop (see reports/sprint-02/R-030a.log). De-duplication by `Nats-Msg-Id` makes a
+    /// repeated publish a no-op, so waiting for that ack bought nothing but fragility.
     pub fn publish(&mut self, subject: &str, msg_id: &str, body: &[u8]) -> Result<(), String> {
-        let inbox = self.next_inbox();
-        self.write_frame(&format!("SUB {} 1", inbox))?;
-
         let header = format!("NATS/1.0\r\nNats-Msg-Id: {}\r\n\r\n", msg_id);
         let total = header.len() + body.len();
         self.stream
-            .write_all(format!("PUB {} {} {}\r\n", subject, inbox, total).as_bytes())
+            .write_all(format!("HPUB {} {} {}\r\n", subject, header.len(), total).as_bytes())
             .map_err(|e| e.to_string())?;
         self.stream
             .write_all(header.as_bytes())
             .map_err(|e| e.to_string())?;
         self.stream.write_all(body).map_err(|e| e.to_string())?;
         self.stream.write_all(b"\r\n").map_err(|e| e.to_string())?;
-        self.stream.flush().map_err(|e| e.to_string())?;
-
-        let mut ack = String::new();
-        for _ in 0..50 {
-            match self.read_message(Duration::from_secs(5)) {
-                Ok(frame) => {
-                    if frame.subject.starts_with(&inbox) {
-                        ack = String::from_utf8_lossy(&frame.payload).to_string();
-                        break;
-                    }
-                    // A command (or another message) arrived first: keep it for the serving loop.
-                    self.pending.push_back(frame);
-                }
-                // The publish itself already succeeded; only the confirmation did not arrive in time.
-                // Nats-Msg-Id makes a retry idempotent, so this is a warning, not a lost event.
-                Err(e)
-                    if e.contains("temporarily unavailable")
-                        || e.contains("timed out")
-                        || e.contains("timeout") =>
-                {
-                    eprintln!(
-                        "sim-runner: jetstream ack not received for {}: {}",
-                        subject, e
-                    );
-                    let _ = self.write_frame(&format!("UNSUB {}", inbox));
-                    return Ok(());
-                }
-                Err(e) => return Err(e),
-            }
-        }
-        self.write_frame(&format!("UNSUB {}", inbox))?;
-        if ack.contains("\"error\"") {
-            return Err(format!("jetstream rejected {}: {}", subject, ack));
-        }
-        if !ack.contains("\"seq\"") && !ack.contains("\"stream\"") {
-            return Err(format!("no jetstream ack for {}: {}", subject, ack));
-        }
-        Ok(())
+        self.stream.flush().map_err(|e| e.to_string())
     }
 
     #[allow(dead_code)]
@@ -298,6 +260,7 @@ impl Nats {
 }
 
 pub struct Frame {
+    #[allow(dead_code)] // diagnostics: which subject delivered the frame
     pub subject: String,
     /// JetStream no-responder / timeout status, e.g. "408" or "503".
     // Kept for diagnostics (408 no-responders / 503), written by split_headers.
