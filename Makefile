@@ -1,4 +1,4 @@
-.PHONY: init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots edge-check return
+.PHONY: init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
 
 # Container user: keeps files created inside containers owned by the developer, not root.
 UID_GID := $(shell id -u):$(shell id -g)
@@ -45,6 +45,16 @@ bootstrap-web: ## task W-001
 	./scripts/bootstrap-web.sh
 
 app: ## Laravel stack: web, horizon, reverb, bus-relay, scheduler, sim-runner, research-worker -> http://localhost:8000/os
+	@# W-030: the app profile runs on built assets. Build them once when the manifest is missing.
+	@if [ ! -f apps/web/public/build/manifest.json ]; then \
+		echo "== public/build/manifest.json is missing: building assets"; \
+		docker compose run --rm node-tools sh -c 'npm ci --silent && npm run build'; \
+	fi
+	@# A stale public/hot file makes @vite point at a dev server that is not running -> white screen.
+	@if [ -f apps/web/public/hot ] && ! docker compose ps --status running 2>/dev/null | grep -q 'memeos-vite-1'; then \
+		echo "== stale apps/web/public/hot removed (no vite dev server running)"; \
+		rm -f apps/web/public/hot; \
+	fi
 	docker compose --profile app up -d
 
 fixtures: ## regenerate every generated contract artefact (must leave `git diff` empty)
@@ -59,6 +69,14 @@ tick-dry: ## what would the analytics planner start right now?
 screenshots: ## task F-003: 12 sections + Build progress, 1440x900, into reports/sprint-01/screens
 	docker compose run --rm --user $(UID_GID) screenshots
 
+ui-smoke: ## task F-030: browser pass over all 12 sections + Build progress, internal base URL
+	docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs \
+		--base http://web:8000 --label internal --out reports/sprint-02/screens/internal
+
+ui-smoke-edge: ## task F-030: the same pass through https://memeos.local (through the shared edge proxy)
+	docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs \
+		--base https://memeos.local --label edge --out reports/sprint-02/screens/edge
+
 # https://memeos.local is served by the ALREADY TRUSTED local Caddy of this machine (ports 80/443 are
 # taken by it). This target re-attaches the app container to that network with a unique alias and
 # reloads Caddy, so the URL keeps working after `docker compose up --force-recreate`.
@@ -69,6 +87,8 @@ edge-check: ## verify our vhost through the shared edge proxy (read-only, see ~/
 		echo "edge stack not installed here; check https://memeos.local manually"; \
 	fi
 	@curl -sk -o /dev/null -w '  https://memeos.local/login -> %{http_code}\n' https://memeos.local/login --max-time 10 || true
+	@# F-030: a 200 proves nothing, the browser pass through the domain proves the screen renders.
+	@$(MAKE) --no-print-directory ui-smoke-edge
 
 return: ## archive for the lead: make return ID=S01
 	python3 scripts/patchkit.py return --id $(ID)

@@ -1,0 +1,21 @@
+[ui-smoke edge-negative] base https://memeos.local
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#email')
+
+    at /work/scripts/ui-smoke.mjs:156:12 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.20.0
+
+  EXT   style  https://fonts.bunny.net/css?family=instrument-sans:400,500,600  external, not fetched
+  FAIL  script http://memeos.local/build/assets/app-jjGmpgCZ.js  mixed-content
+  FAIL  style  http://memeos.local/build/assets/app-Bq3jcZcl.css  mixed-content
+  FAIL  script http://memeos.local/build/assets/app-jjGmpgCZ.js  mixed-content
+  -> mixed-content: the browser blocks http scripts on an https page: trust the proxy (X-Forwarded-Proto) so the app generates https URLs
+RESULT: 3 problem(s): mixed-content

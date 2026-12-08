@@ -1,0 +1,14 @@
+PAGE  https://memeos.local/login  status=200
+  EXT   style  https://fonts.bunny.net/css?family=instrument-sans:400,500,600  external, not fetched
+  FAIL  script http://memeos.local/build/assets/app-jjGmpgCZ.js  mixed-content
+  FAIL  style  http://memeos.local/build/assets/app-Bq3jcZcl.css  mixed-content
+  FAIL  script http://memeos.local/build/assets/app-jjGmpgCZ.js  mixed-content
+  -> mixed-content: the browser blocks http scripts on an https page: trust the proxy (X-Forwarded-Proto) so the app generates https URLs
+RESULT: 3 problem(s): mixed-content
+
+PAGE  http://127.0.0.1:8000/login  status=200
+  EXT   style  https://fonts.bunny.net/css?family=instrument-sans:400,500,600  external, not fetched
+  OK    script http://127.0.0.1:8000/build/assets/app-jjGmpgCZ.js  200 application/javascript 239943 B
+  OK    style  http://127.0.0.1:8000/build/assets/app-Bq3jcZcl.css  200 text/css; charset=UTF-8 71392 B
+  OK    script http://127.0.0.1:8000/build/assets/app-jjGmpgCZ.js  200 application/javascript 239943 B
+RESULT: OK

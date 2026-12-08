@@ -71,6 +71,9 @@ if grep -RnE 'SystemTime|Instant::now|std::thread|tokio|rand::|HashMap|f32|f64' 
 fi
 grep -q "'enabled' => false" apps/web/config/memeos.php || fail "live execution flag is not a literal false"
 
+step "UI smoke (browser)"
+make -s ui-smoke > reports/sprint-02/ui-smoke.log 2>&1 || fail "ui-smoke (see reports/sprint-02/ui-smoke.log)"
+
 step "UI registry totals"
 python3 - <<'PY' || fail "registry counters"
 import json

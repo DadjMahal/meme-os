@@ -21,6 +21,8 @@ x-web: &web
   # (APP_ENV=testing, DB_DATABASE=memeos_test). Only the container-specific overrides stay here.
   environment:
     MEMEOS_CONTRACTS_PATH: /contracts
+    # W-030: peers trusted for X-Forwarded-* (the edge proxy forwards plain HTTP into the container).
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,::1/128}
   depends_on:
     postgres:
       condition: service_healthy
@@ -203,6 +205,11 @@ services:
       HOME: /tmp
       BASE_URL: http://web:8000
       MEMEOS_DEMO_PASSWORD: ${MEMEOS_DEMO_PASSWORD:-memeos-demo-only}
+    # F-030: the edge pass must reach the real domain, not a stand-in. The shared edge proxy runs on the
+    # WSL host (ports 80/443), so the domain name resolves to the Docker host gateway from inside the
+    # container and the TLS certificate is still validated against the domain name.
+    extra_hosts:
+      - "memeos.local:host-gateway"
     volumes:
       - .:/work
     command: ["node", "scripts/screenshots.mjs"]

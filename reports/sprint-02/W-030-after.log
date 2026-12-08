@@ -1,0 +1,13 @@
+PAGE  https://memeos.local/login  status=200
+  EXT   style  https://fonts.bunny.net/css?family=instrument-sans:400,500,600  external, not fetched
+  OK    script https://memeos.local/build/assets/app-jjGmpgCZ.js  200 application/javascript 239943 B
+  OK    style  https://memeos.local/build/assets/app-Bq3jcZcl.css  200 text/css; charset=UTF-8 71392 B
+  OK    script https://memeos.local/build/assets/app-jjGmpgCZ.js  200 application/javascript 239943 B
+RESULT: OK
+
+PAGE  http://127.0.0.1:8000/login  status=200
+  EXT   style  https://fonts.bunny.net/css?family=instrument-sans:400,500,600  external, not fetched
+  OK    script http://127.0.0.1:8000/build/assets/app-jjGmpgCZ.js  200 application/javascript 239943 B
+  OK    style  http://127.0.0.1:8000/build/assets/app-Bq3jcZcl.css  200 text/css; charset=UTF-8 71392 B
+  OK    script http://127.0.0.1:8000/build/assets/app-jjGmpgCZ.js  200 application/javascript 239943 B
+RESULT: OK
