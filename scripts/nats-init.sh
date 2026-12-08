@@ -1,5 +1,5 @@
 #!/bin/sh
-# Task I-003: create/update the JetStream topology exactly as contracts/nats/streams.json describes.
+# Task I-003 + W-031/R-031: create/update the JetStream topology exactly as contracts/nats/*.json describes.
 # Idempotent: running it twice changes nothing. Refuses to run if any stream covers the reserved exec.>.
 #
 # Runs inside the `nats-init` one-shot service (the bash-less nats-box image), so this is POSIX sh.
@@ -8,7 +8,8 @@
 set -eu
 
 STREAMS_FILE="${1:-/contracts/nats/streams.json}"
-NATS_URL="${2:-${NATS_URL:-nats://nats:4222}}"
+CONSUMERS_FILE="${2:-/contracts/nats/consumers.json}"
+NATS_URL="${3:-${NATS_URL:-nats://nats:4222}}"
 
 echo "nats-init: applying $STREAMS_FILE -> $NATS_URL"
 
@@ -54,4 +55,49 @@ done
 
 echo "nats-init: streams now on the server:"
 nats --server "$NATS_URL" stream ls
+
+# ---- durable pull consumers (ADR-0014) -------------------------------------------------------------
+# Each consumer is declared in contracts/nats/consumers.json and created here once; services only join.
+if [ -f "$CONSUMERS_FILE" ]; then
+  echo "nats-init: applying consumers from $CONSUMERS_FILE"
+  CONSUMER_COUNT=$(jq '.consumers | length' "$CONSUMERS_FILE")
+  j=0
+  while [ "$j" -lt "$CONSUMER_COUNT" ]; do
+    C_STREAM=$(jq -r ".consumers[$j].stream" "$CONSUMERS_FILE")
+    C_DURABLE=$(jq -r ".consumers[$j].durable" "$CONSUMERS_FILE")
+    C_FILTER=$(jq -r ".consumers[$j].filter_subject" "$CONSUMERS_FILE")
+    C_MAXDELIVER=$(jq -r ".consumers[$j].max_deliver // 5" "$CONSUMERS_FILE")
+    C_ACKWAIT=$(jq -r ".consumers[$j].ack_wait_s // 60" "$CONSUMERS_FILE")
+    C_DELIVER=$(jq -r ".consumers[$j].deliver_subject // empty" "$CONSUMERS_FILE")
+
+    if nats --server "$NATS_URL" consumer info "$C_STREAM" "$C_DURABLE" >/dev/null 2>&1; then
+      if [ -n "$C_DELIVER" ]; then
+        # The delivery mode (pull vs push) cannot be edited, so a push consumer is recreated.
+        nats --server "$NATS_URL" consumer rm -f "$C_STREAM" "$C_DURABLE" >/dev/null
+        nats --server "$NATS_URL" consumer add "$C_STREAM" "$C_DURABLE" \
+          --target "$C_DELIVER" --ack explicit --defaults --filter "$C_FILTER" \
+          --max-deliver "$C_MAXDELIVER" --wait "${C_ACKWAIT}s" --deliver all >/dev/null
+        echo "  recreated push consumer $C_DURABLE on $C_STREAM -> $C_DELIVER"
+      else
+        nats --server "$NATS_URL" consumer edit --force "$C_STREAM" "$C_DURABLE" \
+          --filter "$C_FILTER" --max-deliver "$C_MAXDELIVER" --wait "${C_ACKWAIT}s" >/dev/null
+        echo "  updated consumer $C_DURABLE on $C_STREAM [$C_FILTER]"
+      fi
+    else
+      # A pull consumer is the default in the CLI (--pull); explicit acks are required by ADR-0014.
+      if [ -n "$C_DELIVER" ]; then
+        nats --server "$NATS_URL" consumer add "$C_STREAM" "$C_DURABLE" \
+          --target "$C_DELIVER" --ack explicit --defaults --filter "$C_FILTER" \
+          --max-deliver "$C_MAXDELIVER" --wait "${C_ACKWAIT}s" --deliver all >/dev/null
+      else
+        nats --server "$NATS_URL" consumer add "$C_STREAM" "$C_DURABLE" \
+          --pull --ack explicit --defaults --filter "$C_FILTER" \
+          --max-deliver "$C_MAXDELIVER" --wait "${C_ACKWAIT}s" --deliver all >/dev/null
+      fi
+      echo "  created consumer $C_DURABLE on $C_STREAM [$C_FILTER]"
+    fi
+    j=$((j + 1))
+  done
+fi
+
 echo "nats-init: done"

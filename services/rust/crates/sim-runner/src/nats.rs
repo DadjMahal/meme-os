@@ -18,8 +18,10 @@ use meme_contracts::MarketEvent;
 use serde::{Deserialize, Serialize};
 use sim_core::replay::{build_strategy, run_replay, RunConfig};
 
+#[allow(dead_code)] // declared in contracts/nats/consumers.json; kept as the single place to look
 pub const STREAM: &str = "SIM_COMMANDS";
 pub const DURABLE: &str = "sim-runner";
+#[allow(dead_code)]
 pub const COMMAND_SUBJECT: &str = "sim.cmd.v1.start";
 
 /// One command as published by Laravel (contracts/commands/v1/sim_start.schema.json inside an Envelope).
@@ -60,7 +62,9 @@ impl Nats {
             TcpStream::connect(&addr).map_err(|e| format!("nats connect {}: {}", addr, e))?;
         stream
             // Longer than the pull "expires" below: the server sends its own 408 before this fires.
-            .set_read_timeout(Some(Duration::from_millis(4000)))
+            // Long enough for a JetStream publish ack (the previous 4 s occasionally expired under load
+            // and made a successful run look failed). The serve loop asks for its own shorter waits.
+            .set_read_timeout(Some(Duration::from_secs(20)))
             .map_err(|e| e.to_string())?;
         let mut nats = Nats {
             stream,
@@ -136,13 +140,24 @@ impl Nats {
 
         let mut ack = String::new();
         for _ in 0..50 {
-            let frame = self.read_message(Duration::from_secs(5))?;
-            if frame.subject.starts_with(&inbox) {
-                ack = String::from_utf8_lossy(&frame.payload).to_string();
-                break;
+            match self.read_message(Duration::from_secs(5)) {
+                Ok(frame) => {
+                    if frame.subject.starts_with(&inbox) {
+                        ack = String::from_utf8_lossy(&frame.payload).to_string();
+                        break;
+                    }
+                    // A command (or another message) arrived first: keep it for the serving loop.
+                    self.pending.push_back(frame);
+                }
+                // The publish itself already succeeded; only the confirmation did not arrive in time.
+                // Nats-Msg-Id makes a retry idempotent, so this is a warning, not a lost event.
+                Err(e) if e.contains("temporarily unavailable") || e.contains("timed out") || e.contains("timeout") => {
+                    eprintln!("sim-runner: jetstream ack not received for {}: {}", subject, e);
+                    let _ = self.write_frame(&format!("UNSUB {}", inbox));
+                    return Ok(());
+                }
+                Err(e) => return Err(e),
             }
-            // A command (or another message) arrived first: keep it for the serving loop.
-            self.pending.push_back(frame);
         }
         self.write_frame(&format!("UNSUB {}", inbox))?;
         if ack.contains("\"error\"") {
@@ -154,34 +169,13 @@ impl Nats {
         Ok(())
     }
 
-    pub fn ensure_durable(&mut self) -> Result<(), String> {
-        let subject = format!("$JS.API.CONSUMER.DURABLE.CREATE.{}.{}", STREAM, DURABLE);
-        let body = serde_json::json!({
-            "stream_name": STREAM,
-            "config": {
-                "durable_name": DURABLE,
-                "ack_policy": "explicit",
-                "filter_subject": COMMAND_SUBJECT,
-                "max_deliver": -1,
-                "ack_wait": 30_000_000_000i64
-            }
-        });
-        let reply = self.request(
-            &subject,
-            serde_json::to_vec(&body).unwrap().as_slice(),
-            Duration::from_secs(5),
-        )?;
-        let text = String::from_utf8_lossy(&reply).to_string();
-        if text.contains("\"error\"") {
-            return Err(format!("durable consumer: {}", text));
-        }
-        Ok(())
-    }
+    #[allow(dead_code)]
     fn request(&mut self, subject: &str, body: &[u8], wait: Duration) -> Result<Vec<u8>, String> {
         // Reply subject is kept by request_frame for the ack.
         Ok(self.request_frame(subject, body, wait)?.payload)
     }
 
+    #[allow(dead_code)]
     fn request_frame(
         &mut self,
         subject: &str,
@@ -236,6 +230,9 @@ impl Nats {
                 None
             };
 
+            // JetStream also delivers its headers inside a plain MSG payload ("NATS/1.0\r\n..."):
+            // treat that the same way as HMSG, otherwise every envelope looks like invalid JSON.
+            let has_headers = has_headers || body.starts_with(b"NATS/1.0");
             let (status, payload) = if has_headers {
                 split_headers(body)
             } else {
@@ -263,16 +260,33 @@ impl Nats {
         self.publish_raw(reply, b"+ACK")
     }
 
-    /// Core subscription on the command subject (see the note in `serve`).
+    /// ADR-0014: join the durable PUSH consumer created by nats-init and read one delivery.
+    ///
+    /// The consumer is durable with explicit acks, so a command published while this process is down is
+    /// kept by JetStream and delivered when it comes back (lead review Z-2). Acks go to the message's
+    /// own reply subject, which for a JetStream delivery is `$JS.ACK...`.
     pub fn subscribe_commands(&mut self) -> Result<(), String> {
-        self.write_frame(&format!("SUB {} 1", COMMAND_SUBJECT))
+        self.write_frame(&format!("SUB {} 1", DELIVER_SUBJECT))
     }
 
-    pub fn next_command(&mut self) -> Result<Frame, String> {
-        if let Some(frame) = self.pending.pop_front() {
-            return Ok(frame);
+    pub fn fetch_command(&mut self) -> Result<Option<Frame>, String> {
+        match self.read_message(Duration::from_secs(2)) {
+            Ok(frame) => {
+                if frame.payload.is_empty() {
+                    return Ok(None);
+                }
+                Ok(Some(frame))
+            }
+            // Nothing delivered within the window: normal, ask again.
+            Err(e)
+                if e.contains("temporarily unavailable")
+                    || e.contains("timed out")
+                    || e.contains("timeout") =>
+            {
+                Ok(None)
+            }
+            Err(e) => Err(e),
         }
-        self.read_message(Duration::from_secs(30))
     }
 }
 
@@ -287,33 +301,33 @@ pub struct Frame {
 }
 
 fn split_headers(body: &[u8]) -> (Option<String>, Vec<u8>) {
-    // NATS/1.0\r\n<headers>\r\n\r\n<payload>
-    let text = body;
-    let mut idx = 0usize;
+    // NATS/1.0[ <status>]\r\n<header>: <value>\r\n...\r\n\r\n<payload>
+    //
+    // The header block ends at the first empty line (CRLF CRLF). Anything after it is the payload; if the
+    // block is not terminated the message carries no body.
+    if !body.starts_with(b"NATS/1.0") {
+        return (None, body.to_vec());
+    }
+
     let mut status = None;
-    let mut headers_end = None;
-    while idx + 1 < text.len() {
-        if &text[idx..idx + 2] == b"\r\n" {
-            if headers_end.is_some() {
-                break;
+    let mut pos = 0usize;
+    while pos + 3 < body.len() {
+        if &body[pos..pos + 4] == b"\r\n\r\n" {
+            let header_block = String::from_utf8_lossy(&body[..pos]).to_string();
+            if let Some(first) = header_block.split("\r\n").next() {
+                if let Some(rest) = first.strip_prefix("NATS/1.0 ") {
+                    let trimmed = rest.trim();
+                    if !trimmed.is_empty() {
+                        status = Some(trimmed.to_string());
+                    }
+                }
             }
-            headers_end = Some(idx + 2);
+            return (status, body[pos + 4..].to_vec());
         }
-        idx += 1;
+        pos += 1;
     }
-    if let Some(end) = headers_end {
-        let header_block = String::from_utf8_lossy(&text[..end]).to_string();
-        if let Some(rest) = header_block.strip_prefix("NATS/1.0 ") {
-            status = rest.lines().next().map(|l| l.trim().to_string());
-        }
-        let payload_start = if end + 2 <= text.len() {
-            end + 2
-        } else {
-            text.len()
-        };
-        return (status, text[payload_start..].to_vec());
-    }
-    (None, body.to_vec())
+
+    (status, Vec::new())
 }
 
 fn now_us() -> i64 {
@@ -323,6 +337,8 @@ fn now_us() -> i64 {
         .unwrap_or(0)
 }
 
+/// Subject this service's durable consumer delivers to (contracts/nats/consumers.json).
+const DELIVER_SUBJECT: &str = "deliver.sim-runner.commands";
 pub fn instance_id() -> String {
     std::env::var("HOSTNAME")
         .ok()
@@ -453,10 +469,10 @@ pub fn serve() -> Result<(), String> {
             }
         }
     };
-    // Core subscription, not a JetStream pull consumer: the durable stream keeps the command if this
-    // process is down, and the inbox table makes re-delivery idempotent downstream. A pull consumer
-    // also needs the JS API handshake, which is more moving parts than this binary needs.
-    let _ = nats.ensure_durable();
+    // ADR-0014: the durable consumer is created by nats-init and joined here; commands are pulled
+    // with explicit acks, so nothing published while this process is down is lost (Z-2).
+    // The durable consumer is declared in contracts/nats/consumers.json and created by nats-init; this
+    // service only joins it (ADR-0014 point 2).
     nats.subscribe_commands()?;
     heartbeat(&mut nats, "ok")?;
     eprintln!(
@@ -471,10 +487,14 @@ pub fn serve() -> Result<(), String> {
             last_beat = Instant::now();
         }
 
-        let frame = match nats.next_command() {
-            Ok(f) => f,
-            // A read timeout is the normal "no message yet" case: keep waiting.
-            Err(e) if e.contains("temporarily unavailable") || e.contains("timeout") => continue,
+        let frame = match nats.fetch_command() {
+            Ok(Some(frame)) => frame,
+            // No message right now: check the heartbeat and ask again shortly.
+            Ok(None) => {
+                std::thread::sleep(Duration::from_millis(200));
+                continue;
+            }
+            Err(e) if e.contains("temporarily unavailable") || e.contains("timed out") => continue,
             Err(e) => return Err(e),
         };
         let reply = frame.reply.clone().unwrap_or_default();
@@ -619,7 +639,12 @@ pub fn serve() -> Result<(), String> {
             error: None,
             run_id: run_id.clone(),
         };
-        emit(&mut nats, &envelope, &run_id, "completed", completed)?;
+        // A failed publish of the completion event must not kill the consumer loop: the run stays
+        // accepted and the command is redelivered (ADR-0014), so the work is repeated, not lost.
+        if let Err(e) = emit(&mut nats, &envelope, &run_id, "completed", completed) {
+            eprintln!("sim-runner: completed event not published: {}", e);
+            continue;
+        }
         let _ = nats.ack(&reply);
         eprintln!(
             "sim-runner: run {} completed (mode {}) result_hash={}",

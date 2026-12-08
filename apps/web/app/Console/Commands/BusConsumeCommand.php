@@ -39,7 +39,8 @@ final class BusConsumeCommand extends Command
 
     protected $description = 'Consume sim events, research results and heartbeats into the inbox';
 
-    private const SUBJECTS = ['sim.evt.v1.>', 'research.result.v1.>', 'sys.health.v1.>'];
+    /** Only telemetry stays on a core subscription (ADR-0014 point 1: a lost heartbeat is acceptable). */
+    private const TELEMETRY_SUBJECT = 'sys.health.v1.>';
 
     public function handle(SimEventHandler $simEvents, ResearchResultHandler $research, HeartbeatRecorder $heartbeats): int
     {
@@ -72,20 +73,44 @@ final class BusConsumeCommand extends Command
             return self::FAILURE;
         }
 
-        foreach (self::SUBJECTS as $subject) {
-            $this->send($socket, 'SUB ' . $subject . ' 1');
+        // ADR-0014: everything that lives in a JetStream stream is read from a durable pull consumer with
+        // explicit acks. A core SUB only sees what is published while it is connected, so a message sent
+        // during a restart stays in the stream forever (lead review Z-2). Telemetry is the one exception:
+        // a lost heartbeat is acceptable.
+        $consumers = $this->consumers();
+        $inboxes = [];
+        foreach ($consumers as $key => $consumer) {
+            $inbox = '_INBOX.BUS.'.bin2hex(random_bytes(6));
+            $inboxes[$key] = $inbox;
+            $this->send($socket, 'SUB '.$inbox.' 1');
         }
+        $this->send($socket, 'SUB '.self::TELEMETRY_SUBJECT.' 1');
         $this->send($socket, 'PING');
 
         $deadline = microtime(true) + ($once ? max(1, (int) $this->option('timeout')) : PHP_FLOAT_MAX);
         $processed = 0;
         $broken = false;
+        $pulledAt = 0.0;
 
         while (microtime(true) < $deadline) {
+            // Ask each consumer for one message. One outstanding pull per consumer keeps the loop simple
+            // and still delivers the "three published while stopped are all processed" behaviour.
+            if (microtime(true) - $pulledAt >= 0.2) {
+                foreach ($consumers as $key => $consumer) {
+                    if (! isset($inboxes[$key])) {
+                        continue;
+                    }
+                    $body = (string) json_encode(['batch' => 1, 'expires' => 1_000_000_000]);
+                    $this->send($socket, sprintf('PUB %s %s %d', $consumer['api_subject'], $inboxes[$key], strlen($body)));
+                    $this->send($socket, $body);
+                }
+                $pulledAt = microtime(true);
+            }
+
             $ready = [$socket];
             $write = null;
             $except = null;
-            $n = @stream_select($ready, $write, $except, $once ? 1 : 5);
+            $n = @stream_select($ready, $write, $except, $once ? 1 : 1);
             if ($n === false) {
                 break;
             }
@@ -107,7 +132,7 @@ final class BusConsumeCommand extends Command
                 continue;
             }
             if (str_starts_with($line, '-ERR')) {
-                $this->error('NATS: ' . $line);
+                $this->error('NATS: '.$line);
                 $broken = true;
                 break;
             }
@@ -118,6 +143,8 @@ final class BusConsumeCommand extends Command
             $fields = preg_split('/\s+/', $line);
             $subject = $fields[1];
             $size = (int) end($fields);
+            // MSG <subject> <sid> <bytes> or MSG <subject> <sid> <reply> <bytes>.
+            $reply = count($fields) === 5 ? $fields[3] : '';
             $payload = $this->readBytes($socket, $size + 2);
             if ($payload === null) {
                 $broken = true;
@@ -125,13 +152,33 @@ final class BusConsumeCommand extends Command
             }
             $body = substr($payload, 0, $size);
 
+            // Replies on our pull inboxes are JetStream statuses (408 request timeout, 404 nothing
+            // pending), not messages: nothing to handle, nothing to ack.
+            if (str_starts_with($subject, '_INBOX.BUS.')) {
+                continue;
+            }
+
+            // Messages pulled from JetStream carry the protocol headers inside the payload
+            // ("NATS/1.0\r\n...\r\n\r\n<body>"). Strip them, otherwise every envelope looks invalid.
+            if (str_starts_with($body, 'NATS/1.0')) {
+                $sep = strpos($body, "\r\n\r\n");
+                $body = $sep === false ? '' : substr($body, $sep + 4);
+            }
+
             try {
                 $outcome = $this->handleMessage($subject, $body, $simEvents, $research, $heartbeats);
                 $this->line(sprintf('%s %s -> %s', gmdate('H:i:s'), $subject, $outcome));
                 $processed++;
+                // Explicit ack, and only after the handler committed. For telemetry the ack is skipped:
+                // the reply there is the publisher's inbox, not a JetStream ack subject (Z-2).
+                if ($reply !== '' && ! str_starts_with($subject, 'sys.health.')) {
+                    $this->send($socket, 'PUB '.$reply.' 4');
+                    $this->send($socket, '+ACK');
+                }
             } catch (Throwable $e) {
-                // The message is NOT acked in the failure path: JetStream re-delivers it.
-                $this->error($subject . ': ' . $e->getMessage());
+                // No ack in the failure path: JetStream redelivers up to max_deliver, then the consumer
+                // moves on (ADR-0014 point 3). The DLQ for invalid payloads is written by deadLetter().
+                $this->error($subject.': '.$e->getMessage());
                 Log::error('bus.consume.failed', ['subject' => $subject, 'error' => $e->getMessage()]);
             }
         }
@@ -144,6 +191,35 @@ final class BusConsumeCommand extends Command
 
         // A broken connection in long-running mode returns FAILURE so the caller reconnects.
         return $broken && ! $once ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * Durable consumers this service owns, from contracts/nats/consumers.json (ADR-0014 point 2).
+     *
+     * @return array<string, array{stream: string, durable: string, filter: string, api_subject: string}>
+     */
+    private function consumers(): array
+    {
+        $path = rtrim((string) config('memeos.contracts_path', '/contracts'), '/').'/nats/consumers.json';
+        if (! is_file($path)) {
+            return [];
+        }
+        $doc = json_decode((string) file_get_contents($path), true);
+        $out = [];
+        foreach ($doc['consumers'] ?? [] as $consumer) {
+            if (($consumer['owner'] ?? '') !== 'apps/web') {
+                continue;
+            }
+            $key = $consumer['durable'];
+            $out[$key] = [
+                'stream' => (string) $consumer['stream'],
+                'durable' => (string) $consumer['durable'],
+                'filter' => (string) $consumer['filter_subject'],
+                'api_subject' => sprintf('$JS.API.CONSUMER.MSG.NEXT.%s.%s', $consumer['stream'], $consumer['durable']),
+            ];
+        }
+
+        return $out;
     }
 
     /** One message -> inbox -> validation -> owning handler. Returns the outcome for the log. */

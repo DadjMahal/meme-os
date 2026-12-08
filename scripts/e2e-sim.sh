@@ -14,7 +14,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BASE="${1:-http://127.0.0.1:8000}"
+# Options (R-030a / R-031 acceptance):
+#   --with-restart              restart sim-runner right after the command is published
+#   --start-runner-after <sec>  sim-runner is stopped now and started again after <sec> seconds
+BASE="http://127.0.0.1:8000"
+RESTART_RUNNER=0
+START_RUNNER_AFTER=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --with-restart) RESTART_RUNNER=1; shift ;;
+    --start-runner-after) START_RUNNER_AFTER="${2:-60}"; shift 2 ;;
+    http*) BASE="$1"; shift ;;
+    *) shift ;;
+  esac
+done
 EMAIL="${MEMEOS_DEMO_EMAIL:-analyst@memeos.local}"
 PASSWORD="${MEMEOS_DEMO_PASSWORD:-memeos-demo-only}"
 JAR="$(mktemp)"
@@ -43,8 +56,18 @@ echo "   $RESP"
 RUN_ID=$(printf '%s' "$RESP" | python3 -c "import json,sys;print(json.load(sys.stdin)['data']['id'])")
 echo "   run_id=$RUN_ID"
 
+if [ "$RESTART_RUNNER" = "1" ]; then
+  echo "   [acceptance] restarting sim-runner now that the command is published"
+  docker compose --profile app restart sim-runner >/dev/null 2>&1 || true
+fi
+if [ "$START_RUNNER_AFTER" != "0" ]; then
+  echo "   [acceptance] sim-runner is down; starting it in ${START_RUNNER_AFTER}s"
+  ( sleep "$START_RUNNER_AFTER"; docker compose --profile app start sim-runner >/dev/null 2>&1 ) &
+fi
+
 echo "== 3. waiting for sim-runner -> bus:consume (max 30 s)"
-for _ in $(seq 1 30); do
+WAIT_SECONDS=$((30 + START_RUNNER_AFTER + 60))
+for _ in $(seq 1 "$WAIT_SECONDS"); do
   STATUS=$(psql_q "select status from simulation_runs where id = '$RUN_ID'")
   if [ "$STATUS" = "completed" ] || [ "$STATUS" = "failed" ]; then break; fi
   sleep 1
