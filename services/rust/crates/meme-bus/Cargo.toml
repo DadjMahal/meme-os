@@ -1,0 +1,14 @@
+# Task R-033 (ADR-0022): the only crate that talks to NATS. Never a dependency of sim-core.
+# LEAD NOTE: written without a compiler (patch 003). Compile fixes are allowed; semantics are not (see lib.rs).
+[package]
+name = "meme-bus"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Official client. Bump to the current release if needed; the version is pinned by Cargo.lock.
+async-nats = "0.38"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal"] }
+futures = "0.3"
+serde_json.workspace = true

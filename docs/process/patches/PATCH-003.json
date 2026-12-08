@@ -1,0 +1,48 @@
+{
+ "patch": "003",
+ "created": "20261208",
+ "base": "meme-os-base-v0.2.0+002.zip",
+ "files": [
+  {
+   "path": "docs/architecture/DECISIONS-S02.md",
+   "sha256": "be9eab49025ba81506a858d165d293f14ee2fc12f93a6f4a2be75f6ace92ca3b",
+   "base_sha256": "4ef1686daec85db9e02c48fc7d8560fd10c6bc4648211e01f5d6949a7c7244bb"
+  },
+  {
+   "path": "docs/review/SPRINT-02-INTERIM-LEAD-REVIEW.md",
+   "sha256": "0eab0e6bd4fbc26acad0c83933290bc58892a938eeef5ced387d142cf4186b59",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/BACKLOG.md",
+   "sha256": "603a3a3317944394d679012f621713566d0990f17fb8caea1607f8b501a3c71b",
+   "base_sha256": "4bf1551d04b733ff74f4dbcac25b17dff940eced85fc799c609540f8f391ab8f"
+  },
+  {
+   "path": "docs/tasks/SPRINT-02.md",
+   "sha256": "56290e0b4e91a3e2343934b1f799ec4962fe7ff9fe8feac7853913d837cfc1dc",
+   "base_sha256": "43507f43b84161655a0dfe62511b0b91758dc59294f09e7d0aad7d7c673b64da"
+  },
+  {
+   "path": "services/rust/crates/meme-bus/Cargo.toml",
+   "sha256": "612c8bfa5640a155ff0934a946055431043c55eab9c1cd4f9aa97d89a8d1b693",
+   "base_sha256": null
+  },
+  {
+   "path": "services/rust/crates/meme-bus/src/lib.rs",
+   "sha256": "8351aa1bcbf105d76569eee0d7183102f32f877d6ba2e8373ed94a5e6bf12732",
+   "base_sha256": null
+  },
+  {
+   "path": "services/rust/crates/sim-runner/src/command.rs",
+   "sha256": "50a46207edeffc7b293f346960a7a7bd24a9388f7d8f49270e6a30fcb6bf77f7",
+   "base_sha256": null
+  },
+  {
+   "path": "services/rust/crates/sim-runner/src/serve.rs",
+   "sha256": "59877cb69ed104e05c52a29e4119dc392efcf5db797d64d0b06d5f87743c1e05",
+   "base_sha256": null
+  }
+ ],
+ "deleted": []
+}
