@@ -1,0 +1,43 @@
+{
+ "patch": "002",
+ "created": "20261208",
+ "base": "meme-os-v0.2.0-full-20261207.zip",
+ "files": [
+  {
+   "path": "docs/architecture/DECISIONS-S02.md",
+   "sha256": "4ef1686daec85db9e02c48fc7d8560fd10c6bc4648211e01f5d6949a7c7244bb",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/review/SPRINT-01-LEAD-REVIEW.md",
+   "sha256": "c12491a4c14d488b265370da57a5013dd0ae948757372c1af5ab37010cb64bf5",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/BACKLOG.md",
+   "sha256": "4bf1551d04b733ff74f4dbcac25b17dff940eced85fc799c609540f8f391ab8f",
+   "base_sha256": "b3c13913263d1eac6a50b5607c34fc7a6305db60a09b7f927cf54b65d428fd22"
+  },
+  {
+   "path": "docs/tasks/SPRINT-02.md",
+   "sha256": "43507f43b84161655a0dfe62511b0b91758dc59294f09e7d0aad7d7c673b64da",
+   "base_sha256": null
+  },
+  {
+   "path": "scripts/asset_check.py",
+   "sha256": "2f70e75c5fe8e5934e04d0b417155020081da00bf635bc105f813b446703cf21",
+   "base_sha256": null
+  },
+  {
+   "path": "services/research/tests/test_asset_check.py",
+   "sha256": "aa512c35ed96d610bc20951cf8c7c3cd4d4c2610faa9f6413147928d29843be0",
+   "base_sha256": null
+  },
+  {
+   "path": "services/research/tests/test_task_docs.py",
+   "sha256": "baafd7e323683a821743a76e660f63317800fdafd985e2d4e509ca25aef3b2ac",
+   "base_sha256": "d5fff8ccaecf808798f05e4569c3ed2cc6f61c7f86d01245496aa2ce4c5be756"
+  }
+ ],
+ "deleted": []
+}
