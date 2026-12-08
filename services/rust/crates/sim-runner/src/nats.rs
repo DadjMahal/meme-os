@@ -151,8 +151,15 @@ impl Nats {
                 }
                 // The publish itself already succeeded; only the confirmation did not arrive in time.
                 // Nats-Msg-Id makes a retry idempotent, so this is a warning, not a lost event.
-                Err(e) if e.contains("temporarily unavailable") || e.contains("timed out") || e.contains("timeout") => {
-                    eprintln!("sim-runner: jetstream ack not received for {}: {}", subject, e);
+                Err(e)
+                    if e.contains("temporarily unavailable")
+                        || e.contains("timed out")
+                        || e.contains("timeout") =>
+                {
+                    eprintln!(
+                        "sim-runner: jetstream ack not received for {}: {}",
+                        subject, e
+                    );
                     let _ = self.write_frame(&format!("UNSUB {}", inbox));
                     return Ok(());
                 }
