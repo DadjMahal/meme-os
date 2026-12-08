@@ -18,6 +18,12 @@ return [
      */
     'contracts_path' => env('MEMEOS_CONTRACTS_PATH', dirname(__DIR__, 3) . '/contracts'),
 
+    /*
+     | Task W-033: a run with no terminal event is closed as failed after this many seconds
+     | (from the row's own created_at). The bus is the fast path; this is the safety net.
+     */
+    'simulation_deadline_s' => (int) env('MEMEOS_SIM_DEADLINE_S', 900),
+
     'bus' => [
         // log  = write envelopes to the log (default until task W-004 lands)
         // nats = publish to JetStream and wait for the ack

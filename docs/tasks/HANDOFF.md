@@ -10,7 +10,7 @@
 | R-033 | done | крейт `meme-bus` у workspace (`crates/meme-bus`), `cargo build` + `clippy -D warnings` чисті, **3/3 інтеграційні тести проти справжнього NATS** (publish+дедуплікація, відсутній стрім, недоступний сервер), ціль `make rust-it`; лог `reports/sprint-02/R-033.log` |
 | R-032 | partial | `sim-runner` на `meme-bus` (офіційний `async-nats`), власний `nats.rs` видалено (Q-12), контейнер приєднується до pull-споживача; запуски лишаються `queued`, бо веб-публікатор кладе `NATS/1.0`-заголовки в тіло команди — це лікує W-034. Деталі й три рядки за Q-11: `reports/sprint-02/R-032.md` |
 | W-034 | not started | Laravel на офіційному клієнті замість власного сокета — не почато |
-| W-033 | not started | дедлайн-воркер, що закриває запуск, який не закрила шина — не почато |
+| W-033 | done | `php artisan sim:reap` (кожну хвилину через `Schedule`): запуск у `queued`/`accepted`/`running` довше `MEMEOS_SIM_DEADLINE_S` (типово 900 с) закривається як `failed` + `deadline_exceeded`, закриття пише audit; `--dry-run`; `SimReaperTest` 3/3; повний PHP 169/169 |
 | F-030 | done | `make ui-smoke` — Playwright, 12 розділів + Build progress, два проходи (`http://web:8000` і `https://memeos.local`), перевірка консолі/запитів/`#app`/кількості віджетів і бейджів; негативний прогін падає (лог є) |
 | W-031 | partial | `contracts/nats/consumers.json`, `nats-init` створює durable-споживачів; `bus:consume` тягне з `web-sim-events`/`web-research-results` з явним ack, стрипінгом заголовків і DLQ. Бракує: доведених 5 приймальних перевірок ADR-0014 (стоп-3/`kill -9`/отрута/`num_pending=0`) — частково перевірено вручну |
 | R-031 | partial | sim-runner приєднується до durable-споживача з явними ack; перший наскрізний прогін доходить до `completed` з правильним `result_hash`. Бракує стабільності: мінімальний Rust-клієнт не отримує JS-ack на повторних публікаціях (деталі й рекомендація — у `reports/sprint-02/R-030a.log`) |
@@ -19,7 +19,7 @@
 | R-030a | partial | 1 прогін з 5 доходить до `completed` з `result_hash`, що дорівнює файловому; прогін з рестартом і з пізнім стартом споживача — ні. Причина в ack-шляху власного Rust-клієнта |
 | P-001 | not started | research-worker у режимі NATS не початий; durable-споживач `research-worker` уже створюється `nats-init` |
 | I-032 | done | перевірено `schtasks`: задачі «MEME OS local site health» **немає** (видалено 2026-12-07); стан зведено в `docs/ops/EDGE.md` |
-| I-033 | not started | CI-прогін і заміна тегів `latest` явними версіями не зроблені |
+| I-033 | partial | CI спрацьовує і на `push` у `sprint-*` (раніше лише `main`), `nats-box` запінено на `0.16.0`; `timescaledb` **лишився `latest-pg16`** свідомо: пін на 2.17.2 зламав наявний том (дані ініціалізовані розширенням 2.32.2, `could not access file $libdir/timescaledb-2.32.2`) — пін вимагає міграції тому, це окреме рішення ліда |
 | R-010 | not started | — |
 | R-011 | not started | — |
 | R-040 | not started | генератор синтетичного ринку не початий |

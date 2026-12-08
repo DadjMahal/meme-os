@@ -2,7 +2,8 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    # Every sprint branch is gated too: the lead reads the branch, not `main`.
+    branches: [main, 'sprint-*']
 
 permissions:
   contents: read
