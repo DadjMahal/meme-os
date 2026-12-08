@@ -6,6 +6,11 @@
 | Задача | Статус | Що зроблено / чого бракує |
 |---|---|---|
 | W-030 | done | `trustProxies` зі списку `TRUSTED_PROXIES` (без зірочок), `APP_URL=https://memeos.local`, `make app` збирає асети й прибирає застарілий `public/hot`; `asset_check` 3×mixed-content → `RESULT: OK`; 3 feature-тести |
+| I-037 | in progress | вимір часу життя WSL за завданням (`scripts/host/wsl-lifetime.sh`); до виміру гіпотеза ліда не підтверджена й не спростована |
+| R-033 | partial | крейт `meme-bus` доданий у workspace, збирається (див. `reports/sprint-02/R-033.log`); інтеграційні тести проти NATS із compose ще не написані |
+| R-032 | not started | `sim-runner` на `meme-bus` (заміна власного клієнта) — не почато |
+| W-034 | not started | Laravel на офіційному клієнті замість власного сокета — не почато |
+| W-033 | not started | дедлайн-воркер, що закриває запуск, який не закрила шина — не почато |
 | F-030 | done | `make ui-smoke` — Playwright, 12 розділів + Build progress, два проходи (`http://web:8000` і `https://memeos.local`), перевірка консолі/запитів/`#app`/кількості віджетів і бейджів; негативний прогін падає (лог є) |
 | W-031 | partial | `contracts/nats/consumers.json`, `nats-init` створює durable-споживачів; `bus:consume` тягне з `web-sim-events`/`web-research-results` з явним ack, стрипінгом заголовків і DLQ. Бракує: доведених 5 приймальних перевірок ADR-0014 (стоп-3/`kill -9`/отрута/`num_pending=0`) — частково перевірено вручну |
 | R-031 | partial | sim-runner приєднується до durable-споживача з явними ack; перший наскрізний прогін доходить до `completed` з правильним `result_hash`. Бракує стабільності: мінімальний Rust-клієнт не отримує JS-ack на повторних публікаціях (деталі й рекомендація — у `reports/sprint-02/R-030a.log`) |

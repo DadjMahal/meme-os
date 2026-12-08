@@ -1,4 +1,4 @@
-.PHONY: init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
+.PHONY: rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
 
 # Container user: keeps files created inside containers owned by the developer, not root.
 UID_GID := $(shell id -u):$(shell id -g)
@@ -18,6 +18,9 @@ test-research: ## Python reference model + contract fixtures
 
 test-rust: ## fmt + clippy + tests for the Rust workspace
 	docker compose run --rm rust sh -c 'cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace'
+
+rust-it: ## R-033: integration tests of meme-bus against the NATS from compose
+	docker compose run --rm rust sh -c "cargo test -p meme-bus --test nats_it -- --test-threads=1"
 
 test-web: ## Laravel tests (filter with FILTER=..., e.g. make test-web FILTER=tests/Feature/Bus)
 	docker compose run --rm --user $(UID_GID) web-tools sh -c 'php artisan test $(FILTER)'

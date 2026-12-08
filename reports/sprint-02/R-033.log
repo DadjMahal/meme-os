@@ -1,0 +1,12 @@
+== R-033 acceptance
+boot_id: af105420-5264-44c6-b5ca-88b8a10015c0
+async-nats: async-nats = "0.38" (pinned by Cargo.lock)
+-- build/clippy/unit
+cargo build -p meme-bus: OK
+cargo clippy -D warnings: OK
+-- integration (real NATS)
+a. publish Ok -> in stream, repeated msg_id does not grow: PASS
+b. publish outside any stream -> Err, bounded: PASS
+c. no server -> publish Err bounded, good bus keeps publishing: PASS
+test result: 3 passed
+boot_id: af105420-5264-44c6-b5ca-88b8a10015c0
