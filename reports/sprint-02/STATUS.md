@@ -22,13 +22,15 @@
 |---|---|---|
 | W-030 рендер за HTTPS-проксі | **done** | `W-030-before.log` (3 × mixed-content) → `W-030-after.log` (`RESULT: OK` для домену й внутрішньої адреси), `HttpsProxyUrlsTest` |
 | F-030 `make ui-smoke` | **done** | `screens/internal/ui-smoke.json`, `screens/edge/ui-smoke.json` (13 сторінок, 0 проблем), `F-030-negative.log` |
-| W-031 durable-споживання (Laravel) | partial | `contracts/nats/consumers.json`, лог `nats-init` (4 споживачі), pull + явний ack + DLQ; не доведені всі 5 перевірок ADR-0014 |
-| R-031 durable-споживання (Rust) | partial | `R-030a.log`: команда доставлена, запуск обчислено, `completed` опубліковано; ack-шлях клієнта нестабільний |
-| R-030a наскрізний запуск | partial | 1 з 5 прогонів `E2E OK` з `result_hash c35b46f5…5865fe` (== файловий replay) |
+| W-031 durable-споживання (Laravel) | partial | `contracts/nats/consumers.json`, лог `nats-init` (4 споживачі), pull + явний ack + стрипінг заголовків + DLQ; не доведені всі 5 перевірок ADR-0014 |
+| R-031 durable-споживання (Rust) | partial | durable-споживач створює `nats-init`, `sim-runner` до нього приєднується й публікує події через HPUB з `Nats-Msg-Id` (без очікування ack — саме очікування зупиняло цикл) |
+| R-030a наскрізний запуск | partial | `sim-runner` рахує запуск і публікує `completed` з `result_hash c35b46f5…5865fe` (== файловий replay); стабільних 5 прогонів поспіль немає: під час прогонів хост кілька разів перезапускав контейнери (`postgres: starting up`), через що частина запусків лишається `queued` |
 | I-032 стан Windows/hosts | **done** | `schtasks`: задачі «MEME OS local site health» немає; стан у `docs/ops/EDGE.md` |
-| I-030, I-031, I-033, P-001 | not started | —
+| I-030, I-031, I-033, P-001 | not started | — |
 
 ## Наступний крок
 
-`sim-runner` → офіційний `async-nats` (ADR-0014 п.5) → `bash scripts/r031-acceptance.sh 5` (5/5) →
-I-030 (runtime-образи) → P-001 → блоки S, D.
+1. `sim-runner` → офіційний `async-nats` (ADR-0014 п.5 дозволяє прямо), щоб прибрати власний
+   мінімальний клієнт із його read-timeout-ами.
+2. `bash scripts/r031-acceptance.sh 5` на стабільному хості — має дати 5/5.
+3. I-030 (runtime-образи + healthcheck + `service_healthy`), P-001, далі блоки S → D.
