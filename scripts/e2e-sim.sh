@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 # Options (R-030a / R-031 acceptance):
 #   --with-restart              restart sim-runner right after the command is published
 #   --start-runner-after <sec>  sim-runner is stopped now and started again after <sec> seconds
-BASE="http://127.0.0.1:8000"
+BASE="http://127.0.0.1:1003"
 RESTART_RUNNER=0
 START_RUNNER_AFTER=0
 while [ $# -gt 0 ]; do

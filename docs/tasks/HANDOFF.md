@@ -7,8 +7,8 @@
 |---|---|---|
 | W-030 | done | `trustProxies` зі списку `TRUSTED_PROXIES` (без зірочок), `APP_URL=https://memeos.local`, `make app` збирає асети й прибирає застарілий `public/hot`; `asset_check` 3×mixed-content → `RESULT: OK`; 3 feature-тести |
 | I-037 | in progress | вимір часу життя WSL за завданням (`scripts/host/wsl-lifetime.sh`); до виміру гіпотеза ліда не підтверджена й не спростована |
-| R-033 | partial | крейт `meme-bus` доданий у workspace, збирається (див. `reports/sprint-02/R-033.log`); інтеграційні тести проти NATS із compose ще не написані |
-| R-032 | not started | `sim-runner` на `meme-bus` (заміна власного клієнта) — не почато |
+| R-033 | done | крейт `meme-bus` у workspace (`crates/meme-bus`), `cargo build` + `clippy -D warnings` чисті, **3/3 інтеграційні тести проти справжнього NATS** (publish+дедуплікація, відсутній стрім, недоступний сервер), ціль `make rust-it`; лог `reports/sprint-02/R-033.log` |
+| R-032 | partial | `sim-runner` на `meme-bus` (офіційний `async-nats`), власний `nats.rs` видалено (Q-12), контейнер приєднується до pull-споживача; запуски лишаються `queued`, бо веб-публікатор кладе `NATS/1.0`-заголовки в тіло команди — це лікує W-034. Деталі й три рядки за Q-11: `reports/sprint-02/R-032.md` |
 | W-034 | not started | Laravel на офіційному клієнті замість власного сокета — не почато |
 | W-033 | not started | дедлайн-воркер, що закриває запуск, який не закрила шина — не почато |
 | F-030 | done | `make ui-smoke` — Playwright, 12 розділів + Build progress, два проходи (`http://web:8000` і `https://memeos.local`), перевірка консолі/запитів/`#app`/кількості віджетів і бейджів; негативний прогін падає (лог є) |
