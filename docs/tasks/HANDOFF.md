@@ -218,7 +218,7 @@
 | F-104 | done | reports/sprint-03/screens/tokens.png + tokens-demo-1.png |
 | F-105 | done | reports/sprint-03/screens/wallets.png + wallets-demo-1.png |
 | F-106 | done | reports/sprint-03/screens/fraud.png |
-| F-107 | not started | черга блоку V |
+| F-107 | done | reports/sprint-03/screens/simulation-lab.png |
 | F-108 | not started | черга блоку V |
 | F-109 | not started | черга блоку V |
 | F-110 | not started | черга блоку V |
