@@ -214,7 +214,7 @@
 | F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |
 | F-101 | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark) + `/os/kit` у станах ready/loading/empty/error/forbidden; `reports/sprint-03/screens/kit.png` |
 | F-102 | done | `pages/os/CommandCenter.vue` за прототипом; нові mock-ресурси `market.tape` (list) і `candidates.pipeline` (bars) за контрактом тесту реєстру; `reports/sprint-03/screens/os.png`, консоль 0 |
-| F-103 | not started | черга блоку V |
+| F-103 | done | reports/sprint-03/screens/market-radar.png |
 | F-104 | not started | черга блоку V |
 | F-105 | not started | черга блоку V |
 | F-106 | not started | черга блоку V |
