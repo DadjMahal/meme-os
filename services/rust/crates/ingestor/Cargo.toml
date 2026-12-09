@@ -7,3 +7,5 @@ publish.workspace = true
 [dependencies]
 serde_json.workspace = true
 meme-contracts.workspace = true
+meme-bus = { path = "../meme-bus" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "net", "io-util"] }

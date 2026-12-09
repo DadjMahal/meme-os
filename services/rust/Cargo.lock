@@ -509,8 +509,10 @@ dependencies = [
 name = "ingestor"
 version = "0.1.0"
 dependencies = [
+ "meme-bus",
  "meme-contracts",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]

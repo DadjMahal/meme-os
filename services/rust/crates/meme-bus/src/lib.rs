@@ -79,6 +79,24 @@ impl Bus {
         ))
     }
 
+    /// Same as `publish`, but returns the stream sequence the broker answered with.
+    /// A duplicate (same `Nats-Msg-Id` inside the duplicate window) answers with the ORIGINAL sequence,
+    /// which is how the ingestor proves that a replay does not add messages.
+    pub async fn publish_seq(&self, subject: &str, msg_id: &str, body: &[u8]) -> Result<u64, String> {
+        let mut headers = HeaderMap::new();
+        headers.insert("Nats-Msg-Id", msg_id);
+        let ack = self
+            .js
+            .publish_with_headers(subject.to_string(), headers, body.to_vec().into())
+            .await
+            .map_err(|e| format!("publish {}: {}", subject, e))?;
+        let ack = ack
+            .await
+            .map_err(|e| format!("publish {} not acknowledged: {}", subject, e))?;
+
+        Ok(ack.sequence)
+    }
+
     /// G4: fire-and-forget core publish. Only for `sys.health.v1.>`.
     pub async fn publish_telemetry(&self, subject: &str, body: Vec<u8>) -> Result<(), String> {
         self.client
