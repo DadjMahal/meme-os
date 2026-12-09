@@ -1,0 +1,140 @@
+# I-039 acceptance 2026-12-09T07:49:47Z
+
+## 1. healthy stack
+sh scripts/doctor.sh
+MEME OS doctor  (2026-12-09T07:49:51Z)
+boot_id 3de7bbfb-e5b1-432e-b14f-a79b0e2278f5
+
+== containers (profile app)
+  web                          running
+  horizon                      running
+  reverb                       running
+  bus-relay                    running
+  bus-consumer                 running
+  scheduler                    running
+  sim-runner                   running
+  postgres                     running
+  redis                        running
+  nats                         running
+
+== port
+  127.0.0.1:1003               200
+
+== nats
+  stream MARKET_EVENTS        msgs=0
+  stream SIM_EVENTS           msgs=0
+    consumer web-sim-events     pending=0 ack_pending=0 redelivered=0
+  stream RESEARCH_TASKS       msgs=0
+    consumer research-worker    pending=0 ack_pending=0 redelivered=0
+  stream DLQ                  msgs=0
+  stream SIM_COMMANDS         msgs=0
+    consumer sim-runner         pending=0 ack_pending=0 redelivered=0
+  stream SYSTEM               msgs=2
+  stream RESEARCH_RESULTS     msgs=0
+    consumer web-research-results pending=0 ack_pending=0 redelivered=0
+  messages in streams          2
+
+== bus queues
+  outbox unsent                0
+  outbox dead (DLQ)            0
+  inbox rows                   0
+
+== migrations
+  pending migrations           0
+
+== disk
+  free in project volume       955385 MB
+
+RESULT: OK (nothing to fix)
+
+## 2. nats stopped (negative)
+sh scripts/doctor.sh
+MEME OS doctor  (2026-12-09T07:49:56Z)
+boot_id 3de7bbfb-e5b1-432e-b14f-a79b0e2278f5
+
+== containers (profile app)
+  web                          running
+  horizon                      running
+  reverb                       running
+  bus-relay                    running
+  bus-consumer                 running
+  scheduler                    running
+  sim-runner                   running
+  postgres                     running
+  redis                        running
+  nats                         FAIL: not created (docker compose --profile app up -d)
+
+== port
+  127.0.0.1:1003               200
+
+== nats
+  nats monitoring              FAIL: no answer on nats:8222/jsz (is the nats container up?)
+
+== bus queues
+  outbox unsent                0
+  outbox dead (DLQ)            0
+  inbox rows                   0
+
+== migrations
+  pending migrations           0
+
+== disk
+  free in project volume       955385 MB
+
+RESULT: PROBLEMS FOUND (see FAIL lines above)
+make: *** [Makefile:84: doctor] Error 1
+
+## 3. make bus-reset (dev)
+sh scripts/bus-reset.sh
+== bus-reset (dev) 2026-12-09T07:49:31Z
+-- streams
+ Container memeos-nats-1  Running
+   purged MARKET_EVENTS
+   purged RESEARCH_RESULTS
+   purged RESEARCH_TASKS
+   purged SIM_COMMANDS
+   purged DLQ
+   purged SIM_EVENTS
+
+   streams already empty
+-- consumers
+    Container memeos-nats-1  Running
+   nats-init: applying /contracts/nats/streams.json -> nats://nats:4222
+     updated stream MARKET_EVENTS [market.events.v1.>]
+     updated stream SIM_COMMANDS [sim.cmd.v1.>]
+     updated stream SIM_EVENTS [sim.evt.v1.>]
+     updated stream RESEARCH_TASKS [research.task.v1.>]
+     updated stream RESEARCH_RESULTS [research.result.v1.>]
+     created stream SYSTEM [sys.health.v1.>]
+     updated stream DLQ [dlq.>]
+   nats-init: streams now on the server:
+   ╭───────────────────────────────────────────────────────────────────────────────────────╮
+   │                                        Streams                                        │
+   ├──────────────────┬─────────────┬─────────────────────┬──────────┬──────┬──────────────┤
+   │ Name             │ Description │ Created             │ Messages │ Size │ Last Message │
+   ├──────────────────┼─────────────┼─────────────────────┼──────────┼──────┼──────────────┤
+   │ DLQ              │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ 7h31m10s     │
+   │ MARKET_EVENTS    │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ never        │
+   │ RESEARCH_RESULTS │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+   │ RESEARCH_TASKS   │             │ 2026-12-07 03:00:38 │ 0        │ 0 B  │ never        │
+   │ SIM_COMMANDS     │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ 7h31m10s     │
+   │ SIM_EVENTS       │             │ 2026-12-07 03:00:37 │ 0        │ 0 B  │ 7h31m10s     │
+   │ SYSTEM           │             │ 2026-12-09 07:49:34 │ 0        │ 0 B  │ never        │
+   ╰──────────────────┴─────────────┴─────────────────────┴──────────┴──────┴──────────────╯
+   
+   
+   nats-init: applying consumers from /contracts/nats/consumers.json
+     updated consumer sim-runner on SIM_COMMANDS [sim.cmd.v1.>]
+     updated consumer web-sim-events on SIM_EVENTS [sim.evt.v1.>]
+     updated consumer web-research-results on RESEARCH_RESULTS [research.result.v1.>]
+     updated consumer research-worker on RESEARCH_TASKS [research.task.v1.>]
+   nats-init: done
+-- database
+   DELETE 41
+   DELETE 0
+-- doctor
+
+== disk
+  free in project volume       955385 MB
+
+RESULT: OK (nothing to fix)

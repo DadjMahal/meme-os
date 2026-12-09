@@ -1,4 +1,4 @@
-.PHONY: ui-shots rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
+.PHONY: doctor bus-reset ui-shots rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
 
 # Registry row for this project (ports, domain): ~/projects/_workspace/registry.txt
 WEB_PORT ?= $(shell sed -n 's/^WEB_PORT=//p' .env 2>/dev/null || echo 1003)
@@ -79,6 +79,12 @@ screenshots: ## task F-003: 12 sections + Build progress, 1440x900, into reports
 ui-smoke: ## task F-030: browser pass over all 12 sections + Build progress, internal base URL
 	docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs \
 		--base http://web:8000 --label internal --out reports/sprint-02/screens/internal
+
+doctor: ## task I-039: read-only health report (containers, ports, bus counters, outbox/DLQ, migrations, disk)
+	sh scripts/doctor.sh
+
+bus-reset: ## task I-039 (dev only): drain streams, recreate consumers, clear inbox and unsent outbox
+	sh scripts/bus-reset.sh
 
 ui-shots: ## task F-116: 1440x900 shots of every block-V route + reports/sprint-03/gallery.html
 	docker compose --profile tools run --rm screenshots node scripts/os-shots.mjs

@@ -207,7 +207,7 @@
 
 | Задача | Статус | Доказ |
 |---|---|---|
-| I-039 | not started | `make doctor` / `make bus-reset` не додані; блок 0 не розпочато |
+| I-039 | done | make doctor exit 0 на здоровому стеку і exit 1 із зупиненим nats; make bus-reset; reports/sprint-03/I-039.log |
 | W-035 | partial | код ліда `JetStreamPuller.php` + `InboxProcessor.php` у дереві, але `BusConsumeCommand` досі на власному сокет-циклі (`grep -rn "stream_socket_client\|fsockopen" apps/web/app` не порожній) |
 | R-034 | not started | знову в черзі: після W-035 |
 | I-038 | not started | ADR-0027, digest-и не зафіксовані |
