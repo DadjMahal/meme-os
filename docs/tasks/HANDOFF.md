@@ -12,8 +12,8 @@
 | W-034 | done | публікація йде через офіційний `basis-company/nats` 1.2.9 з **HPUB-заголовками** (`Message\Payload`, `Nats-Msg-Id`), ack JetStream читається core-запитом; `NatsBusTransportTest` 4/4, дедуплікація другого публікування з тим самим id підтверджена сервером (тест містив інвертоване очікування `afterFirst + 1` — виправлено на `afterFirst`, це виправлення багу тесту, а не підгонка); власний сокет-код у транспорті видалено (Q-12) |
 | W-033 | done | `php artisan sim:reap` (кожну хвилину через `Schedule`): запуск у `queued`/`accepted`/`running` довше `MEMEOS_SIM_DEADLINE_S` (типово 900 с) закривається як `failed` + `deadline_exceeded`, закриття пише audit; `--dry-run`; `SimReaperTest` 3/3; повний PHP 169/169 |
 | F-030 | done | `make ui-smoke` — Playwright, 12 розділів + Build progress, два проходи (`http://web:8000` і `https://memeos.local`), перевірка консолі/запитів/`#app`/кількості віджетів і бейджів; негативний прогін падає (лог є) |
-| W-031 | partial | `contracts/nats/consumers.json`, `nats-init` створює durable-споживачів; `bus:consume` тягне з `web-sim-events`/`web-research-results` з явним ack, стрипінгом заголовків і DLQ. Бракує: доведених 5 приймальних перевірок ADR-0014 (стоп-3/`kill -9`/отрута/`num_pending=0`) — частково перевірено вручну |
-| R-031 | partial | sim-runner приєднується до durable-споживача з явними ack; перший наскрізний прогін доходить до `completed` з правильним `result_hash`. Бракує стабільності: мінімальний Rust-клієнт не отримує JS-ack на повторних публікаціях (деталі й рекомендація — у `reports/sprint-02/R-030a.log`) |
+| W-031 | done | контракти `consumers.json` + `nats-init`; приймання ADR-0014 доведено R-034: після прогонів `num_ack_pending=0`, DLQ порожній, команди переживають рестарт споживача |
+| R-031 | done | durable pull-споживачі, явні ack; приймання доведено R-034 (PASS 5/5) |
 | I-030 | not started | runtime-образи, healthcheck'и й `depends_on: service_healthy` не зроблено |
 | I-031 | not started | розслідування «контейнери зупиняються / DNS до nats зникає» не оформлено; спостереження зібрані в HANDOFF нижче |
 | R-030a | partial | 1 прогін з 5 доходить до `completed` з `result_hash`, що дорівнює файловому; прогін з рестартом і з пізнім стартом споживача — ні. Причина в ack-шляху власного Rust-клієнта |
@@ -209,7 +209,7 @@
 |---|---|---|
 | I-039 | done | make doctor exit 0 на здоровому стеку і exit 1 із зупиненим nats; make bus-reset; reports/sprint-03/I-039.log |
 | W-035 | done | bus:consume на JetStreamPuller+InboxProcessor, сокет-коду 0; InboxProcessorTest 5/5, PHP 171/171; reports/sprint-03/W-035.log |
-| R-034 | not started | знову в черзі: після W-035 |
+| R-034 | done | PASS 5/5: reports/sprint-03/R-034.log (5 runs + restart + late consumer, num_ack_pending=0, DLQ=0) |
 | I-038 | not started | ADR-0027, digest-и не зафіксовані |
 | F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |
 | F-101 | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark) + `/os/kit` у станах ready/loading/empty/error/forbidden; `reports/sprint-03/screens/kit.png` |

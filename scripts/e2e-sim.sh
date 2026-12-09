@@ -17,13 +17,16 @@ cd "$(dirname "$0")/.."
 # Options (R-030a / R-031 acceptance):
 #   --with-restart              restart sim-runner right after the command is published
 #   --start-runner-after <sec>  sim-runner is stopped now and started again after <sec> seconds
+#   --start-consumer-after <sec> bus-consumer is stopped now and started again after <sec> seconds
 BASE="http://127.0.0.1:1003"
 RESTART_RUNNER=0
 START_RUNNER_AFTER=0
+START_CONSUMER_AFTER=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --with-restart) RESTART_RUNNER=1; shift ;;
     --start-runner-after) START_RUNNER_AFTER="${2:-60}"; shift 2 ;;
+    --start-consumer-after) START_CONSUMER_AFTER="${2:-60}"; shift 2 ;;
     http*) BASE="$1"; shift ;;
     *) shift ;;
   esac
@@ -60,13 +63,22 @@ if [ "$RESTART_RUNNER" = "1" ]; then
   echo "   [acceptance] restarting sim-runner now that the command is published"
   docker compose --profile app restart sim-runner >/dev/null 2>&1 || true
 fi
+if [ "$START_CONSUMER_AFTER" != "0" ]; then
+  docker compose --profile app stop bus-consumer >/dev/null 2>&1
+fi
+
 if [ "$START_RUNNER_AFTER" != "0" ]; then
   echo "   [acceptance] sim-runner is down; starting it in ${START_RUNNER_AFTER}s"
   ( sleep "$START_RUNNER_AFTER"; docker compose --profile app start sim-runner >/dev/null 2>&1 ) &
 fi
 
+if [ "$START_CONSUMER_AFTER" != "0" ]; then
+  echo "   [acceptance] bus-consumer is down; starting it in ${START_CONSUMER_AFTER}s"
+  ( sleep "$START_CONSUMER_AFTER"; docker compose --profile app start bus-consumer >/dev/null 2>&1 ) &
+fi
+
 echo "== 3. waiting for sim-runner -> bus:consume (max 30 s)"
-WAIT_SECONDS=$((30 + START_RUNNER_AFTER + 60))
+WAIT_SECONDS=$((30 + START_RUNNER_AFTER + START_CONSUMER_AFTER + 60))
 for _ in $(seq 1 "$WAIT_SECONDS"); do
   STATUS=$(psql_q "select status from simulation_runs where id = '$RUN_ID'")
   if [ "$STATUS" = "completed" ] || [ "$STATUS" = "failed" ]; then break; fi

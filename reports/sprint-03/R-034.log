@@ -1,0 +1,19 @@
+boot_id 3de7bbfb-e5b1-432e-b14f-a79b0e2278f5
+== R-034 bus acceptance (2026-12-09T07:55:21Z) base=http://127.0.0.1:1003 runs=5
+
+-- step 1: make bus-reset
+-- step 2: 5 consecutive runs
+   run 1: completed, hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+   run 2: completed, hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+   run 3: completed, hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+   run 4: completed, hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+   run 5: completed, hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+-- step 3: restart bus-consumer between publish and completion
+   restart mid-flight: E2E OK: 8ae5f70d-56fa-48fe-b776-b285fb69120f completed with result_hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe (reproducible)
+-- step 4: consumer started after the command was published
+   late consumer: E2E OK: 86f9a2ea-7fd3-4248-9440-95f163e721f3 completed with result_hash c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe (reproducible)
+-- step 5: the bus must end clean
+   num_ack_pending=0, DLQ=0
+
+PASS 5/5
+boot_id 3de7bbfb-e5b1-432e-b14f-a79b0e2278f5
