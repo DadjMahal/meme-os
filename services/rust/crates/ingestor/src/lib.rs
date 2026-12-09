@@ -14,6 +14,7 @@
 
 #![allow(dead_code)]
 
+pub mod gaps;
 pub mod publisher;
 pub mod record;
 pub mod run;
