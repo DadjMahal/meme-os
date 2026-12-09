@@ -207,15 +207,30 @@
 
 | Задача | Статус | Доказ |
 |---|---|---|
-| I-039 `make doctor` / `bus-reset` | not started | блок 0 не розпочато: спершу закривав видиму частину, як радить порядок §3 |
-| W-035 `bus:consume` на офіційному клієнті | partial | Z-8 підтверджено раніше (`num_ack_pending 6`, HMSG); код ліда `JetStreamPuller.php`/`InboxProcessor.php` у репо, але ще не підключений до команди — `grep -rn "CONNECT\|fsockopen" apps/web/app` досі не порожній |
-| R-034 приймання шини | blocked | залежить від W-035; `reports/sprint-03/R-034.log` немає |
-| I-038 образи за digest | not started | ADR-0027; потребує I-039 для перевірки |
-| F-100 оболонка й токени | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `/os` = Command Center; `make ui-smoke` 13 сторінок, 0 проблем |
-| F-101 набір компонентів і `/os/kit` | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark); `/os/kit` показує кожен у станах ready/loading/empty/error/forbidden; знімок `reports/sprint-03/screens/kit.png` |
-| F-102 Command Center | done | `pages/os/CommandCenter.vue` за прототипом: 7 плиток `system.pulse` (live), market pulse, live tape, candidate pipeline, risk alerts, agent activity, system; нові mock-ресурси `market.tape`, `candidates.pipeline` + фікстури; `reports/sprint-03/screens/os.png`, консоль 0 |
-| F-103…F-115 | not started | черга блоку V, порядок у `docs/tasks/SPRINT-03.md` |
-| F-116 візуальний гейт і галерея | partial | `scripts/os-shots.mjs` знімає маршрути й збирає `reports/sprint-03/gallery.html` (2 екрани, 0 консольних помилок); покриття решти маршрутів — разом із F-103…F-115 |
-| F-020, F-031…F-034 | superseded | → F-101, F-114, F-104/F-105, F-110 |
-| I-033 → I-038, I-037 | superseded / скасовано | рішення ліда в `SPRINT-02-FINAL-LEAD-REVIEW.md` |
+| I-039 | not started | `make doctor` / `make bus-reset` не додані; блок 0 не розпочато |
+| W-035 | partial | код ліда `JetStreamPuller.php` + `InboxProcessor.php` у дереві, але `BusConsumeCommand` досі на власному сокет-циклі (`grep -rn "stream_socket_client\|fsockopen" apps/web/app` не порожній) |
+| R-034 | blocked | залежить від W-035; `reports/sprint-03/R-034.log` немає |
+| I-038 | not started | ADR-0027, digest-и не зафіксовані |
+| F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |
+| F-101 | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark) + `/os/kit` у станах ready/loading/empty/error/forbidden; `reports/sprint-03/screens/kit.png` |
+| F-102 | done | `pages/os/CommandCenter.vue` за прототипом; нові mock-ресурси `market.tape` (list) і `candidates.pipeline` (bars) за контрактом тесту реєстру; `reports/sprint-03/screens/os.png`, консоль 0 |
+| F-103 | not started | черга блоку V |
+| F-104 | not started | черга блоку V |
+| F-105 | not started | черга блоку V |
+| F-106 | not started | черга блоку V |
+| F-107 | not started | черга блоку V |
+| F-108 | not started | черга блоку V |
+| F-109 | not started | черга блоку V |
+| F-110 | not started | черга блоку V |
+| F-111 | not started | черга блоку V |
+| F-112 | not started | черга блоку V |
+| F-113 | not started | черга блоку V |
+| F-114 | not started | черга блоку V |
+| F-115 | not started | черга блоку V |
+| F-116 | partial | `scripts/os-shots.mjs` + `reports/sprint-03/gallery.html` (2 маршрути, 0 консольних помилок); решта маршрутів — разом із F-103…F-115 |
+| F-020 | superseded | → F-101 |
+| F-031 | superseded | → F-114 |
+| F-032 | superseded | → F-104, F-105 |
+| F-033 | superseded | стани віджетів → F-101; автооновлення лишається в блоці C |
+| F-034 | superseded | → F-110 |
 

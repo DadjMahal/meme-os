@@ -65,6 +65,16 @@
           "title": "Service health",
           "resource": "system.services",
           "span": 12
+        },
+        {
+          "title": "Live tape",
+          "resource": "market.tape",
+          "span": 4
+        },
+        {
+          "title": "Candidate pipeline",
+          "resource": "candidates.pipeline",
+          "span": 12
         }
       ]
     },

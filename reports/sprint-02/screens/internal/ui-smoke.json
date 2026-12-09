@@ -175,7 +175,7 @@
       "url": "http://web:8000/os/progress",
       "status": 200,
       "widgets": 13,
-      "mockBadges": 30,
+      "mockBadges": 32,
       "liveBadges": 8,
       "appChildren": 1,
       "console": 0,

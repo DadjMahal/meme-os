@@ -8,14 +8,14 @@
  */
 import { computed } from 'vue';
 import OsShell from '../../memeos/layouts/OsShell.vue';
-import { AreaChart, DataTable, Panel, Pill, Tile } from '../../memeos/kit';
+import { AreaChart, DataTable, Panel, Tile } from '../../memeos/kit';
 import { useRegistry } from '../../memeos/data/useRegistry';
 import { useResource } from '../../memeos/data/useResource';
 
 type Tiles = { tiles: { label: string; value: string; hint: string; state: string }[] };
 type Series = { series: { name: string; points: [number, number][] }[]; x_label: string; y_label: string };
-type Tape = { items: { at: string; symbol: string; kind: string; side: string; amount_sol: number }[] };
-type Pipeline = { stages: { key: string; label: string; cards: { symbol: string; score: number; note: string }[] }[] };
+type Tape = { items: { at: string; title: string; body: string; severity: string; tag: string }[] };
+type Pipeline = { bars: { label: string; note: string; value: number }[] };
 type Alerts = { items: { title: string; body: string; severity: string; at: string }[] };
 type Services = { columns: { key: string; label: string; align?: 'left' | 'right' }[]; rows: Record<string, unknown>[] };
 
@@ -32,7 +32,7 @@ const services = useResource<Services>('/system/services');
 const pulseTiles = computed(() => pulse.data.value?.tiles ?? []);
 const seriesPoints = computed(() => (marketPulse.data.value?.series?.[0]?.points ?? []).map((p) => Number(p[1])));
 const tapeItems = computed(() => tape.data.value?.items ?? []);
-const stages = computed(() => pipeline.data.value?.stages ?? []);
+const stages = computed(() => pipeline.data.value?.bars ?? []);
 const alertItems = computed(() => alerts.data.value?.items ?? []);
 const insightItems = computed(() => insights.data.value?.items ?? []);
 
@@ -103,16 +103,16 @@ function timeOf(at: string): string {
                 :empty="tapeItems.length === 0"
             >
                 <div class="max-h-[268px] divide-y divide-slate-900/80 overflow-y-auto">
-                    <div v-for="(e, i) in tapeItems" :key="i" class="flex items-center gap-2 px-4 py-1.5 text-[11.5px]">
+                    <div v-for="(e, i) in tapeItems" :key="i" class="flex items-start gap-2 px-4 py-1.5 text-[11.5px]">
                         <span class="font-mono text-[10.5px] text-slate-600">{{ timeOf(e.at) }}</span>
                         <span
-                            class="h-1.5 w-1.5 rounded-full"
-                            :class="e.side === 'sell' ? 'bg-rose-400' : e.side === 'buy' ? 'bg-emerald-400' : 'bg-sky-400'"
+                            class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                            :class="e.severity === 'bad' ? 'bg-rose-400' : e.severity === 'warn' ? 'bg-amber-300' : 'bg-sky-400'"
                         />
-                        <b class="text-slate-200">{{ e.symbol }}</b>
-                        <span class="truncate text-slate-500">{{ e.kind }}</span>
-                        <span class="flex-1" />
-                        <span class="font-mono text-slate-400">{{ e.amount_sol }} SOL</span>
+                        <span class="min-w-0">
+                            <b class="text-slate-200">{{ e.title }}</b>
+                            <span class="block truncate text-[10.5px] text-slate-500">{{ e.body }}</span>
+                        </span>
                     </div>
                 </div>
             </Panel>
@@ -127,25 +127,11 @@ function timeOf(at: string): string {
                 :empty="stages.length === 0"
             >
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                    <div v-for="s in stages" :key="s.key" class="rounded-lg border border-slate-800/70 bg-[#0b0f16] p-2.5">
+                    <div v-for="s in stages" :key="s.label" class="rounded-lg border border-slate-800/70 bg-[#0b0f16] p-2.5">
                         <div class="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            {{ s.label }}<span class="text-slate-600">· {{ s.cards.length }}</span>
+                            {{ s.label }}<span class="text-slate-600">· {{ s.value }}</span>
                         </div>
-                        <div class="space-y-1.5">
-                            <a
-                                v-for="c in s.cards"
-                                :key="c.symbol"
-                                :href="`/os/tokens/${c.symbol.toLowerCase()}`"
-                                class="block rounded-md border border-slate-800/80 bg-[#111722] p-2 hover:border-slate-700"
-                            >
-                                <div class="flex items-center gap-2">
-                                    <b class="text-[12px] text-slate-200">{{ c.symbol }}</b>
-                                    <span class="flex-1" />
-                                    <Pill :value="c.score" />
-                                </div>
-                                <div class="mt-1 truncate text-[10.5px] text-slate-500">{{ c.note }}</div>
-                            </a>
-                        </div>
+                        <div class="text-[11px] leading-snug text-slate-400">{{ s.note }}</div>
                     </div>
                 </div>
             </Panel>
