@@ -1,0 +1,10 @@
+# ADR-0027: images are pinned to the digest that was running when the sprint closed.
+# Rule: never downgrade a version to get a pin — record the working digest and keep the tag visible.
+
+timescale/timescaledb:latest-pg16@sha256:6f3411aa5a369291e3962b5cfc0d17eafb2da95d4f14ee15bdea09c570845f58    # timescale/timescaledb:latest-pg16
+redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe    # redis:7-alpine
+nats:2-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a    # nats:2-alpine
+rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85    # rust:1-bookworm
+python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016    # python:3.12-slim
+natsio/nats-box:0.16.0@sha256:4b4fb1128c3ba46180d4510aaf2ca792c3fa997e4968a7bc9062f9554fbdb8b4    # natsio/nats-box:0.16.0
+node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694    # node:22-alpine

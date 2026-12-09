@@ -210,7 +210,7 @@
 | I-039 | done | make doctor exit 0 на здоровому стеку і exit 1 із зупиненим nats; make bus-reset; reports/sprint-03/I-039.log |
 | W-035 | done | bus:consume на JetStreamPuller+InboxProcessor, сокет-коду 0; InboxProcessorTest 5/5, PHP 171/171; reports/sprint-03/W-035.log |
 | R-034 | done | PASS 5/5: reports/sprint-03/R-034.log (5 runs + restart + late consumer, num_ack_pending=0, DLQ=0) |
-| I-038 | not started | ADR-0027, digest-и не зафіксовані |
+| I-038 | done | docker/images.lock + digest у compose (7 образів), make doctor exit 0, дані цілі (59 запусків) |
 | F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |
 | F-101 | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark) + `/os/kit` у станах ready/loading/empty/error/forbidden; `reports/sprint-03/screens/kit.png` |
 | F-102 | done | `pages/os/CommandCenter.vue` за прототипом; нові mock-ресурси `market.tape` (list) і `candidates.pipeline` (bars) за контрактом тесту реєстру; `reports/sprint-03/screens/os.png`, консоль 0 |
