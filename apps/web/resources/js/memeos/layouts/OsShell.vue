@@ -26,11 +26,11 @@ const groups = computed(() => {
         keys.map((k) => sections.find((s) => s.key === k)).filter((s): s is NonNullable<typeof s> => Boolean(s));
 
     return [
-        { label: 'Watch', items: byKey(['dashboard', 'radar', 'tokens']) },
+        { label: 'Watch', items: byKey(['dashboard', 'market-radar', 'tokens']) },
         { label: 'Intelligence', items: byKey(['wallets', 'fraud']) },
         { label: 'Labs', items: byKey(['simulation-lab', 'budget-lab', 'strategy-lab']) },
         { label: 'Agents', items: byKey(['analytics', 'ai-control']) },
-        { label: 'System', items: byKey(['projects', 'operations', 'progress']) },
+        { label: 'System', items: byKey(['project-studio', 'operations']) },
     ].filter((g) => g.items.length > 0);
 });
 

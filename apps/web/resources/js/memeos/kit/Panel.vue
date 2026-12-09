@@ -43,8 +43,9 @@ const badge = computed(() => {
 
 <template>
     <section
-        class="rounded-xl border border-slate-800/80 bg-[#0e131c] shadow-[0_1px_0_rgba(255,255,255,0.03)_inset]"
-        :style="{ gridColumn: `span ${props.span}` }"
+        class="rounded-xl border border-slate-800/80 bg-[#0e131c] shadow-[0_1px_0_rgba(255,255,255,0.03)_inset] xl:[grid-column:span_var(--span)]"
+        :data-source="props.meta?.source ?? 'none'"
+        :style="{ '--span': String(props.span) }"
     >
         <header class="flex items-center gap-3 border-b border-slate-800/70 px-4 py-2.5">
             <h3 class="text-[12.5px] font-semibold tracking-wide text-slate-200">{{ props.title }}</h3>

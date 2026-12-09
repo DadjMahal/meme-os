@@ -74,7 +74,7 @@ const sorted = computed(() => {
                             c.mono ? 'font-mono text-[11.5px]' : '',
                         ]"
                     >
-                        {{ row[c.key] }}
+                        <slot :name="`cell-${c.key}`" :row="row" :value="row[c.key]">{{ row[c.key] }}</slot>
                     </td>
                 </tr>
             </tbody>

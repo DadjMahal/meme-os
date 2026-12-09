@@ -209,7 +209,7 @@
 |---|---|---|
 | I-039 | not started | `make doctor` / `make bus-reset` не додані; блок 0 не розпочато |
 | W-035 | partial | код ліда `JetStreamPuller.php` + `InboxProcessor.php` у дереві, але `BusConsumeCommand` досі на власному сокет-циклі (`grep -rn "stream_socket_client\|fsockopen" apps/web/app` не порожній) |
-| R-034 | blocked | залежить від W-035; `reports/sprint-03/R-034.log` немає |
+| R-034 | not started | знову в черзі: після W-035 |
 | I-038 | not started | ADR-0027, digest-и не зафіксовані |
 | F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |
 | F-101 | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark) + `/os/kit` у станах ready/loading/empty/error/forbidden; `reports/sprint-03/screens/kit.png` |

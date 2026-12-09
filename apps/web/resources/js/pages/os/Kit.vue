@@ -4,7 +4,7 @@
  * guessing what a component looks like when data is missing or the role has no access.
  */
 import OsShell from '../../memeos/layouts/OsShell.vue';
-import { AreaChart, DataTable, HBars, Panel, Pill, Spark, Tile } from '../../memeos/kit';
+import { AreaChart, DataTable, Feed, HBars, KeyValue, LineChart, Meter, Panel, Pill, Spark, StatusChip, Steps, Tile, VBars } from '../../memeos/kit';
 import { useRegistry } from '../../memeos/data/useRegistry';
 
 const { registry } = useRegistry();
@@ -78,6 +78,48 @@ const area = [1100, 1180, 1120, 1240, 1310, 1260, 1380, 1412, 1330, 1290, 1360, 
                         { label: 'Quality', value: 41, color: '#ff5d7c' },
                     ]"
                 />
+            </Panel>
+
+            <Panel title="StatusChip" :span="4">
+                <div class="flex flex-wrap items-center gap-2">
+                    <StatusChip v-for="v in ['ok', 'warn', 'bad', 'stale', '—']" :key="v" :value="v" />
+                </div>
+            </Panel>
+
+            <Panel title="LineChart" :span="8">
+                <LineChart :series="[{ name: 'events', points: area.map((v, i) => [i, v]) }]" :height="150" />
+            </Panel>
+
+            <Panel title="VBars" :span="4">
+                <VBars
+                    :bars="[
+                        { label: '<1m', value: 9 },
+                        { label: '1-5m', value: 22 },
+                        { label: '5-30m', value: 31 },
+                    ]"
+                    :height="150"
+                />
+            </Panel>
+
+            <Panel title="Feed" :span="5" flush>
+                <Feed
+                    :items="[
+                        { at: '09:41:12', title: 'MOONCAT · swap buy', body: '812 SOL', severity: 'info', tag: 'onchain' },
+                        { at: '09:40:58', title: 'WIFHAT · swap sell', body: '96 SOL', severity: 'warn', tag: 'onchain' },
+                    ]"
+                />
+            </Panel>
+
+            <Panel title="KeyValue" :span="3">
+                <KeyValue :pairs="[{ k: 'Mode', v: 'paper' }, { k: 'Budget', v: '$5,000' }, { k: 'Runs', v: '3' }]" />
+            </Panel>
+
+            <Panel title="Steps" :span="4">
+                <Steps :steps="['accepted', 'running', 'completed']" current="running" />
+            </Panel>
+
+            <Panel title="Meter" :span="12">
+                <Meter :live="7" :partial="0" :mock="32" />
             </Panel>
         </div>
     </OsShell>
