@@ -36,6 +36,15 @@
       "ack_wait_s": 300,
       "owner": "services/research",
       "note": "research worker (P-001) computes analytics into an_* tables."
+    },
+    {
+      "stream": "MARKET_EVENTS",
+      "durable": "store-writer",
+      "filter_subject": "market.events.v1.>",
+      "max_deliver": 5,
+      "ack_wait_s": 120,
+      "owner": "services/rust/crates/store-writer",
+      "note": "store-writer batches market events into PostgreSQL (ADR-0019). Duplicates are impossible: the row is keyed by event_id and the insert is ON CONFLICT DO NOTHING, so replaying the stream does not grow the table."
     }
   ]
 }
