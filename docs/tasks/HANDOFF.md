@@ -216,7 +216,7 @@
 | F-102 | done | `pages/os/CommandCenter.vue` за прототипом; нові mock-ресурси `market.tape` (list) і `candidates.pipeline` (bars) за контрактом тесту реєстру; `reports/sprint-03/screens/os.png`, консоль 0 |
 | F-103 | done | reports/sprint-03/screens/market-radar.png |
 | F-104 | done | reports/sprint-03/screens/tokens.png + tokens-demo-1.png |
-| F-105 | not started | черга блоку V |
+| F-105 | done | reports/sprint-03/screens/wallets.png + wallets-demo-1.png |
 | F-106 | not started | черга блоку V |
 | F-107 | not started | черга блоку V |
 | F-108 | not started | черга блоку V |
