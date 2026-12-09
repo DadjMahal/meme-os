@@ -1,0 +1,26 @@
+# edge diagnostics 2026-12-09T08:01:43Z
+
+## vhost port
+	reverse_proxy 127.0.0.1:1003
+
+## ws-check.sh memeos
+OK    memeos: застосунок на 127.0.0.1:1003 відповідає (200)
+OK    memeos: edge віддає https://memeos.local (200)
+OK    memeos: edge віддає https://memeos.localhost (200)
+
+У WSL усе працює. Якщо сайт не відкривається в браузері Windows, збій між Windows і WSL:
+власник запускає windows\ws-windows.ps1 (режим перевірки нічого не змінює).
+
+## edge.sh why
+memeos-nats-init-1	Exited (0) 10 hours ago
+
+== домени ==
+  chaaapi.local      edge:404  app(:1004):404  ок
+  memeos.local       edge:200  app(:1003):200  ок
+  muster.local       edge:307  app(:1001):307  ок
+  selfdev.local      edge:307  app(:1002):307  ок
+
+== останні рестарти контейнерів (5) ==
+1796803153 memeos-reverb-1 die
+1796803214 memeos-reverb-1 die
+1796803275 memeos-reverb-1 die

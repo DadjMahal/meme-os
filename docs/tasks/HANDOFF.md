@@ -207,30 +207,30 @@
 
 | Задача | Статус | Доказ |
 |---|---|---|
-| I-039 | done | make doctor exit 0 на здоровому стеку і exit 1 із зупиненим nats; make bus-reset; reports/sprint-03/I-039.log |
-| W-035 | done | bus:consume на JetStreamPuller+InboxProcessor, сокет-коду 0; InboxProcessorTest 5/5, PHP 171/171; reports/sprint-03/W-035.log |
-| R-034 | done | PASS 5/5: reports/sprint-03/R-034.log (5 runs + restart + late consumer, num_ack_pending=0, DLQ=0) |
-| I-038 | done | docker/images.lock + digest у compose (7 образів), make doctor exit 0, дані цілі (59 запусків) |
-| F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |
-| F-101 | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark) + `/os/kit` у станах ready/loading/empty/error/forbidden; `reports/sprint-03/screens/kit.png` |
-| F-102 | done | `pages/os/CommandCenter.vue` за прототипом; нові mock-ресурси `market.tape` (list) і `candidates.pipeline` (bars) за контрактом тесту реєстру; `reports/sprint-03/screens/os.png`, консоль 0 |
-| F-103 | done | reports/sprint-03/screens/market-radar.png |
-| F-104 | done | reports/sprint-03/screens/tokens.png + tokens-demo-1.png |
-| F-105 | done | reports/sprint-03/screens/wallets.png + wallets-demo-1.png |
-| F-106 | done | reports/sprint-03/screens/fraud.png |
-| F-107 | done | reports/sprint-03/screens/simulation-lab.png |
-| F-108 | done | reports/sprint-03/screens/budget-lab.png |
-| F-109 | done | reports/sprint-03/screens/strategy-lab.png |
-| F-110 | done | reports/sprint-03/screens/analytics.png |
-| F-111 | done | reports/sprint-03/screens/ai-control.png |
-| F-112 | done | reports/sprint-03/screens/project-studio.png |
-| F-113 | done | reports/sprint-03/screens/operations.png |
-| F-114 | done | reports/sprint-03/screens/progress.png |
-| F-115 | done | ui-smoke step: Ctrl K -> market radar -> /os/market-radar; 16 pages 0 problems |
-| F-116 | done | make ui-shots -> reports/sprint-03/gallery.html (16 routes, 0 console errors); ui-smoke 16 pages 0 problems |
+| I-039 | done | `make doctor` (read-only, вихід 1 на проблемі) і `make bus-reset`; здоровий стек — exit 0, зупинений nats — exit 1 із назвою перевірки: `reports/sprint-03/I-039.log` |
+| W-035 | done | `bus:consume` на `JetStreamPuller` + `InboxProcessor` (одна транзакція), сокет-коду 0 рядків; `InboxProcessorTest` 5/5, PHP 171/171: `reports/sprint-03/W-035.log` |
+| R-034 | done | `scripts/bus-acceptance.sh` → **PASS 5/5**: 5 запусків поспіль, рестарт `bus-consumer` посеред польоту, пізній старт споживача, `num_ack_pending=0`, DLQ 0: `reports/sprint-03/R-034.log` |
+| I-038 | done | `docker/images.lock` + digest у `docker-compose.yml` для 7 образів; `docker compose config` без unpinned (0), `make doctor` exit 0, том не чіпано (59 запусків на місці) |
+| F-100 | done | `memeos/layouts/OsShell.vue` + токени; `/os` = Command Center |
+| F-101 | done | `memeos/kit/` (14 компонентів) і `/os/kit` у всіх станах; `reports/sprint-03/screens/kit.png` |
+| F-102 | done | `pages/os/CommandCenter.vue`; `reports/sprint-03/screens/os.png` |
+| F-103 | done | `reports/sprint-03/screens/market-radar.png` |
+| F-104 | done | `reports/sprint-03/screens/tokens.png` + `tokens-demo-1.png` |
+| F-105 | done | `reports/sprint-03/screens/wallets.png` + `wallets-demo-1.png` |
+| F-106 | done | `reports/sprint-03/screens/fraud.png` |
+| F-107 | done | `reports/sprint-03/screens/simulation-lab.png` |
+| F-108 | done | `reports/sprint-03/screens/budget-lab.png` |
+| F-109 | done | `reports/sprint-03/screens/strategy-lab.png` |
+| F-110 | done | `reports/sprint-03/screens/analytics.png` |
+| F-111 | done | `reports/sprint-03/screens/ai-control.png` |
+| F-112 | done | `reports/sprint-03/screens/project-studio.png` |
+| F-113 | done | `reports/sprint-03/screens/operations.png` |
+| F-114 | done | `reports/sprint-03/screens/progress.png` |
+| F-115 | done | палітра `Ctrl K` + крок у `ui-smoke`: «Ctrl K → market radar → /os/market-radar» |
+| F-116 | done | `make ui-shots` → `reports/sprint-03/gallery.html` (16 маршрутів, 0 консольних помилок); `ui-smoke` 16 сторінок 0 проблем |
 | F-020 | superseded | → F-101 |
 | F-031 | superseded | → F-114 |
 | F-032 | superseded | → F-104, F-105 |
-| F-033 | superseded | стани віджетів → F-101; автооновлення лишається в блоці C |
+| F-033 | superseded | стани віджетів → F-101 |
 | F-034 | superseded | → F-110 |
 
