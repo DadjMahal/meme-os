@@ -14,7 +14,7 @@
       "pageErrors": 0,
       "badRequests": 0,
       "forbidden": 0,
-      "aborted": 7
+      "aborted": 6
     },
     {
       "key": "market-radar",
@@ -173,6 +173,48 @@
     {
       "key": "progress",
       "url": "http://web:8000/os/progress",
+      "status": 200,
+      "widgets": 0,
+      "mockBadges": 0,
+      "liveBadges": 0,
+      "appChildren": 1,
+      "console": 0,
+      "pageErrors": 0,
+      "badRequests": 0,
+      "forbidden": 0,
+      "aborted": 0
+    },
+    {
+      "key": "kit",
+      "url": "http://web:8000/os/kit",
+      "status": 200,
+      "widgets": 0,
+      "mockBadges": 0,
+      "liveBadges": 0,
+      "appChildren": 1,
+      "console": 0,
+      "pageErrors": 0,
+      "badRequests": 0,
+      "forbidden": 0,
+      "aborted": 0
+    },
+    {
+      "key": "token-dossier",
+      "url": "http://web:8000/os/tokens/demo-1",
+      "status": 200,
+      "widgets": 0,
+      "mockBadges": 0,
+      "liveBadges": 0,
+      "appChildren": 1,
+      "console": 0,
+      "pageErrors": 0,
+      "badRequests": 0,
+      "forbidden": 0,
+      "aborted": 0
+    },
+    {
+      "key": "wallet-profile",
+      "url": "http://web:8000/os/wallets/demo-1",
       "status": 200,
       "widgets": 0,
       "mockBadges": 0,

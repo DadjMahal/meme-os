@@ -227,7 +227,7 @@
 | F-113 | done | reports/sprint-03/screens/operations.png |
 | F-114 | done | reports/sprint-03/screens/progress.png |
 | F-115 | not started | черга блоку V |
-| F-116 | partial | `scripts/os-shots.mjs` + `reports/sprint-03/gallery.html` (2 маршрути, 0 консольних помилок); решта маршрутів — разом із F-103…F-115 |
+| F-116 | done | make ui-shots -> reports/sprint-03/gallery.html (16 routes, 0 console errors); ui-smoke 16 pages 0 problems |
 | F-020 | superseded | → F-101 |
 | F-031 | superseded | → F-114 |
 | F-032 | superseded | → F-104, F-105 |

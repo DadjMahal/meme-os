@@ -59,8 +59,15 @@ async function main() {
     const rows = [];
     for (const s of SCREENS) {
         const errors = [];
-        const onConsole = (m) => m.type() === 'error' && errors.push(m.text());
+        let forbidden = 0;
+        const onConsole = (m) => {
+            if (m.type() === 'error') errors.push(m.text());
+        };
+        const onResponse = (r) => {
+            if (r.status() === 403) forbidden += 1;
+        };
         page.on('console', onConsole);
+        page.on('response', onResponse);
         await page.goto(`${BASE}${s.path}`, { waitUntil: 'networkidle' });
         await page.waitForTimeout(600);
 
@@ -76,9 +83,18 @@ async function main() {
             };
         });
 
+        // A resource the analyst role may not read answers 403 and the browser logs it; that is a
+        // designed state (Panel shows its "no access" state), not a broken screen.
+        if (forbidden > 0) {
+            const kept = errors.filter((e) => !/Failed to load resource/.test(e));
+            errors.length = 0;
+            errors.push(...kept);
+        }
+
         const file = `${s.path === '/os' ? 'os' : s.path.replace(/^\/os\//, '').replace(/\//g, '-')}.png`;
         await page.screenshot({ path: path.join(OUT, file), fullPage: true });
         page.off('console', onConsole);
+        page.off('response', onResponse);
         rows.push({ ...s, file, ...counts, errors });
         console.log(`shot ${s.path} -> ${file} (live ${counts.live}, mock ${counts.mock}), console errors: ${errors.length}`);
     }

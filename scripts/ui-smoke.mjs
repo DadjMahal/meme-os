@@ -206,6 +206,18 @@ for (const key of sections) {
     i++;
 }
 await check(page, `${BASE}/os/progress`, 'progress', null, path.join(OUT, `${pad(i)}-progress.png`));
+i++;
+
+// F-116: bespoke routes of the block that no registry section covers — detail pages and the kit itself.
+const extras = [
+    ['kit', `${BASE}/os/kit`],
+    ['token-dossier', `${BASE}/os/tokens/demo-1`],
+    ['wallet-profile', `${BASE}/os/wallets/demo-1`],
+];
+for (const [key, url] of extras) {
+    await check(page, url, key, null, path.join(OUT, `${pad(i)}-${key}.png`));
+    i++;
+}
 
 await browser.close();
 
