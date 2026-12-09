@@ -117,12 +117,34 @@ async function check(page, url, key, expectedCounts, file) {
         if (badges === 0) fail(key, 'no resource badges on the Command Center (every panel must show its source)');
     }
 
+    // Sprint 03 part 2 (F-103…F-113): the lead's screens answer with kit Panels that carry data-source.
+    // Acceptance is: as many [data-source] panels as the section has widgets, and the live/mock split matches.
+    const sourced = await page.locator('section[data-source]').count();
+    if (sourced > 0 && expectedCounts && key !== 'dashboard') {
+        const split = await page.locator('section[data-source]').evaluateAll((nodes) =>
+            nodes.map((n) => n.getAttribute('data-source') ?? 'none'),
+        );
+        const live = split.filter((v) => v === 'live').length;
+        const mock = split.filter((v) => v === 'mock').length;
+        const none = split.filter((v) => v === 'none').length;
+        if (sourced - none !== expectedCounts.widgets - none || sourced + none === 0) {
+            // a panel without meta is a resource that answered 403/error: it is not part of the live/mock split
+            if (sourced !== expectedCounts.widgets) {
+                fail(key, `data-source panels ${sourced}, registry says ${expectedCounts.widgets}`);
+            }
+        }
+        // The split is only comparable when nothing was denied; a 403 panel has no source to compare.
+        if (none === 0 && (live !== expectedCounts.live || mock !== expectedCounts.mock)) {
+            fail(key, `live/mock ${live}/${mock}, registry says ${expectedCounts.live}/${expectedCounts.mock}`);
+        }
+    }
+
     const widgets = await page.locator('section.mo-w').count();
     // The badge carries the source as a CSS class (mock/live) and shows it in upper case.
     const mockBadges = await page.locator('section.mo-w .mo-badge.mock').count();
     const liveBadges = await page.locator('section.mo-w .mo-badge.live').count();
 
-    if (expectedCounts && key !== 'dashboard') {
+    if (expectedCounts && key !== 'dashboard' && sourced === 0) {
         if (widgets !== expectedCounts.widgets) {
             fail(key, `widgets ${widgets}, registry says ${expectedCounts.widgets}`);
         }
@@ -139,7 +161,12 @@ async function check(page, url, key, expectedCounts, file) {
     for (const message of badRequests) fail(key, message);
     if (forbidden.length > 0) {
         const denied = await page.locator('section.mo-w .mo-state.denied').count();
-        if (denied === 0) fail(key, `${forbidden.length} forbidden response(s) but no "немає доступу" state on screen`);
+        // A denied resource must be visible as a panel without a source (Panel renders its "no access" state),
+        // or as the explicit text the older widgets use.
+        const noSource = await page.locator('section[data-source="none"]').count();
+        if (denied === 0 && noSource === 0) {
+            fail(key, `${forbidden.length} forbidden response(s) but no "немає доступу" state on screen`);
+        }
     }
 
     if (file) {

@@ -28,6 +28,20 @@ const OUT = path.resolve('reports/sprint-03/screens');
 
 const SCREENS = [
     { path: '/os', name: 'Command Center', task: 'F-102' },
+    { path: '/os/market-radar', name: 'Market Radar', task: 'F-103' },
+    { path: '/os/tokens', name: 'Token Research', task: 'F-104' },
+    { path: '/os/tokens/demo-1', name: 'Token dossier', task: 'F-104' },
+    { path: '/os/wallets', name: 'Wallet Intelligence', task: 'F-105' },
+    { path: '/os/wallets/demo-1', name: 'Wallet profile', task: 'F-105' },
+    { path: '/os/fraud', name: 'Fraud Explorer', task: 'F-106' },
+    { path: '/os/simulation-lab', name: 'Simulation Lab', task: 'F-107' },
+    { path: '/os/budget-lab', name: 'Budget Lab', task: 'F-108' },
+    { path: '/os/strategy-lab', name: 'Strategy Lab', task: 'F-109' },
+    { path: '/os/analytics', name: 'Analytics & Agents', task: 'F-110' },
+    { path: '/os/ai-control', name: 'AI Control Center', task: 'F-111' },
+    { path: '/os/project-studio', name: 'Project Studio', task: 'F-112' },
+    { path: '/os/operations', name: 'Operations & Security', task: 'F-113' },
+    { path: '/os/progress', name: 'Scope & Progress', task: 'F-114' },
     { path: '/os/kit', name: 'Component kit', task: 'F-101' },
 ];
 
@@ -51,16 +65,18 @@ async function main() {
         await page.waitForTimeout(600);
 
         const counts = await page.evaluate(() => {
-            const text = Array.from(document.querySelectorAll('section header span')).map((n) => n.textContent?.trim() ?? '');
+            const sources = Array.from(document.querySelectorAll('section[data-source]')).map(
+                (n) => n.getAttribute('data-source') ?? 'none',
+            );
             return {
-                live: text.filter((t) => t === 'LIVE').length,
-                mock: text.filter((t) => t === 'MOCK').length,
-                partial: text.filter((t) => t === 'PARTIAL').length,
-                panels: document.querySelectorAll('section').length,
+                live: sources.filter((v) => v === 'live').length,
+                mock: sources.filter((v) => v === 'mock' || v === 'none').length,
+                partial: sources.filter((v) => v === 'partial').length,
+                panels: sources.length,
             };
         });
 
-        const file = `${s.path === '/os' ? 'os' : s.path.replace(/^\/os\//, '')}.png`;
+        const file = `${s.path === '/os' ? 'os' : s.path.replace(/^\/os\//, '').replace(/\//g, '-')}.png`;
         await page.screenshot({ path: path.join(OUT, file), fullPage: true });
         page.off('console', onConsole);
         rows.push({ ...s, file, ...counts, errors });

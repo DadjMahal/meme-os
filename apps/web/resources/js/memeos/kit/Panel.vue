@@ -68,7 +68,7 @@ const badge = computed(() => {
                 <div class="h-3 w-3/4 animate-pulse rounded bg-slate-800/50" />
             </div>
             <p v-else-if="props.state === 'forbidden'" class="text-[12px] text-amber-300">
-                No access for your role. Ask an admin for the analyst role.
+                Немає доступу (no access for your role). Ask an admin for the analyst role.
             </p>
             <p v-else-if="props.state === 'error'" class="text-[12px] text-rose-300">
                 Unavailable — {{ props.error || 'request failed' }}. Nothing stale is shown.
