@@ -1,0 +1,21 @@
+{
+  "name": "tiny",
+  "seed": 7,
+  "duration_s": 600,
+  "snapshot_every_s": 10,
+  "pools": [
+    {
+      "token": "token:tiny-organic",
+      "archetype": "organic",
+      "reserve_base": "1000000000000000",
+      "reserve_quote": "1000000000000"
+    }
+  ],
+  "supply_defects": {
+    "gap_after_s": 200,
+    "gap_length_s": 30,
+    "late_count": 2,
+    "late_by_s": 5,
+    "correction_after_s": 400
+  }
+}

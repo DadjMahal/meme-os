@@ -1,0 +1,40 @@
+{
+  "name": "demo",
+  "seed": 20261209,
+  "duration_s": 3600,
+  "snapshot_every_s": 15,
+  "pools": [
+    {
+      "token": "token:demo-organic",
+      "archetype": "organic",
+      "reserve_base": "1000000000000000",
+      "reserve_quote": "1000000000000"
+    },
+    {
+      "token": "token:demo-pump",
+      "archetype": "pump_dump",
+      "reserve_base": "900000000000000",
+      "reserve_quote": "400000000000"
+    },
+    {
+      "token": "token:demo-rug",
+      "archetype": "rug_pull",
+      "reserve_base": "800000000000000",
+      "reserve_quote": "120000000000",
+      "dev_wallet": "wallet:demo-dev"
+    },
+    {
+      "token": "token:demo-wash",
+      "archetype": "wash_ring",
+      "reserve_base": "700000000000000",
+      "reserve_quote": "260000000000"
+    }
+  ],
+  "supply_defects": {
+    "gap_after_s": 900,
+    "gap_length_s": 45,
+    "late_count": 4,
+    "late_by_s": 8,
+    "correction_after_s": 1800
+  }
+}

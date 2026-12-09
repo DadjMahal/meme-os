@@ -22,7 +22,7 @@
 | I-033 | partial | CI спрацьовує і на `push` у `sprint-*` (раніше лише `main`), `nats-box` запінено на `0.16.0`; `timescaledb` **лишився `latest-pg16`** свідомо: пін на 2.17.2 зламав наявний том (дані ініціалізовані розширенням 2.32.2, `could not access file $libdir/timescaledb-2.32.2`) — пін вимагає міграції тому, це окреме рішення ліда |
 | R-010 | done | crates/ingestor: trait Source + синтетичне джерело; tests/golden.rs — вивід побайтово дорівнює contracts/fixtures/market_events_sample.jsonl (3/3) |
 | R-011 | done | publisher.rs: MARKET_EVENTS з Nats-Msg-Id=event_id, обмежений канал; повторний прогін не додав жодного повідомлення (стрім 124=124), жоден UI-ресурс не перемкнено |
-| R-040 | not started | генератор синтетичного ринку не початий |
+| R-040 | done | contracts/synth/v1 (schema + demo + tiny) і crates/ingestor/src/scenario.rs: детермінований ГПВЧ sim-core::splitmix64, cpmm-v1 у цілих, архетипи organic/pump_dump/rug/sniper/wash_ring, дефекти постачання (пропуск, запізнілі, виправлення); scenario_it 7/7 |
 | R-041 | not started | безперервний режим ingestor не початий |
 | R-042 | not started | джерело «запис» не почато |
 | R-012 | not started | виявлення пропусків не почато |

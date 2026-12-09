@@ -15,6 +15,7 @@
 #![allow(dead_code)]
 
 pub mod publisher;
+pub mod scenario;
 pub mod synthetic;
 
 use meme_contracts::MarketEvent;
