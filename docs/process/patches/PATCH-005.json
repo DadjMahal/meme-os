@@ -1,0 +1,183 @@
+{
+ "patch": "005",
+ "created": "20261209",
+ "base": "meme-os-base-for-005.zip",
+ "files": [
+  {
+   "path": "apps/web/resources/js/memeos/blocks/KillSwitch.vue",
+   "sha256": "29a7e4a7b28a7e17906d857fe3ff8687520bfcbb8d62430a89e0570cf4961f56",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/ResBars.vue",
+   "sha256": "d9c284240b8caf3624a66ca0582b0010a3d88b26411947ed139759056dd85fe9",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/ResFeed.vue",
+   "sha256": "7e6cb79d94ef390bac175beef500cd4b3e9ee1a1d4b55ba2e3076185559d9ee9",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/ResKv.vue",
+   "sha256": "9fc146db982177869440c09a7f5d8f6c0896011deb8d07fb696ca6da76546b96",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/ResLine.vue",
+   "sha256": "8fb1e5a6c66b8f3215f987260da2fff8c0048c073a1916587b00582c413a166e",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/ResTable.vue",
+   "sha256": "7b6a80fbaec7db13cff86f0a18f6808d7ea80ac25522e63aac0b16efb53aaf68",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/ResTiles.vue",
+   "sha256": "d58a3fa0d61e5bc1687882d69fe50b244d140090e2cba354df91a20e1ac907e5",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/blocks/Screen.vue",
+   "sha256": "625ec09dbd16d0ec29796159bd605db7155d3ded9dfd627cc45a1a29ba547d41",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/data/actions.ts",
+   "sha256": "a10fedbe185d373f952c01ad01d5a0f3eef9b6ee1a640cde5aebfc6ae653203c",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/data/paths.ts",
+   "sha256": "a42f483cec75da609a57702460db367d4d61522fcd92a5a06ce904365d444d59",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/Feed.vue",
+   "sha256": "69b45b9e04678ed407765ffd515eebb668ae7ced2029be21845cd778604590b8",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/KeyValue.vue",
+   "sha256": "01b2a82ed077a59f2b3c3e5f15f268bb83ad87b644c636ab8870a189854fef51",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/LineChart.vue",
+   "sha256": "fa34965959181516642f85cdefee4b73625ce77f498e5076e80bdd527b132842",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/Meter.vue",
+   "sha256": "fb2fec76a3e86cfc93582cea1c7cb5807f9b790a95539177d287e70594cfd54a",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/StatusChip.vue",
+   "sha256": "61945b542aca8b46d6f113b226423b35a35ce43c20bb7e1bcae38a9340c77db5",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/Steps.vue",
+   "sha256": "1f34a31bbda21a681a0594769e2ff78a641b982a7dd9e957ddcf0c49ca29e3c1",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/memeos/kit/VBars.vue",
+   "sha256": "1e42b2b80d321a39578431a66c596319c5d98eeae34db7fc8d58476c798ccc29",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/AiControl.vue",
+   "sha256": "6a33f556ad148f789264c5e4196fcb12dda609bfa6f3197d8aac427ac86c403c",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/Analytics.vue",
+   "sha256": "b023a4aff2f2c0d148ca98d8f6b30bc790cf72674ba05d0f548df59f89539a0a",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/BudgetLab.vue",
+   "sha256": "930608b012c99e04c460fe92bc689a1dae71e13d6a24916f221d7381bf8c8615",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/Fraud.vue",
+   "sha256": "d8360578d8b6d60b53646c0cf7ccd338bf18d63dc44958abd19cddbc2e976f3e",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/MarketRadar.vue",
+   "sha256": "d600eefa451ab0565b6e80966b12b42372d44297c9586d07216eccbc6f026a5a",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/Operations.vue",
+   "sha256": "4fd7bf83c106f32d30602d27ed536d30747ac77e9c9f5a823abcba95a4a9cbf1",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/ProjectStudio.vue",
+   "sha256": "306e10887cbfb22aaad4ad44be44007d773f1243a7aab9f7b95e02d5a0dce5ad",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/Scope.vue",
+   "sha256": "a766303ccaa544e23df55673dba684dd1a64e10d832ca673a0186ab5688ad3e0",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/SimulationLab.vue",
+   "sha256": "77370a930105cda1332c4048db131c5704c0a8907d6a4c400a2c48b9b8a0f0a2",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/StrategyLab.vue",
+   "sha256": "c8f87dd65b04adcef299c2388614d23b03fcaaf7598c87d12898462967b1df22",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/TokenDossier.vue",
+   "sha256": "95a5d3fa18b691cc6660ba62694fbc4ac451a8e93066d89fcfe4a2e6297e49d8",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/resources/js/pages/os/Wallets.vue",
+   "sha256": "3729796a9f719b3a3911f209489682438a770f893fe0a7d6e6334512d1ec8c6a",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/process/LOOP.md",
+   "sha256": "4b8c0e2930b6ca28351fd5edb6a3fe28cb9359403f1126610d0c179fa04b6bf5",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/review/SPRINT-03-INTERIM-LEAD-REVIEW.md",
+   "sha256": "448694eb30700184dbadb4cfb337f398e14b44e9232c84e3320ad7a268fea158",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/QUEUE-S03.txt",
+   "sha256": "2edde9a2b9ab741d79f2cd16c10385f79cf30860066b916cb2c003b26b922946",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/SPRINT-03-PART2.md",
+   "sha256": "4890d94794980c79430f0fa8ff77731f85905696e384e8816a6b5c79b793b948",
+   "base_sha256": null
+  },
+  {
+   "path": "scripts/queue.py",
+   "sha256": "73affe1c1c2f64a577aa412b8e79da2e2ba02bb4df77b0ba9680e3c68fd90c14",
+   "base_sha256": null
+  },
+  {
+   "path": "services/research/tests/test_queue.py",
+   "sha256": "745a88d95e53ef0b2fb7f440de13ea18270633f2ff47ec75efa808772c085857",
+   "base_sha256": null
+  }
+ ],
+ "deleted": []
+}
