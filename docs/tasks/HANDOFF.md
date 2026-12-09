@@ -26,7 +26,7 @@
 | R-041 | not started | безперервний режим ingestor не початий |
 | R-042 | not started | джерело «запис» не почато |
 | R-012 | not started | виявлення пропусків не почато |
-| W-032 | done | meta.origin (реальний/синтетичний/змішаний) у кожній відповіді + чип SYNTHETIC і банер у оболонці; ResourceOriginTest 4/4, PHP 180/180, ui-smoke 16 сторінок 0 проблем |
+| W-032 | done | meta.origin у кожній відповіді (real/synthetic/mixed), SYNTHETIC-чип на панелі й банер у шапці; ResourceOriginTest 4/4, PHP 180/180, ui-smoke 16/16 |
 | F-031 | not started | дві шкали Build progress не зроблено |
 | D-010 | not started | — |
 | D-011 | not started | — |
