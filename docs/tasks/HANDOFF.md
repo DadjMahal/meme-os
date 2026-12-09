@@ -8,7 +8,7 @@
 | W-030 | done | `trustProxies` зі списку `TRUSTED_PROXIES` (без зірочок), `APP_URL=https://memeos.local`, `make app` збирає асети й прибирає застарілий `public/hot`; `asset_check` 3×mixed-content → `RESULT: OK`; 3 feature-тести |
 | I-037 | in progress | вимір часу життя WSL за завданням (`scripts/host/wsl-lifetime.sh`); до виміру гіпотеза ліда не підтверджена й не спростована |
 | R-033 | done | крейт `meme-bus` у workspace (`crates/meme-bus`), `cargo build` + `clippy -D warnings` чисті, **3/3 інтеграційні тести проти справжнього NATS** (publish+дедуплікація, відсутній стрім, недоступний сервер), ціль `make rust-it`; лог `reports/sprint-02/R-033.log` |
-| R-032 | partial | `sim-runner` на `meme-bus`: після W-034 команди доходять чистим JSON, запуски **виконуються** (`sim-runner: run <id> -> sim.evt.v1.<id>.completed (delivery 1)`), отруйні команди в DLQ; лишається веб-бік: споживач `SIM_EVENTS/web-sim-events` має `num_ack_pending 6`, `num_redelivered 21`, застосувань немає — після перестворення споживача йде реплей, але `completed` для нових запусків не застосовується; деталі в `reports/sprint-02/R-032.log` і розділі 3 `REVIEW.md` |
+| R-032 | done |  на ; веб-бік читає через ; **R-034: PASS 5/5** (5 запусків, рестарт  посеред польоту, пізній старт споживача, , DLQ 0) —  |
 | W-034 | done | публікація йде через офіційний `basis-company/nats` 1.2.9 з **HPUB-заголовками** (`Message\Payload`, `Nats-Msg-Id`), ack JetStream читається core-запитом; `NatsBusTransportTest` 4/4, дедуплікація другого публікування з тим самим id підтверджена сервером (тест містив інвертоване очікування `afterFirst + 1` — виправлено на `afterFirst`, це виправлення багу тесту, а не підгонка); власний сокет-код у транспорті видалено (Q-12) |
 | W-033 | done | `php artisan sim:reap` (кожну хвилину через `Schedule`): запуск у `queued`/`accepted`/`running` довше `MEMEOS_SIM_DEADLINE_S` (типово 900 с) закривається як `failed` + `deadline_exceeded`, закриття пише audit; `--dry-run`; `SimReaperTest` 3/3; повний PHP 169/169 |
 | F-030 | done | `make ui-smoke` — Playwright, 12 розділів + Build progress, два проходи (`http://web:8000` і `https://memeos.local`), перевірка консолі/запитів/`#app`/кількості віджетів і бейджів; негативний прогін падає (лог є) |
@@ -16,7 +16,7 @@
 | R-031 | done | durable pull-споживачі, явні ack; приймання доведено R-034 (PASS 5/5) |
 | I-030 | not started | runtime-образи, healthcheck'и й `depends_on: service_healthy` не зроблено |
 | I-031 | not started | розслідування «контейнери зупиняються / DNS до nats зникає» не оформлено; спостереження зібрані в HANDOFF нижче |
-| R-030a | partial | 1 прогін з 5 доходить до `completed` з `result_hash`, що дорівнює файловому; прогін з рестартом і з пізнім стартом споживача — ні. Причина в ack-шляху власного Rust-клієнта |
+| R-030a | done | наскрізний прогін 5/5 з  = файловий replay; прогін із рестартом і з пізнім стартом споживача — теж PASS () |
 | P-001 | not started | research-worker у режимі NATS не початий; durable-споживач `research-worker` уже створюється `nats-init` |
 | I-032 | done | перевірено `schtasks`: задачі «MEME OS local site health» **немає** (видалено 2026-12-07); стан зведено в `docs/ops/EDGE.md` |
 | I-033 | partial | CI спрацьовує і на `push` у `sprint-*` (раніше лише `main`), `nats-box` запінено на `0.16.0`; `timescaledb` **лишився `latest-pg16`** свідомо: пін на 2.17.2 зламав наявний том (дані ініціалізовані розширенням 2.32.2, `could not access file $libdir/timescaledb-2.32.2`) — пін вимагає міграції тому, це окреме рішення ліда |
