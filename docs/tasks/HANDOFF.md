@@ -221,7 +221,7 @@
 | F-107 | done | reports/sprint-03/screens/simulation-lab.png |
 | F-108 | done | reports/sprint-03/screens/budget-lab.png |
 | F-109 | done | reports/sprint-03/screens/strategy-lab.png |
-| F-110 | not started | черга блоку V |
+| F-110 | done | reports/sprint-03/screens/analytics.png |
 | F-111 | not started | черга блоку V |
 | F-112 | not started | черга блоку V |
 | F-113 | not started | черга блоку V |
