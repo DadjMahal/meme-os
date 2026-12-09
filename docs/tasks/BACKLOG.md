@@ -300,3 +300,29 @@
 | S-030 | Зліпок датасету зі сховища (`dataset_ref` з хешем вмісту) |
 | A-010 | AI-провайдер `local-stub` (ADR-0021) |
 | AN-041 | Увімкнення каталогу аналітики: 12 з 13 задач |
+
+## Sprint 03 (критерії приймання — `docs/tasks/SPRINT-03.md`)
+
+| ID | Назва |
+|---|---|
+| I-039 | `make doctor` і `make bus-reset` |
+| W-035 | `bus:consume` на офіційному клієнті; inbox і обробник в одній транзакції |
+| R-034 | Приймання шини з кодом виходу |
+| I-038 | Образи за digest (ADR-0027) |
+| F-100 | Оболонка й токени |
+| F-101 | Набір компонентів і `/os/kit` |
+| F-102 | Command Center |
+| F-103 | Market Radar |
+| F-104 | Token Research: досьє `/os/tokens/{mint}` |
+| F-105 | Wallet Intelligence: рейтинг і `/os/wallets/{address}` |
+| F-106 | Fraud Explorer |
+| F-107 | Simulation Lab і деталі запуску |
+| F-108 | Budget Lab |
+| F-109 | Strategy Lab |
+| F-110 | Analytics & Agents |
+| F-111 | AI Control Center |
+| F-112 | Project Studio |
+| F-113 | Operations & Security |
+| F-114 | Scope & Progress |
+| F-115 | Палітра команд |
+| F-116 | Візуальний гейт і галерея |

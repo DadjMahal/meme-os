@@ -1,0 +1,58 @@
+{
+ "patch": "004",
+ "created": "20261209",
+ "base": "meme-os-base-v0.2.0+003.zip",
+ "files": [
+  {
+   "path": "apps/web/app/Domain/Shared/Bus/InboxProcessor.php",
+   "sha256": "759330f55b84070bad1aaf0a6946bd0f4c1a6c453597c1230fbb5642385b112d",
+   "base_sha256": null
+  },
+  {
+   "path": "apps/web/app/Domain/Shared/Bus/JetStreamPuller.php",
+   "sha256": "cb795c7e960f438c472b6d879dfeee6f41d4c1bf7d83f050179882934e19e2d9",
+   "base_sha256": null
+  },
+  {
+   "path": "design/README.md",
+   "sha256": "b057fff410b3ba1c4dce60a3ce34c68c3c296dc2129ff7ca7589d53bd7afeb07",
+   "base_sha256": null
+  },
+  {
+   "path": "design/prototype/index.html",
+   "sha256": "39dc0d7f222663be06549f61b5be4d427ebbd21080b146a17a48b168a6831e4c",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/architecture/DECISIONS-S03.md",
+   "sha256": "43400532e26493bfaa9d514317f927fdb2897d28de85fc364d253e5134d86458",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/design/UI-BLUEPRINT.md",
+   "sha256": "9af6d5adea3cef78db566f95a8074f4e17729209df248aacc33e0167943fcff1",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/process/AUTONOMY.md",
+   "sha256": "dac5a4acf9c47a4a9379bf481c2d18298d1af6b1b85be555db297929fca983ad",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/review/SPRINT-02-FINAL-LEAD-REVIEW.md",
+   "sha256": "badee878cdf089b4958cef060950c5744878c9ecc08286b97565d3c5dc9f4c28",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/BACKLOG.md",
+   "sha256": "f8793f1a5e3660405f45e73b0b2bcef9df62fbe0a664843a9769b1b482bfa074",
+   "base_sha256": "603a3a3317944394d679012f621713566d0990f17fb8caea1607f8b501a3c71b"
+  },
+  {
+   "path": "docs/tasks/SPRINT-03.md",
+   "sha256": "d681f3f8dc28e02c12c335bf7e3f2536efb1ccf96a0c342fba80a5d1686abb1c",
+   "base_sha256": null
+  }
+ ],
+ "deleted": []
+}

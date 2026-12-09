@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEME OS — design prototype v1</title>
+<style>
+:root{--bg:#0a0d13;--bg2:#0e121b;--panel:#121824;--line:#202a3c;--line2:#2b3752;--tx:#dbe2ee;--mut:#8591a6;--dim:#5b667a;--acc:#8b6cff;--cy:#37c6ff;--up:#2fd08c;--dn:#ff5d7c;--warn:#ffb547;--r:10px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}h1,h2,h3,h4,p{margin:0}
+.app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+.side{background:var(--bg2);border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 10px}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#8b6cff,#37c6ff);display:grid;place-items:center;font-weight:800;color:#0a0d13}
+.brand b{font-size:14px;letter-spacing:.08em}.brand small{display:block;color:var(--mut);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.navg{margin:14px 9px 5px;color:var(--dim);font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;color:#b4bed0}
+.nav a:hover{background:#151c2a;color:#fff}.nav a.on{background:#1a2236;color:#fff;box-shadow:inset 2px 0 0 var(--acc)}
+.nav .ic{width:16px;text-align:center;color:var(--acc)}.nav .ct{margin-left:auto;font:10px var(--mono);color:var(--dim)}.nav .ct.ok{color:var(--up)}
+.sidefoot{margin-top:auto;padding:12px 9px 2px;color:var(--dim);font-size:10.5px;line-height:1.5}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 18px;background:rgba(10,13,19,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.search{flex:1;min-width:220px;max-width:430px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--mut);cursor:pointer}
+.search:hover{border-color:var(--line2)}.sp{flex:1}
+.kbd{font:10px var(--mono);border:1px solid var(--line2);border-radius:4px;padding:1px 5px;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:600 10px/1 var(--mono);letter-spacing:.06em;padding:6px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.chip.paper{color:#9ad7ff;border-color:#1f4a66;background:#0f2230}.chip.synth{color:var(--warn);border-color:#5a4216;background:#2a1f0b}
+.chip.ok{color:var(--up);border-color:#165a3e;background:#0c241a}.chip.bad{color:var(--dn);border-color:#6a2233;background:#2a0f17}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+.pulse{animation:pl 1.6s infinite}@keyframes pl{50%{opacity:.3}}
+.view{padding:18px;display:flex;flex-direction:column;gap:14px}
+.ph{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.ph h1{font-size:20px;letter-spacing:.01em}.ph p{margin-top:2px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);min-width:0;display:flex;flex-direction:column}
+.panel>header{display:flex;align-items:center;gap:7px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.panel h3{font-size:12px;font-weight:600;letter-spacing:.02em}.panel .sub{color:var(--mut);font-size:11px}
+.pb{padding:12px;min-width:0;flex:1;overflow:auto}.pb.flush{padding:0}
+.bdg{font:600 9px/1 var(--mono);letter-spacing:.08em;padding:3px 5px;border-radius:4px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}
+.bdg.mock{color:#c9a15a;border-color:#4d3b17}.bdg.live{color:var(--up);border-color:#165a3e}.bdg.ai{color:#c4b2ff;border-color:#3c2f7a}
+.btn{background:#182033;border:1px solid var(--line2);border-radius:8px;padding:6px 11px;font-weight:600;font-size:12px;white-space:nowrap}
+.btn:hover{border-color:#4a5a80}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.dng{color:var(--dn);border-color:#6a2233}.btn.sm{padding:3px 8px;font-size:11px}
+.btn.tab{border-radius:999px;font-weight:500}.btn.tab.on{background:#232d49;border-color:var(--acc);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-width:0}
+.tile .l{color:var(--mut);font-size:11px}.tile .v{font:600 21px/1.25 var(--mono);margin-top:4px;white-space:nowrap}.tile .d{font:11px var(--mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.warn{color:var(--warn)}.mono{font-family:var(--mono)}.row{display:flex;align-items:center;gap:8px}
+table.t{width:100%;border-collapse:collapse}
+.t th{text-align:left;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:8px 12px;border-bottom:1px solid #182033;white-space:nowrap;vertical-align:middle}.t tr:last-child td{border-bottom:0}
+.t tr.go{cursor:pointer}.t tr.go:hover td{background:#161e2e}.t .num{text-align:right;font-family:var(--mono)}
+.sym{display:inline-flex;align-items:center;gap:8px;line-height:1.25}
+.av{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 10px var(--mono);color:#0a0d13;flex:none}
+.bar{height:6px;border-radius:3px;background:#1c2536;overflow:hidden;min-width:56px}.bar i{display:block;height:100%;border-radius:3px}
+.pill{font:600 11px var(--mono);padding:2px 8px;border-radius:999px;display:inline-block}
+.flag{display:inline-block;font-size:10px;color:var(--dn);border:1px solid #6a2233;background:#2a0f17;border-radius:4px;padding:1px 5px;margin-right:4px}
+.tag{display:inline-block;font-size:10px;color:#b4bed0;border:1px solid var(--line2);border-radius:4px;padding:1px 6px;margin:0 4px 4px 0}
+.tape .ev{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #182033;cursor:pointer}.tape .ev:hover{background:#161e2e}
+.chart{display:block;width:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;color:var(--mut);font-size:11px}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.col{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}.col h4{font-size:11px;margin:2px 4px 8px;letter-spacing:.04em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;cursor:pointer}.card:hover{border-color:var(--line2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-family:var(--mono)}
+.list>div{padding:8px 12px;border-bottom:1px solid #182033}.list>div:last-child{border-bottom:0}
+.vb{display:flex;align-items:flex-end;gap:8px}.vbc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.vbc i{display:block;width:72%;border-radius:4px 4px 0 0}.vbv{font:10px var(--mono);color:var(--tx)}.vbl{font-size:10px;color:var(--mut);white-space:nowrap}
+.steps{display:flex;gap:6px}.step{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg2);color:var(--dim)}
+.step b{display:block;font-size:11px;letter-spacing:.04em}.step small{font:10px var(--mono)}
+.step.done{border-color:#165a3e;color:var(--up);background:#0c241a}.step.now{border-color:var(--acc);color:#fff;background:#1b1838}.step.fail{border-color:#6a2233;color:var(--dn)}
+.prog{height:4px;background:#1c2536;border-radius:2px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.lane{display:grid;grid-template-columns:250px 1fr 74px;gap:10px;align-items:center;padding:7px 12px;border-bottom:1px solid #182033}
+.lane .trk{position:relative;height:16px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.lane .trk i{position:absolute;top:3px;width:3px;height:10px;border-radius:2px;background:var(--acc)}.lane .trk i.cont{left:0;right:0;width:auto;background:linear-gradient(90deg,#8b6cff55,#37c6ff55)}
+.lane .trk i.evt{background:var(--warn);width:6px;height:6px;top:5px;border-radius:50%}.lane.off{opacity:.55}
+.agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.agent{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg2)}
+.flow{display:flex;align-items:stretch;gap:0;overflow:auto;padding-bottom:4px}
+.fn{flex:1;min-width:128px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg2);cursor:pointer}
+.fn b{display:block;font-size:12px}.fn small{color:var(--mut);font-size:10.5px;line-height:1.35;display:block;margin-top:3px}
+.fn.done{border-color:#165a3e}.fn.part{border-color:#5a4216}.fn .st{font:600 9px var(--mono);letter-spacing:.08em}
+.fa{align-self:center;color:var(--dim);padding:0 5px}
+.secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wr{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:12px}.wr .mono{font-size:10px}
+.two{height:10px;border-radius:5px;background:#1c2536;overflow:hidden;display:flex}.two i{display:block;height:100%}
+.note{border:1px solid #3c2f7a;background:#16122c;border-radius:8px;padding:10px;line-height:1.55}
+.ovl{position:fixed;inset:0;background:rgba(4,6,10,.7);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding-top:12vh}
+.modal{width:min(560px,92vw);background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal header{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}.modal .mb{padding:14px}.modal footer{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.fld{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;align-items:center}
+.fld select,.fld input,#cmdq{background:var(--bg2);border:1px solid var(--line2);border-radius:7px;color:var(--tx);padding:7px 9px;font:inherit;width:100%}
+#cmdq{border:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;padding:13px 14px;font-size:14px;outline:none}
+.cmdl{max-height:46vh;overflow:auto;padding:6px}.cmdl div{padding:8px 10px;border-radius:7px;cursor:pointer;display:flex;gap:10px}.cmdl div:hover,.cmdl div.first{background:#1a2236}
+.err{border:1px solid #6a2233;background:#2a0f17;color:#ffc2cd;border-radius:8px;padding:12px;font-family:var(--mono);white-space:pre-wrap}
+@media(max-width:1180px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.grid>.panel{grid-column:span 12!important}.kan{grid-template-columns:repeat(2,minmax(0,1fr))}.secs,.agents{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.secs,.agents{grid-template-columns:1fr}.lane{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">M</div><div><b>MEME OS</b><small>design prototype · v1</small></div></div>
+ <nav class="nav" id="nav">
+  <div class="navg">Overview</div>
+  <a href="#/dash" data-n="dash"><span class="ic">◉</span>Command Center<span class="ct" data-sec="dashboard"></span></a>
+  <a href="#/scope" data-n="scope"><span class="ic">▦</span>Scope &amp; Progress</a>
+  <div class="navg">Intelligence</div>
+  <a href="#/radar" data-n="radar"><span class="ic">◎</span>Market Radar<span class="ct" data-sec="market-radar"></span></a>
+  <a href="#/token" data-n="token"><span class="ic">◈</span>Token Research<span class="ct" data-sec="tokens"></span></a>
+  <a href="#/wallets" data-n="wallets"><span class="ic">◇</span>Wallet Intelligence<span class="ct" data-sec="wallets"></span></a>
+  <a href="#/fraud" data-n="fraud"><span class="ic">⬡</span>Fraud Explorer<span class="ct" data-sec="fraud"></span></a>
+  <div class="navg">Labs · paper only</div>
+  <a href="#/sim" data-n="sim"><span class="ic">▷</span>Simulation Lab<span class="ct" data-sec="simulation-lab"></span></a>
+  <a href="#/budget" data-n="budget"><span class="ic">▤</span>Budget Lab<span class="ct" data-sec="budget-lab"></span></a>
+  <a href="#/strategy" data-n="strategy"><span class="ic">△</span>Strategy Lab<span class="ct" data-sec="strategy-lab"></span></a>
+  <div class="navg">Automation</div>
+  <a href="#/analytics" data-n="analytics"><span class="ic">↻</span>Analytics &amp; Agents<span class="ct" data-sec="analytics"></span></a>
+  <a href="#/ai" data-n="ai"><span class="ic">✦</span>AI Control Center<span class="ct" data-sec="ai-control"></span></a>
+  <div class="navg">Build &amp; Ops</div>
+  <a href="#/projects" data-n="projects"><span class="ic">▣</span>Project Studio<span class="ct" data-sec="project-studio"></span></a>
+  <a href="#/ops" data-n="ops"><span class="ic">⛨</span>Operations &amp; Security<span class="ct" data-sec="operations"></span></a>
+ </nav>
+ <div class="sidefoot">Every number in this prototype is invented demo data. Paper trading only: live execution does not exist in the MVP. Counters on the right = widgets already on real endpoints.</div>
+</aside>
+<div class="main">
+ <header class="top">
+  <div class="search" data-act="cmd"><span>⌕</span><span>Search tokens, wallets, screens…</span><span class="sp"></span><span class="kbd">Ctrl K</span></div>
+  <span class="sp"></span>
+  <span class="chip synth"><span class="dot pulse"></span>DATA · SYNTHETIC</span>
+  <span class="chip paper">PAPER</span>
+  <span class="chip">LIVE EXECUTION · OFF · LOCKED</span>
+  <span class="chip ok" id="aichip">AI · ON</span>
+  <span class="chip" id="clock">--:--:--</span>
+ </header>
+ <main class="view" id="view"><div class="panel"><div class="pb">Loading prototype… If this text stays, JavaScript failed; a red message below explains where.</div></div></main>
+</div>
+</div>
+<div id="ovl"></div>
+<div id="toast" style="display:none;position:fixed;right:18px;bottom:18px;z-index:30;max-width:420px;background:#1b1838;border:1px solid #8b6cff;border-radius:10px;padding:10px 14px;box-shadow:0 12px 40px rgba(0,0,0,.5)"></div>
+<script>
+window.onerror=function(m,s,l){var v=document.getElementById('view');if(v){var d=document.createElement('div');d.className='err';d.textContent='JavaScript error: '+m+' (line '+l+')';v.insertBefore(d,v.firstChild)}};
+</script>
+<script>
+var REG={"sections":[{"key":"dashboard","title":"Dashboard","widgets":["system.pulse","market.pulse","performance.summary","candidates.new","risk.alerts","system.services"]},{"key":"market-radar","title":"Market Radar","widgets":["market.tokens","market.new_pools","market.liquidity_changes"]},{"key":"wallets","title":"Wallet Intelligence","widgets":["wallets.ranking","wallets.profile","wallets.equity_curve","wallets.hold_time_hist"]},{"key":"tokens","title":"Token Research","widgets":["tokens.dossier","tokens.subscores","tokens.timeline"]},{"key":"fraud","title":"Fraud Explorer","widgets":["fraud.clusters","fraud.cases"]},{"key":"simulation-lab","title":"Simulation Lab","widgets":["simulations.runs","simulations.latency_curve","simulations.comparison"]},{"key":"budget-lab","title":"Budget Lab","widgets":["budget.ladder","budget.return_chart","budget.cost_breakdown"]},{"key":"strategy-lab","title":"Strategy Lab","widgets":["strategies.list","strategies.experiments"]},{"key":"ai-control","title":"AI Control Center","widgets":["ai.usage","ai.models","ai.task_routes"]},{"key":"analytics","title":"Analytics & Agents","widgets":["analytics.budgets","analytics.jobs","analytics.runs","analytics.insights"]},{"key":"project-studio","title":"Project Studio","widgets":["projects.list","projects.launch_checklist"]},{"key":"operations","title":"Operations & Security","widgets":["ops.kill_switch","ops.audit_log"]}],"resources":{"system.pulse":{"kind":"system","status":"live","phase":0,"task":"W-006"},"system.services":{"kind":"system","status":"live","phase":0,"task":"W-006"},"market.pulse":{"kind":"provider_estimate","status":"mock","phase":1,"task":"D-010"},"candidates.new":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-030"},"risk.alerts":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-031"},"performance.summary":{"kind":"paper_simulation","status":"mock","phase":3,"task":"S-010"},"market.tokens":{"kind":"provider_estimate","status":"mock","phase":1,"task":"W-020"},"market.new_pools":{"kind":"onchain_fact","status":"mock","phase":1,"task":"D-011"},"market.liquidity_changes":{"kind":"onchain_fact","status":"mock","phase":1,"task":"D-012"},"wallets.ranking":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-020"},"wallets.profile":{"kind":"derived_metric","status":"mock","phase":2,"task":"W-021"},"wallets.equity_curve":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-021"},"wallets.hold_time_hist":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-022"},"tokens.dossier":{"kind":"onchain_fact","status":"mock","phase":2,"task":"D-023"},"tokens.subscores":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-024"},"tokens.timeline":{"kind":"onchain_fact","status":"mock","phase":2,"task":"D-025"},"fraud.clusters":{"kind":"derived_metric","status":"mock","phase":2,"task":"D-026"},"fraud.cases":{"kind":"ai_interpretation","status":"mock","phase":5,"task":"AN-031"},"simulations.runs":{"kind":"paper_simulation","status":"live","phase":3,"task":"S-001"},"simulations.latency_curve":{"kind":"paper_simulation","status":"mock","phase":3,"task":"S-011"},"simulations.comparison":{"kind":"paper_simulation","status":"mock","phase":3,"task":"S-012"},"budget.ladder":{"kind":"paper_simulation","status":"mock","phase":4,"task":"S-020"},"budget.return_chart":{"kind":"paper_simulation","status":"mock","phase":4,"task":"S-021"},"budget.cost_breakdown":{"kind":"paper_simulation","status":"mock","phase":4,"task":"S-022"},"strategies.list":{"kind":"system","status":"mock","phase":4,"task":"W-022"},"strategies.experiments":{"kind":"paper_simulation","status":"mock","phase":4,"task":"S-023"},"ai.models":{"kind":"system","status":"mock","phase":5,"task":"A-003"},"ai.task_routes":{"kind":"system","status":"mock","phase":5,"task":"A-004"},"ai.usage":{"kind":"system","status":"mock","phase":5,"task":"A-006"},"projects.list":{"kind":"system","status":"mock","phase":6,"task":"PJ-001"},"projects.launch_checklist":{"kind":"system","status":"mock","phase":6,"task":"PJ-002"},"ops.audit_log":{"kind":"system","status":"live","phase":0,"task":"W-007"},"ops.kill_switch":{"kind":"system","status":"live","phase":0,"task":"W-008"},"analytics.jobs":{"kind":"system","status":"live","phase":0,"task":"AN-001"},"analytics.runs":{"kind":"system","status":"live","phase":0,"task":"AN-002"},"analytics.insights":{"kind":"ai_interpretation","status":"mock","phase":5,"task":"AN-030"},"analytics.budgets":{"kind":"system","status":"mock","phase":5,"task":"AN-020"}}};
+var JOBS=[{"key":"ops.outbox_backlog","title":"Outbox backlog & failed messages","executor":"laravel","enabled":true,"trig":"schedule","every":60},{"key":"data.coverage","title":"Data coverage score per pool (gaps, latency)","executor":"python","enabled":false,"trig":"schedule","every":900},{"key":"market.pulse_rollup","title":"Market pulse rollups (new tokens, volume, liquidity)","executor":"rust","enabled":false,"trig":"schedule","every":60},{"key":"wallet.score_recompute","title":"Wallet metrics & copyability scores","executor":"python","enabled":false,"trig":"schedule","every":3600},{"key":"token.risk_refresh","title":"Token Safety/Momentum/Quality subscores","executor":"python","enabled":false,"trig":"schedule","every":600},{"key":"fraud.graph_refresh","title":"Wallet graph clustering","executor":"python","enabled":false,"trig":"schedule","every":21600},{"key":"sim.calibration_check","title":"Paper-fill model calibration drift","executor":"python","enabled":false,"trig":"schedule","every":86400},{"key":"agent.market_analyst","title":"Market Analyst — market overview & anomaly explanation","executor":"ai_agent","enabled":false,"trig":"agent_loop","every":null},{"key":"agent.wallet_analyst","title":"Wallet Analyst — behaviour & copyability explanation","executor":"ai_agent","enabled":false,"trig":"agent_loop","every":null},{"key":"agent.token_analyst","title":"Token Analyst — dossier & risk explanation","executor":"ai_agent","enabled":false,"trig":"agent_loop","every":null},{"key":"agent.fraud_analyst","title":"Fraud Analyst — graph links & alternative hypotheses","executor":"ai_agent","enabled":false,"trig":"schedule","every":21600},{"key":"agent.strategy_researcher","title":"Strategy Researcher — hypotheses & experiment plans","executor":"ai_agent","enabled":false,"trig":"schedule","every":86400},{"key":"agent.performance_analyst","title":"Performance Analyst — replay/paper report interpretation","executor":"ai_agent","enabled":false,"trig":"event","every":null}];
+var PHASES={"0": "Foundation", "1": "Data Platform", "2": "Intelligence", "3": "Simulation MVP", "4": "Budget & Strategy Lab", "5": "AI Control Center", "6": "Project Studio"};
+</script>
+<script>
+
+var UID=0;
+var C={acc:'#8b6cff',cy:'#37c6ff',up:'#2fd08c',dn:'#ff5d7c',warn:'#ffb547',mut:'#8591a6',line:'#202a3c'};
+var S={filter:'all',paused:false,sel:0,modal:'',cmd:false,cmdQ:'',t:0,pre:0};
+function esc(s){return String(s).split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;')}
+function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+var R=rng(20261209);
+function rnd(a,b){return a+(b-a)*R()}
+function ri(a,b){return Math.floor(rnd(a,b+1))}
+function pick(a){return a[Math.floor(R()*a.length)]}
+function walk(n,start,vol,drift){var o=[],v=start;for(var i=0;i<n;i++){v=Math.max(start*0.03,v*(1+(R()-0.5)*vol+(drift||0)));o.push(v)}return o}
+function usd(v){var a=Math.abs(v),s=v<0?'-':'';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e3)return s+'$'+(a/1e3).toFixed(1)+'k';if(a>=1)return s+'$'+a.toFixed(2);if(a===0)return '$0';return s+'$'+a.toPrecision(3)}
+function pct(v,d){return (v>0?'+':'')+v.toFixed(d==null?1:d)+'%'}
+function cls(v){return v>=0?'up':'dn'}
+function age(m){return m<60?m+'m':(m<1440?Math.floor(m/60)+'h '+(m%60)+'m':Math.floor(m/1440)+'d')}
+function hexs(n){var s='',a='0123456789abcdef';for(var i=0;i<n;i++){s+=a.charAt(Math.floor(R()*16))}return s}
+function addr(){var a='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz',s='';for(var i=0;i<8;i++){s+=a.charAt(Math.floor(R()*a.length))}return s.slice(0,4)+'…'+s.slice(4)}
+
+/* ---------- charts (inline SVG; the real app uses ECharts wrappers, ADR-0017) ---------- */
+function pts(v,w,h,pad){var mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),d=(mx-mn)||1,n=Math.max(1,v.length-1);return v.map(function(x,i){return [(i/n)*w,h-pad-((x-mn)/d)*(h-2*pad)]})}
+function pstr(p){return p.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')}
+function spark(v,color,w,h){w=w||84;h=h||22;return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'"><polyline fill="none" stroke="'+color+'" stroke-width="1.5" points="'+pstr(pts(v,w,h,2))+'"/></svg>'}
+function area(v,o){o=o||{};var w=600,h=o.h||170,c=o.color||C.acc,p=pts(v,w,h,10),id='g'+(++UID),g='',mk='';
+ for(var i=1;i<4;i++){g+='<line x1="0" x2="'+w+'" y1="'+(h*i/4)+'" y2="'+(h*i/4)+'" stroke="'+C.line+'" vector-effect="non-scaling-stroke"/>'}
+ (o.marks||[]).forEach(function(m){var q=p[Math.min(p.length-1,m.i)];mk+='<line x1="'+q[0].toFixed(1)+'" x2="'+q[0].toFixed(1)+'" y1="0" y2="'+h+'" stroke="'+m.c+'" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'});
+ return '<svg class="chart" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" style="height:'+h+'px"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".32"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs>'+g+'<polygon fill="url(#'+id+')" points="0,'+h+' '+pstr(p)+' '+w+','+h+'"/><polyline fill="none" stroke="'+c+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pstr(p)+'"/>'+mk+'</svg>'}
+function vbars(items,h){h=h||150;var mx=Math.max.apply(null,items.map(function(x){return Math.abs(x.v)}))||1;return '<div class="vb" style="height:'+h+'px">'+items.map(function(x){return '<div class="vbc"><span class="vbv">'+esc(x.t)+'</span><i style="height:'+Math.max(3,Math.round(Math.abs(x.v)/mx*(h-44)))+'px;background:'+(x.c||C.acc)+'"></i><span class="vbl">'+esc(x.l)+'</span></div>'}).join('')+'</div>'}
+function hbar(v,color,max){return '<div class="bar"><i style="width:'+Math.max(2,Math.min(100,v/(max||100)*100))+'%;background:'+color+'"></i></div>'}
+function scol(v){return v>=70?C.up:(v>=45?C.warn:C.dn)}
+function pill(v){var c=scol(v);return '<span class="pill" style="color:'+c+';background:'+c+'22">'+v+'</span>'}
+function badge(t,c){return '<span class="bdg '+(c||'')+'">'+t+'</span>'}
+
+/* ---------- layout kit ---------- */
+var KIND={onchain_fact:'FACT',provider_estimate:'ESTIMATE',derived_metric:'METRIC',ai_interpretation:'AI',paper_simulation:'PAPER',system:'SYSTEM'};
+function prov(res){if(!res){return ''}var r=REG.resources[res];if(!r){return badge('NEW','mock')}return '<span title="'+esc(res+' · task '+r.task+' · phase '+r.phase)+'">'+badge(KIND[r.kind]||'DATA',r.kind==='ai_interpretation'?'ai':'')+' '+badge(r.status==='live'?'LIVE':'MOCK',r.status==='live'?'live':'mock')+'</span>'}
+function panel(title,body,o){o=o||{};return '<section class="panel" style="grid-column:span '+(o.span||4)+'"><header><h3>'+title+'</h3>'+(o.sub?'<span class="sub">'+o.sub+'</span>':'')+'<span class="sp"></span>'+(o.act||'')+prov(o.res)+'</header><div class="pb'+(o.flush?' flush':'')+'"'+(o.live?' data-live="'+o.live+'"':'')+'>'+body+'</div></section>'}
+function table(cols,rows,go){return '<table class="t"><thead><tr>'+cols.map(function(c){return '<th class="'+(c.c||'')+'">'+c.h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r,i){return '<tr'+(go?' class="go" data-go="'+go(r,i)+'"':'')+'>'+cols.map(function(c){return '<td class="'+(c.c||'')+'">'+c.f(r,i)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'}
+function tile(l,v,d,dc){return '<div class="tile"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="d '+(dc||'mut')+'">'+(d||'&nbsp;')+'</div></div>'}
+function head(title,sub,act){return '<div class="ph"><div><h1>'+title+'</h1><p>'+sub+'</p></div><span class="sp"></span>'+(act||'')+'</div>'}
+function btn(label,act,arg,c){return '<button class="btn '+(c||'')+'" data-act="'+act+'"'+(arg!=null?' data-arg="'+esc(arg)+'"':'')+'>'+label+'</button>'}
+function kv(pairs){return '<dl class="kv">'+pairs.map(function(p){return '<dt>'+p[0]+'</dt><dd>'+p[1]+'</dd>'}).join('')+'</dl>'}
+function symc(t){return '<span class="sym"><span class="av" style="background:'+t.col+'">'+t.sym.slice(0,2)+'</span><span><b>'+t.sym+'</b><br><span class="mut mono" style="font-size:10px">'+age(t.age)+' · '+t.mint+'</span></span></span>'}
+function flags(t){return t.flags.map(function(f){return '<span class="flag">⚑ '+f+'</span>'}).join('')}
+function ainote(text,facts,conf){return '<div class="note"><div class="row" style="margin-bottom:6px">'+badge('AI INTERPRETATION','ai')+'<span class="mut">local-stub model · confidence '+conf+'</span></div>'+text+'<div style="margin-top:8px"><span class="mut" style="font-size:11px">facts used (computed by code, not by the model): </span>'+facts.map(function(f){return '<span class="tag">'+f+'</span>'}).join('')+'</div></div>'}
+
+/* ---------- demo data (deterministic, invented) ---------- */
+var COLS=['#8b6cff','#37c6ff','#2fd08c','#ffb547','#ff5d7c','#f472d0','#5eead4','#a3e635'];
+var NAMES=['MOONCAT','FROGZ','WIFHAT','GIGA','BONKERS','SOLAPE','TURBO','NYAN','DEGEN','SHIBX','CATNIP','RUGME','PEPE2X','HODLR'];
+var FLAGS={1:['sniper cluster'],3:['dev sold 40%'],5:['wash ring'],8:['LP unlocked'],10:['bundle launch'],11:['LP pulled','rug']};
+var STAGES=['detected','scored','simulated','watch','rejected'];
+var TOK=NAMES.map(function(s,i){var rug=(i===11),ser=walk(64,rnd(0.00002,0.004),0.16,rug?-0.035:0.006),safety=rug?6:ri(58,96);if(FLAGS[i]&&!rug){safety=ri(22,52)}var mom=ri(20,97),q=ri(30,92),last=ser[ser.length-1];
+ return {i:i,sym:s,mint:addr(),col:COLS[i%COLS.length],age:ri(3,900),ser:ser,price:last,ch5:(last/ser[ser.length-6]-1)*100,ch1:(last/ser[ser.length-31]-1)*100,liq:rnd(8e3,9e5),vol:rnd(5e3,2.4e6),holders:ri(80,9200),top10:rnd(14,78),safety:safety,mom:mom,q:q,score:Math.round(safety*0.45+mom*0.3+q*0.25),flags:FLAGS[i]||[],stage:rug?'rejected':STAGES[i%4]}});
+var WTAG=['smart money','sniper','early buyer','bot · MEV','insider?','swing','smart money','sniper','farmer','copy-trader'];
+var WAL=WTAG.map(function(t,i){var eq=walk(48,1000,0.09,(i%4===3)?-0.004:0.012);return {i:i,a:addr(),tag:t,eq:eq,pnl:eq[eq.length-1]-1000,win:rnd(31,78),hold:ri(2,340),copy:ri(18,94),trades:ri(40,1900),lat:ri(1,45)}});
+var PULSE=walk(72,1100,0.07,0.002);
+var EVK=[['swap · buy',C.up],['swap · sell',C.dn],['pool created',C.cy],['liquidity add',C.acc],['liquidity remove',C.warn]];
+var TAPE=[];
+function pushEv(){var t=pick(TOK),k=pick(EVK);TAPE.unshift({ts:new Date(),sym:t.sym,i:t.i,k:k[0],c:k[1],amt:rnd(20,9000)});if(TAPE.length>11){TAPE.pop()}}
+for(var z0=0;z0<11;z0++){pushEv()}
+var ALERTS=[['dn','RUGME','LP removed 96% in one tx — token rejected','2m'],['warn','FROGZ','7 wallets funded from one source bought in block 0','9m'],['warn','SOLAPE','wash-trading ring: 64% of volume between 5 wallets','14m'],['mut','data','coverage gap 41 s on pool SHIBX/SOL — replay blocked for this window','31m']];
+var SERVICES=[['web','ok',3],['bus-relay','ok',5],['bus-consumer','ok',4],['scheduler','ok',8],['sim-runner','ok',6],['ingestor','ok',2],['research-worker','ok',11],['horizon','ok',7]];
+var RUNS=[
+ {id:'run-91c4',strat:'early-momentum v3',ds:'synth-12-08 · 41k events',budget:200,st:'completed',prog:100,pnl:38.4,fills:17,slip:1.9,hash:'c35b46f5…5865fe'},
+ {id:'run-7e02',strat:'copy-smart-wallets v1',ds:'synth-12-08 · 41k events',budget:200,st:'completed',prog:100,pnl:-12.1,fills:9,slip:3.4,hash:'9a1f03bd…77c210'},
+ {id:'run-55aa',strat:'early-momentum v2',ds:'synth-12-07 · 38k events',budget:50,st:'failed',prog:40,pnl:0,fills:0,slip:0,hash:'—'}];
+
+/* ---------- screens: overview & intelligence ---------- */
+function liveTiles(){var ev=1180+Math.round(Math.sin(S.t/3)*140),open=TOK.filter(function(t){return t.stage!=='rejected'}).length;
+ return tile('Events / min',ev.toLocaleString('en-US'),'feed lag '+(60+(S.t*37)%90)+' ms','up')+tile('New pools · 1h',String(23+S.t%4),'+12.5% vs previous hour','up')+tile('Open candidates',String(open),'3 awaiting paper simulation','warn')+tile('Paper PnL · 7d','+$412.60','+8.3% on $5k paper budget','up')+tile('AI agents',S.paused?'paused':'6 active',S.paused?'kill switch engaged':'last insight 2m ago',S.paused?'dn':'up')+tile('Bus backlog',String(S.t%3),'outbox 0 · DLQ 0','mut')}
+function liveTape(){return '<div class="tape">'+TAPE.map(function(e){return '<div class="ev" data-go="#/token/'+e.i+'"><span class="mono mut">'+e.ts.toTimeString().slice(0,8)+'</span><span class="dot" style="color:'+e.c+'"></span><b>'+e.sym+'</b><span class="mut">'+e.k+'</span><span class="sp"></span><span class="mono">'+usd(e.amt)+'</span></div>'}).join('')+'</div>'}
+function pipeline(){var nm={detected:'Detected',scored:'Scored',simulated:'Paper-simulated',watch:'Watchlist',rejected:'Rejected'};
+ return '<div class="kan">'+STAGES.map(function(st){var it=TOK.filter(function(t){return t.stage===st});return '<div class="col"><h4>'+nm[st]+'<span class="mut"> · '+it.length+'</span></h4>'+it.map(function(t){return '<div class="card" data-go="#/token/'+t.i+'"><div class="row"><b>'+t.sym+'</b><span class="sp"></span>'+pill(t.score)+'</div><div class="mut" style="font-size:11px;margin-top:3px">'+(t.flags.length?'<span class="dn">⚑ '+t.flags.join(', ')+'</span>':'liq '+usd(t.liq)+' · age '+age(t.age))+'</div></div>'}).join('')+'</div>'}).join('')+'</div>'}
+function svcGrid(){return '<div class="list">'+SERVICES.map(function(s){return '<div class="row"><span class="dot up"></span><b>'+s[0]+'</b><span class="sp"></span><span class="mono mut">heartbeat '+s[2]+' s ago</span></div>'}).join('')+'</div>'}
+function alertList(){return '<div class="list">'+ALERTS.map(function(a){return '<div><div class="row"><span class="dot '+a[0]+'"></span><b>'+a[1]+'</b><span class="sp"></span><span class="mono mut">'+a[3]+'</span></div><div class="mut" style="margin-top:2px">'+a[2]+'</div></div>'}).join('')+'</div>'}
+function vDash(){
+ return head('Command Center','What the market, the pipeline and the system are doing right now.',btn('New paper run','newRun',null,'pri'))+
+ '<div class="tiles" data-live="tiles">'+liveTiles()+'</div><div class="grid">'+
+ panel('Market pulse',area(PULSE,{h:190,color:C.cy})+'<div class="legend"><span>events per minute · last 6 h</span><span class="sp"></span><span>peak 1,412</span><span>median 1,096</span></div>',{span:8,res:'market.pulse',sub:'events / min'})+
+ panel('Live tape',liveTape(),{span:4,flush:true,live:'tape',sub:'canonical events'})+
+ panel('Candidate pipeline',pipeline(),{span:12,res:'candidates.new',sub:'token → score → paper simulation → decision'})+
+ panel('Risk alerts',alertList(),{span:4,flush:true,res:'risk.alerts'})+
+ panel('Agent activity','<div class="list"><div><b>Market Analyst</b> <span class="mut">· 2m ago</span><div class="mut">New-pool rate is 1.4× the 24 h median; 3 of 23 launches share one funding wallet.</div></div><div><b>Fraud Analyst</b> <span class="mut">· 14m ago</span><div class="mut">SOLAPE volume is mostly circular; alternative hypothesis: market-maker inventory.</div></div><div><b>Performance Analyst</b> <span class="mut">· 1h ago</span><div class="mut">run-91c4: 71% of PnL came from two fills; result is fragile to +250 ms latency.</div></div></div>',{span:4,flush:true,res:'analytics.insights',act:btn('All agents','go','#/analytics','sm')})+
+ panel('System',svcGrid(),{span:4,flush:true,res:'system.services'})+'</div>'}
+
+function radarRows(){return TOK.filter(function(t){if(S.filter==='new'){return t.age<60}if(S.filter==='top'){return t.score>=70}if(S.filter==='flag'){return t.flags.length>0}return true}).sort(function(a,b){return b.score-a.score})}
+function vRadar(){var f=[['all','All'],['new','New < 1h'],['top','Score ≥ 70'],['flag','Flagged']];
+ var cols=[{h:'Token',f:symc},{h:'Price',c:'num',f:function(t){return usd(t.price)}},{h:'5m',c:'num',f:function(t){return '<span class="'+cls(t.ch5)+'">'+pct(t.ch5)+'</span>'}},{h:'1h',c:'num',f:function(t){return '<span class="'+cls(t.ch1)+'">'+pct(t.ch1)+'</span>'}},{h:'Trend',f:function(t){return spark(t.ser,t.ch1>=0?C.up:C.dn)}},{h:'Liquidity',c:'num',f:function(t){return usd(t.liq)}},{h:'Vol 1h',c:'num',f:function(t){return usd(t.vol)}},{h:'Holders',c:'num',f:function(t){return t.holders.toLocaleString('en-US')}},{h:'Top-10',c:'num',f:function(t){return '<span class="'+(t.top10>50?'dn':'mut')+'">'+t.top10.toFixed(0)+'%</span>'}},{h:'Safety',f:function(t){return hbar(t.safety,scol(t.safety))}},{h:'Score',c:'num',f:function(t){return pill(t.score)}},{h:'Flags',f:flags}];
+ return head('Market Radar','Every new pool and token, scored and flagged. Click a row to open the dossier.',f.map(function(x){return btn(x[1],'filter',x[0],'tab'+(S.filter===x[0]?' on':''))}).join(''))+'<div class="grid">'+
+ panel('Tokens',table(cols,radarRows(),function(t){return '#/token/'+t.i}),{span:12,flush:true,res:'market.tokens',sub:radarRows().length+' shown'})+
+ panel('New pools',table([{h:'Pool',f:function(t){return '<b>'+t.sym+'</b> / SOL'}},{h:'Age',c:'num',f:function(t){return age(t.age)}},{h:'Initial liq',c:'num',f:function(t){return usd(t.liq*0.4)}},{h:'First buyers',c:'num',f:function(t){return String(5+t.i*3)}}],TOK.slice().sort(function(a,b){return a.age-b.age}).slice(0,6),function(t){return '#/token/'+t.i}),{span:6,flush:true,res:'market.new_pools'})+
+ panel('Liquidity changes',table([{h:'Pool',f:function(t){return '<b>'+t.sym+'</b> / SOL'}},{h:'Change',c:'num',f:function(t){var d=(t.i===11?-96:((t.i*37)%50)-18);return '<span class="'+cls(d)+'">'+pct(d,0)+'</span>'}},{h:'Now',c:'num',f:function(t){return usd(t.liq)}},{h:'Who',f:function(t){return '<span class="mono mut">'+WAL[t.i%WAL.length].a+'</span>'}}],TOK.slice(6,12),function(t){return '#/token/'+t.i}),{span:6,flush:true,res:'market.liquidity_changes'})+'</div>'}
+
+function vToken(arg){var t=TOK[Math.max(0,Math.min(TOK.length-1,parseInt(arg||'0',10)||0))];
+ var marks=[{i:2,c:C.cy},{i:9,c:C.warn},{i:34,c:C.dn},{i:52,c:C.acc}];
+ var tl=[['00:00','pool created · initial liquidity '+usd(t.liq*0.4),C.cy],['00:04','first 12 buyers in the same block (sniper pattern)',C.warn],['00:31','dev wallet sold '+(t.flags.length?'40':'6')+'% of supply',C.dn],['01:10','liquidity +'+(10+t.i)+'% by 2 wallets',C.acc],['02:25','holder count crossed '+t.holders.toLocaleString('en-US'),C.up]];
+ var subs=[['Safety',t.safety],['Momentum',t.mom],['Quality',t.q],['Liquidity depth',Math.min(98,Math.round(t.liq/9e3))],['Holder dispersion',Math.round(100-t.top10)]];
+ return head(symc(t)+' <span style="margin-left:10px">'+pill(t.score)+'</span>','Token dossier · everything known about one token, with the provenance of every number.',btn('◂ Radar','go','#/radar')+btn('Add to watchlist','toast','watch')+btn('Paper-simulate entry','newRun',t.i,'pri'))+
+ '<div class="tiles">'+tile('Price',usd(t.price),pct(t.ch1)+' · 1h',cls(t.ch1))+tile('Liquidity',usd(t.liq),'pool '+t.sym+'/SOL')+tile('Volume · 1h',usd(t.vol),'')+tile('Holders',t.holders.toLocaleString('en-US'),'top-10 hold '+t.top10.toFixed(0)+'%',t.top10>50?'dn':'mut')+tile('Age',age(t.age),'since pool creation')+tile('Verdict',t.stage,t.flags.length?t.flags.join(', '):'no flags',t.flags.length?'dn':'up')+'</div><div class="grid">'+
+ panel('Price & events',area(t.ser,{h:230,color:t.ch1>=0?C.up:C.dn,marks:marks})+'<div class="legend"><span><span class="dot" style="color:'+C.cy+'"></span> pool created</span><span><span class="dot" style="color:'+C.warn+'"></span> sniper buys</span><span><span class="dot" style="color:'+C.dn+'"></span> dev sell</span><span><span class="dot" style="color:'+C.acc+'"></span> liquidity add</span></div>',{span:8,res:'tokens.timeline',sub:'price in SOL · event markers'})+
+ panel('Subscores','<div style="display:grid;gap:10px">'+subs.map(function(s){return '<div><div class="row"><span>'+s[0]+'</span><span class="sp"></span><span class="mono" style="color:'+scol(s[1])+'">'+s[1]+'</span></div>'+hbar(s[1],scol(s[1]))+'</div>'}).join('')+'</div><p class="mut" style="margin-top:10px;font-size:11px">Formulas: baseline-v0 (transparent, temporary).</p>',{span:4,res:'tokens.subscores'})+
+ panel('Timeline','<div class="list">'+tl.map(function(e){return '<div class="row"><span class="mono mut">+'+e[0]+'</span><span class="dot" style="color:'+e[2]+'"></span><span>'+e[1]+'</span></div>'}).join('')+'</div>',{span:5,flush:true,res:'tokens.timeline'})+
+ panel('Analyst note',ainote('<b>'+t.sym+'</b> shows '+(t.flags.length?'a launch pattern typical for coordinated wallets: early buyers share a funding source and the developer reduced exposure within the first half hour. Momentum is real but concentrated.':'organic early distribution: no shared funding among the first buyers and liquidity grew from independent wallets.')+' Alternative hypothesis: '+(t.flags.length?'a market maker seeding inventory.':'activity is too thin to judge yet.'),['top10='+t.top10.toFixed(0)+'%','block0_buyers='+(5+t.i*3),'dev_sold='+(t.flags.length?40:6)+'%','liq='+usd(t.liq)],(t.flags.length?'0.71':'0.58')),{span:7,res:'tokens.dossier'})+
+ panel('Wallets in this token',table([{h:'Wallet',f:function(w){return '<span class="mono">'+w.a+'</span> <span class="tag">'+w.tag+'</span>'}},{h:'Entered',c:'num',f:function(w){return '+'+w.lat+' s'}},{h:'PnL here',c:'num',f:function(w){return '<span class="'+cls(w.pnl)+'">'+usd(w.pnl/4)+'</span>'}},{h:'Copyability',c:'num',f:function(w){return pill(w.copy)}}],WAL.slice(0,5),function(w){return '#/wallet/'+w.i}),{span:12,flush:true,res:'wallets.ranking'})+'</div>'}
+
+function vWallets(arg){var w=WAL[Math.max(0,Math.min(WAL.length-1,parseInt(arg||'0',10)||0))];
+ var hist=[['<1m',9],['1-5m',22],['5-30m',31],['30m-2h',18],['2-12h',12],['>12h',8]].map(function(x){return {l:x[0],v:x[1],t:x[1]+'%',c:C.cy}});
+ return head('Wallet Intelligence','Who is consistently early and right — and whether their trades can actually be copied.','')+'<div class="grid">'+
+ panel('Ranking',table([{h:'Wallet',f:function(x){return '<span class="mono">'+x.a+'</span> <span class="tag">'+x.tag+'</span>'}},{h:'PnL 30d',c:'num',f:function(x){return '<span class="'+cls(x.pnl)+'">'+usd(x.pnl)+'</span>'}},{h:'Win',c:'num',f:function(x){return x.win.toFixed(0)+'%'}},{h:'Equity',f:function(x){return spark(x.eq,x.pnl>=0?C.up:C.dn)}},{h:'Copy',c:'num',f:function(x){return pill(x.copy)}}],WAL.slice().sort(function(a,b){return b.copy-a.copy}),function(x){return '#/wallet/'+x.i}),{span:7,flush:true,res:'wallets.ranking',sub:'click a row'})+
+ panel('Profile · '+w.a,kv([['Label',w.tag],['Trades · 30d',w.trades],['Win rate',w.win.toFixed(1)+'%'],['Median hold',age(w.hold)],['Median entry delay','+'+w.lat+' s after pool'],['Copyability',pill(w.copy)]])+'<p class="mut" style="margin-top:10px;font-size:11px">Copyability = can a follower with realistic latency and slippage reproduce the result (not just “is this wallet profitable”).</p>',{span:5,res:'wallets.profile'})+
+ panel('Equity curve',area(w.eq,{h:180,color:w.pnl>=0?C.up:C.dn}),{span:7,res:'wallets.equity_curve',sub:'paper equity if copied from day 1'})+
+ panel('Hold-time distribution',vbars(hist,180),{span:5,res:'wallets.hold_time_hist'})+'</div>'}
+
+function vFraud(){var nodes=[],edges=[],cl=[[150,150,7,C.dn],[390,110,5,C.warn],[470,240,4,C.cy]];
+ cl.forEach(function(c,ci){var base=nodes.length;nodes.push({x:c[0],y:c[1],r:9,c:c[3]});for(var k=0;k<c[2];k++){var an=(k/c[2])*6.283+ci,rad=58+((k*17)%26);nodes.push({x:c[0]+Math.cos(an)*rad,y:c[1]+Math.sin(an)*rad,r:5,c:c[3]});edges.push([base,nodes.length-1]);if(k>0&&k%2===0){edges.push([nodes.length-1,nodes.length-2])}}});
+ edges.push([0,8]);edges.push([8,14]);
+ var svg='<svg viewBox="0 0 600 320" style="width:100%;height:320px">'+edges.map(function(e){var a=nodes[e[0]],b=nodes[e[1]];return '<line x1="'+a.x.toFixed(0)+'" y1="'+a.y.toFixed(0)+'" x2="'+b.x.toFixed(0)+'" y2="'+b.y.toFixed(0)+'" stroke="#34415e" stroke-width="1.2"/>'}).join('')+nodes.map(function(n){return '<circle cx="'+n.x.toFixed(0)+'" cy="'+n.y.toFixed(0)+'" r="'+n.r+'" fill="'+n.c+'" fill-opacity=".85" stroke="#0a0d13" stroke-width="2"/>'}).join('')+'</svg>';
+ var cases=[['Cluster A · FROGZ launch','8 wallets, one funding source, block-0 buys','0.82',C.dn],['Cluster B · SOLAPE wash ring','5 wallets, circular volume 64%','0.74',C.warn],['Cluster C · CATNIP bundle','4 wallets, bundled launch tx','0.55',C.cy]];
+ return head('Fraud Explorer','Wallet graph: who funds whom, who trades in circles, who launches in bundles.','')+'<div class="grid">'+
+ panel('Wallet graph',svg+'<div class="legend"><span>big node = funding source</span><span>edge = transfer or same-block trade</span><span>colour = cluster</span></div>',{span:8,res:'fraud.clusters',sub:'3 clusters · 19 wallets'})+
+ panel('Cases','<div class="list">'+cases.map(function(c){return '<div><div class="row"><span class="dot" style="color:'+c[3]+'"></span><b>'+c[0]+'</b></div><div class="mut" style="margin:2px 0 4px">'+c[1]+'</div><div class="row"><span class="mut">confidence</span>'+hbar(parseFloat(c[2])*100,c[3])+'<span class="mono">'+c[2]+'</span></div></div>'}).join('')+'</div>',{span:4,flush:true,res:'fraud.cases'})+
+ panel('Analyst note',ainote('Cluster A is the strongest case: every member was funded from one wallet within 40 minutes before launch and all bought in block 0. Alternative hypotheses are listed with each case — a cluster is evidence of coordination, not proof of intent.',['wallets=8','funding_sources=1','block0_share=100%','window=40m'],'0.82'),{span:12,res:'fraud.cases'})+'</div>'}
+
+/* ---------- screens: labs ---------- */
+function stp(st){var c={completed:C.up,failed:C.dn,running:C.acc,accepted:C.cy,queued:C.warn,ok:C.up,active:C.up,paused:C.dn,planned:C.mut,draft:C.mut,paper:C.cy,retired:C.dn}[st]||C.mut;return '<span class="pill" style="color:'+c+';background:'+c+'22">'+st+'</span>'}
+function stepper(r){var order=['queued','accepted','running','completed'],idx=order.indexOf(r.st),sub={queued:'outbox → bus',accepted:'sim-runner took the command',running:'replay · point-in-time view',completed:'result stored with hash'};
+ return '<div class="steps">'+order.map(function(s,i){var c='';if(r.st==='failed'){c=(i<2?'done':(i===2?'fail':''))}else if(r.st==='completed'||i<idx){c='done'}else if(i===idx){c='now'}return '<div class="step '+c+'"><b>'+(i+1)+' · '+s.toUpperCase()+'</b><small>'+sub[s]+'</small></div>'}).join('')+'</div>'}
+function vSim(arg){S.sel=Math.max(0,Math.min(RUNS.length-1,parseInt(arg||'0',10)||0));var r=RUNS[S.sel];
+ var lat=[[0,52],[100,46],[250,38],[500,21],[1000,4],[2000,-19]].map(function(x){return {l:x[0]+' ms',v:x[1],t:(x[1]>0?'+':'')+x[1]+' $',c:x[1]>=0?C.up:C.dn}});
+ var cmp=[['cpmm-v1 · ideal','+$52.10','0.0%','upper bound, not achievable'],['cpmm-v1 · 250 ms latency','+$38.40','1.9%','default profile'],['+ priority fee, failed tx 6%','+$29.70','2.6%','realistic'],['pessimistic · 1 s, impact ×1.5','+$4.20','4.8%','stress']];
+ var detail=stepper(r)+(r.st==='running'?'<div class="prog"><i style="width:'+r.prog+'%"></i></div>':'')+'<div style="margin-top:12px">'+kv([['Strategy',r.strat],['Dataset',r.ds],['Paper budget',usd(r.budget)],['Fills',r.st==='completed'?r.fills:'—'],['Avg slippage',r.st==='completed'?r.slip+'%':'—'],['PnL',r.st==='completed'?'<span class="'+cls(r.pnl)+'">'+usd(r.pnl)+'</span>':'—'],['result_hash','<span class="mono">'+r.hash+'</span>']])+'</div>'+(r.st==='completed'?'<div class="row" style="margin-top:12px">'+btn('Replay again','toast','Replay finished: result_hash is identical — the run is reproducible.','sm')+btn('Open report','toast','The report screen is part of the Simulation Lab task F-107.','sm')+'</div>':'')+(r.st==='failed'?'<p class="dn" style="margin-top:10px">deadline_exceeded — closed automatically by the reaper after 900 s.</p>':'');
+ return head('Simulation Lab','Paper runs on recorded events. Same dataset + same strategy = the same result hash, every time.',btn('New paper run','newRun',null,'pri'))+'<div class="grid">'+
+ panel('Runs',table([{h:'Run',f:function(x,i){return '<span class="mono">'+(i===S.sel?'▸ ':'')+x.id+'</span>'}},{h:'Strategy',f:function(x){return x.strat}},{h:'Dataset',f:function(x){return '<span class="mut">'+x.ds+'</span>'}},{h:'Budget',c:'num',f:function(x){return usd(x.budget)}},{h:'Status',f:function(x){return stp(x.st)}},{h:'PnL',c:'num',f:function(x){return x.st==='completed'?'<span class="'+cls(x.pnl)+'">'+usd(x.pnl)+'</span>':'—'}}],RUNS,function(x,i){return '#/sim/'+i}),{span:7,flush:true,res:'simulations.runs',sub:'click a run'})+
+ panel('Run '+r.id,detail,{span:5,res:'simulations.runs'})+
+ panel('PnL vs latency',vbars(lat,180)+'<p class="mut" style="margin-top:8px;font-size:11px">How fast the edge disappears when your order arrives later.</p>',{span:6,res:'simulations.latency_curve'})+
+ panel('Fill-model comparison',table([{h:'Model',f:function(x){return x[0]}},{h:'PnL',c:'num',f:function(x){return x[1]}},{h:'Slippage',c:'num',f:function(x){return x[2]}},{h:'Meaning',f:function(x){return '<span class="mut">'+x[3]+'</span>'}}],cmp,null),{span:6,flush:true,res:'simulations.comparison'})+'</div>'}
+var LADDER=[[10,-18,61,'fees eat the edge'],[50,4,34,'break-even'],[200,19,17,'sweet spot'],[1000,11,12,'own price impact grows'],[5000,-6,9,'pools too shallow']];
+function vBudget(){var cost=[['DEX fee',22,C.acc],['Priority fee',18,C.cy],['Slippage',31,C.warn],['Price impact',21,C.dn],['Failed tx',8,C.mut]];
+ return head('Budget Lab','The same strategy at different sizes: where it starts to work and where it stops.','')+'<div class="grid">'+
+ panel('Budget ladder','<div class="kan">'+LADDER.map(function(l){return '<div class="col"><h4>'+usd(l[0])+' budget</h4><div class="mono '+cls(l[1])+'" style="font-size:20px;margin:0 4px">'+pct(l[1],0)+'</div><div class="mut" style="margin:2px 4px 8px;font-size:11px">net return · 30 d paper</div><div style="margin:0 4px"><div class="row"><span class="mut" style="font-size:11px">costs</span><span class="sp"></span><span class="mono" style="font-size:11px">'+l[2]+'% of gross</span></div>'+hbar(l[2],l[2]>40?C.dn:C.warn)+'<div style="margin-top:8px"><span class="tag">'+l[3]+'</span></div></div></div>'}).join('')+'</div>',{span:12,res:'budget.ladder',sub:'early-momentum v3 · synthetic dataset'})+
+ panel('Net return by budget',vbars(LADDER.map(function(l){return {l:usd(l[0]),v:l[1],t:pct(l[1],0),c:l[1]>=0?C.up:C.dn}}),190),{span:6,res:'budget.return_chart'})+
+ panel('Where the money goes','<div class="two">'+cost.map(function(c){return '<i style="width:'+c[1]+'%;background:'+c[2]+'"></i>'}).join('')+'</div><div style="margin-top:12px">'+kv(cost.map(function(c){return ['<span class="dot" style="color:'+c[2]+'"></span> '+c[0],c[1]+'%']}))+'</div>',{span:6,res:'budget.cost_breakdown',sub:'at $200'})+'</div>'}
+function vStrategy(){var st=[['early-momentum','v3','paper','+$38.40',14],['copy-smart-wallets','v1','paper','-$12.10',6],['liquidity-shock-fade','v0','draft','—',0],['early-momentum','v2','retired','+$9.80',21]];
+ var ex=[['Exit at +40% instead of trailing stop','exit rule','synth-12-08','+$11.20','keep'],['Skip tokens with top-10 > 50%','entry filter','synth-12-08','+$6.90','keep'],['Enter within 5 s of pool creation','entry timing','synth-12-07','-$21.40','reject'],['Copy only wallets with copyability ≥ 70','wallet filter','synth-12-08','+$3.10','needs more data']];
+ var diff='<pre class="mono" style="margin:0;font-size:11.5px;line-height:1.7;white-space:pre-wrap">  entry.max_pool_age_s      120\n<span class="dn">- entry.min_safety           45</span>\n<span class="up">+ entry.min_safety           60</span>\n<span class="dn">- exit.rule                 trailing_stop(15%)</span>\n<span class="up">+ exit.rule                 take_profit(40%) | stop(12%)</span>\n  size.per_trade            4% of budget</pre>';
+ return head('Strategy Lab','Hypothesis → experiment → verdict. Every change is versioned and re-run on the same data.',btn('New experiment','toast','Experiment form is part of task F-109.','pri'))+'<div class="grid">'+
+ panel('Strategies',table([{h:'Strategy',f:function(x){return '<b>'+x[0]+'</b> <span class="tag">'+x[1]+'</span>'}},{h:'Status',f:function(x){return stp(x[2])}},{h:'Last PnL',c:'num',f:function(x){return x[3]}},{h:'Runs',c:'num',f:function(x){return x[4]}}],st,null),{span:6,flush:true,res:'strategies.list'})+
+ panel('early-momentum · v2 → v3',diff,{span:6,sub:'parameter diff'})+
+ panel('Experiments',table([{h:'Hypothesis',f:function(x){return x[0]}},{h:'Change',f:function(x){return '<span class="tag">'+x[1]+'</span>'}},{h:'Dataset',f:function(x){return '<span class="mut">'+x[2]+'</span>'}},{h:'Δ PnL',c:'num',f:function(x){return '<span class="'+(x[3].charAt(0)==='+'?'up':'dn')+'">'+x[3]+'</span>'}},{h:'Verdict',f:function(x){return '<b>'+x[4]+'</b>'}}],ex,null),{span:12,flush:true,res:'strategies.experiments'})+'</div>'}
+
+/* ---------- screens: automation ---------- */
+var AN_RUNS=[['ops.outbox_backlog','schedule','ok','0.2 s'],['agent.market_analyst','agent loop','ok','4.1 s'],['token.risk_refresh','event','ok','1.8 s'],['market.pulse_rollup','schedule','ok','0.6 s'],['fraud.graph_refresh','schedule','ok','12.4 s'],['agent.fraud_analyst','agent loop','ok','5.3 s']].map(function(x,i){return {job:x[0],trig:x[1],st:x[2],dur:x[3],ago:(i*3+1)+'m'}});
+function dur(s){return s<3600?Math.round(s/60)+' min':(s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d')}
+function trigLabel(j){if(j.trig==='schedule'){return 'every '+dur(j.every||3600)}if(j.trig==='agent_loop'){return 'continuous loop'}return j.trig}
+function lane(j){var tr='',k;if(j.trig==='agent_loop'){tr='<i class="cont"></i>'}else if(j.trig==='schedule'){var n=Math.max(1,Math.min(48,Math.round(86400/(j.every||3600))));for(k=0;k<n;k++){tr+='<i style="left:'+(k/n*100).toFixed(1)+'%"></i>'}}else{for(k=0;k<9;k++){tr+='<i class="evt" style="left:'+((k*41+j.key.length*7)%97)+'%"></i>'}}
+ var off=S.paused&&j.executor==='ai_agent';
+ return '<div class="lane'+(off?' off':'')+'"><div><b>'+esc(j.title.split(' — ')[0])+'</b> '+(j.enabled?badge('ENABLED','live'):badge('PLANNED','mock'))+'<br><span class="mono mut" style="font-size:10px">'+j.key+' · '+j.executor+' · '+trigLabel(j)+'</span></div><div class="trk">'+tr+'</div><div style="text-align:right">'+(off?'<span class="dn mono" style="font-size:10px">PAUSED</span>':btn('Run','runJob',j.key,'sm'))+'</div></div>'}
+function vAnalytics(){var ag=JOBS.filter(function(j){return j.executor==='ai_agent'}),en=JOBS.filter(function(j){return j.enabled}).length;
+ var ins=[['Market Analyst','New-pool rate is 1.4× the 24 h median; three launches share one funding wallet.',['new_pools_1h=23','median_24h=16','shared_funder=3']],['Token Analyst','WIFHAT: momentum is high but 61% of volume comes from 4 wallets.',['mom=88','vol_top4=61%']],['Strategy Researcher','Proposed experiment: skip tokens with top-10 holders above 50%.',['runs=14','loss_share_top10gt50=72%']]];
+ return head('Analytics &amp; Agents','The always-on plane: schedules, continuous agent loops, bus events and manual runs — one journal for all of them.',btn(S.paused?'Resume all AI':'Pause all AI','pause',null,S.paused?'pri':'dng'))+
+ '<div class="tiles">'+tile('Jobs in catalog',String(JOBS.length),en+' enabled today · target 12','mut')+tile('Runs · 24 h','1,912','0 overlapping','up')+tile('Failures · 24 h','3','all retried','warn')+tile('AI spend today','$0.00','limit $2.00 · local-stub','mut')+tile('Agents',S.paused?'paused':ag.length+' looping',S.paused?'kill switch':'fact-gate on',S.paused?'dn':'up')+tile('Rejected answers','7','numbers not found in facts','warn')+'</div><div class="grid">'+
+ panel('Schedule · next 24 h','<div>'+JOBS.map(lane).join('')+'</div>',{span:12,flush:true,res:'analytics.jobs',sub:'tick = scheduled run · band = continuous loop · dot = bus event'})+
+ panel('Run journal',table([{h:'Job',f:function(x){return '<span class="mono">'+x.job+'</span>'}},{h:'Trigger',f:function(x){return '<span class="tag">'+x.trig+'</span>'}},{h:'Status',f:function(x){return stp(x.st)}},{h:'Duration',c:'num',f:function(x){return x.dur}},{h:'When',c:'num',f:function(x){return x.ago}}],AN_RUNS,null),{span:7,flush:true,res:'analytics.runs'})+
+ panel('Insights','<div class="list">'+ins.map(function(x){return '<div><b>'+x[0]+'</b><div class="mut" style="margin:2px 0 5px">'+x[1]+'</div>'+x[2].map(function(f){return '<span class="tag">'+f+'</span>'}).join('')+'</div>'}).join('')+'</div>',{span:5,flush:true,res:'analytics.insights',sub:'every number traceable to a fact'})+
+ panel('Agents','<div class="agents">'+ag.map(function(j,i){var p=j.title.split(' — '),used=12+i*9;return '<div class="agent"><div class="row"><b>'+esc(p[0])+'</b><span class="sp"></span>'+stp(S.paused?'paused':'active')+'</div><div class="mut" style="margin:4px 0 8px;font-size:11.5px">'+esc(p[1]||'')+'</div><div class="row"><span class="mut" style="font-size:11px">runs today</span><span class="sp"></span><span class="mono" style="font-size:11px">'+used+' / 96</span></div>'+hbar(used,C.acc,96)+'</div>'}).join('')+'</div>',{span:12,res:'analytics.budgets',sub:'each agent: own loop, own daily budget'})+'</div>'}
+function vAI(){var models=[['local-stub','stub-v0','every task until keys are provided','$0','active'],['DeepSeek API','chat model','bulk summaries · low sensitivity','per token','planned'],['Premium provider','reasoning model','strategy research · high sensitivity','per token','planned']];
+ var routes=[['market.overview','internal','local-stub','—','96 / day'],['token.dossier','internal','local-stub','—','200 / day'],['fraud.hypotheses','internal','local-stub','—','48 / day'],['strategy.research','restricted','local-stub','never external','24 / day'],['performance.report','internal','local-stub','—','24 / day']];
+ var use=[31,44,52,38,61,57,49].map(function(v,i){return {l:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],v:v,t:String(v),c:C.acc}});
+ return head('AI Control Center','Which model does which task, what it may see, and what it costs.',btn(S.paused?'Resume all AI':'Pause all AI','pause',null,S.paused?'pri':'dng'))+'<div class="grid">'+
+ panel('Models',table([{h:'Provider',f:function(x){return '<b>'+x[0]+'</b>'}},{h:'Model',f:function(x){return x[1]}},{h:'Used for',f:function(x){return '<span class="mut">'+x[2]+'</span>'}},{h:'Cost',c:'num',f:function(x){return x[3]}},{h:'Status',f:function(x){return stp(x[4])}}],models,null),{span:7,flush:true,res:'ai.models'})+
+ panel('Guardrails',kv([['Fact-gate','numbers must exist in facts'],['Sensitive strategies','never leave the machine'],['Daily budget','$2.00 hard limit'],['Kill switch',S.paused?'<span class="dn">ENGAGED</span>':'<span class="up">armed</span>'],['Live execution','<span class="mut">not built</span>']]),{span:5,res:'ops.kill_switch'})+
+ panel('Task routes',table([{h:'Task',f:function(x){return '<span class="mono">'+x[0]+'</span>'}},{h:'Data class',f:function(x){return '<span class="tag">'+x[1]+'</span>'}},{h:'Primary',f:function(x){return x[2]}},{h:'Fallback',f:function(x){return '<span class="mut">'+x[3]+'</span>'}},{h:'Limit',c:'num',f:function(x){return x[4]}}],routes,null),{span:7,flush:true,res:'ai.task_routes'})+
+ panel('Calls per day',vbars(use,170),{span:5,res:'ai.usage'})+'</div>'}
+
+/* ---------- screens: build & ops ---------- */
+function vProjects(){var pr=[['Launch rehearsal · community token','planning',45],['Liquidity plan audit','review',80],['Anti-sniper launch config','idea',10]];
+ var ck=[['Liquidity',[['Initial pool size modelled in Budget Lab',1],['LP lock / burn decision recorded',0]]],['Distribution',[['Top-10 holder share below 30% at T+1h (paper rehearsal)',1],['No shared funding source among team wallets',1]]],['Launch mechanics',[['Paper rehearsal against sniper scenario',0],['Bundle / anti-bot settings documented',0]]],['Disclosure',[['Public checklist page prepared',0]]]];
+ return head('Project Studio','Plan and rehearse your own launches on paper before anything touches a chain.',btn('New project','toast','Project form is part of task F-112.','pri'))+'<div class="grid">'+
+ panel('Projects',table([{h:'Project',f:function(x){return '<b>'+x[0]+'</b>'}},{h:'Stage',f:function(x){return '<span class="tag">'+x[1]+'</span>'}},{h:'Readiness',f:function(x){return '<div class="row">'+hbar(x[2],scol(x[2]))+'<span class="mono">'+x[2]+'%</span></div>'}}],pr,null),{span:6,flush:true,res:'projects.list'})+
+ panel('Launch checklist','<div class="list">'+ck.map(function(g){return '<div><b>'+g[0]+'</b>'+g[1].map(function(i){return '<div class="row" style="margin-top:5px"><span class="'+(i[1]?'up':'mut')+'">'+(i[1]?'☑':'☐')+'</span><span'+(i[1]?'':' class="mut"')+'>'+i[0]+'</span></div>'}).join('')+'</div>'}).join('')+'</div>',{span:6,flush:true,res:'projects.launch_checklist',sub:'3 of 7 done'})+'</div>'}
+function vOps(){var streams=[['SIM_COMMANDS','sim-runner',0,0,0],['SIM_EVENTS','web-sim-events',0,0,0],['RESEARCH_TASKS','research-worker',2,0,0],['RESEARCH_RESULTS','web-research-results',0,0,0]];
+ var audit=[['operator','simulation.start','run-91c4','ok'],['system','sim.reap','run-55aa · deadline_exceeded','ok'],['administrator','ai.pause','all agents','ok'],['analyst','strategy.create','early-momentum v3','ok'],['viewer','execution.enable','—','denied · fail-closed gate']];
+ return head('Operations &amp; Security','Is everything alive, who did what, and the one switch that stops all AI.','')+'<div class="grid">'+
+ panel('Kill switch','<div class="row"><div><div style="font-size:18px;font-weight:700" class="'+(S.paused?'dn':'up')+'">'+(S.paused?'AI PAUSED':'AI RUNNING')+'</div><div class="mut">Stops every agent loop and every AI call within one tick.</div></div><span class="sp"></span>'+btn(S.paused?'Resume':'Pause all AI','pause',null,S.paused?'pri':'dng')+'</div>',{span:6,res:'ops.kill_switch'})+
+ panel('Execution gate','<div class="row"><div><div style="font-size:18px;font-weight:700" class="mut">LIVE EXECUTION · OFF</div><div class="mut">Not a setting: the flag is a literal <span class="mono">false</span> in code and the tables accept only paper runs. There is no control here on purpose.</div></div></div>',{span:6})+
+ panel('Services',svcGrid(),{span:4,flush:true,res:'system.services'})+
+ panel('Bus',table([{h:'Stream',f:function(x){return '<span class="mono">'+x[0]+'</span>'}},{h:'Consumer',f:function(x){return '<span class="mono mut">'+x[1]+'</span>'}},{h:'Pending',c:'num',f:function(x){return x[2]}},{h:'Redelivered',c:'num',f:function(x){return x[3]}},{h:'DLQ',c:'num',f:function(x){return x[4]}}],streams,null),{span:8,flush:true,res:'system.pulse',sub:'outbox → JetStream → inbox'})+
+ panel('Audit log',table([{h:'Actor',f:function(x){return '<span class="tag">'+x[0]+'</span>'}},{h:'Action',f:function(x){return '<span class="mono">'+x[1]+'</span>'}},{h:'Subject',f:function(x){return x[2]}},{h:'Result',f:function(x){return '<span class="'+(x[3]==='ok'?'up':'dn')+'">'+x[3]+'</span>'}}],audit,null),{span:12,flush:true,res:'ops.audit_log',sub:'append-only'})+'</div>'}
+
+/* ---------- scope & progress ---------- */
+var SR={'dashboard':'dash','market-radar':'radar','wallets':'wallets','tokens':'token','fraud':'fraud','simulation-lab':'sim','budget-lab':'budget','strategy-lab':'strategy','ai-control':'ai','analytics':'analytics','project-studio':'projects','operations':'ops'};
+var FLOW=[['Sources','plan','synthetic market first · GMGN / RPC later','radar'],['Ingest · Rust','plan','canonical events, gaps detected','radar'],['Event store','plan','PostgreSQL · one writer per table','radar'],['Analytics plane','part','cron · agent loops · bus events · manual','analytics'],['Intelligence','plan','tokens · wallets · fraud · candidates','token'],['Simulation','part','deterministic paper replay','sim'],['Budget &amp; Strategy','plan','which size works, which idea wins','budget'],['Decisions','plan','watchlist · reports · projects','dash']];
+function vScope(){var keys=Object.keys(REG.resources),live=keys.filter(function(k){return REG.resources[k].status==='live'}).length,tot=keys.length,stl={done:['BUILT',C.up],part:['PARTLY',C.warn],plan:['PLANNED',C.mut]};
+ var flow='<div class="flow">'+FLOW.map(function(n,i){var s=stl[n[1]];return (i?'<span class="fa">→</span>':'')+'<div class="fn '+n[1]+'" data-go="#/'+n[3]+'"><span class="st" style="color:'+s[1]+'">'+s[0]+'</span><b>'+n[0]+'</b><small>'+n[2]+'</small></div>'}).join('')+'</div>';
+ var found=[['Contracts &amp; fixtures','done'],['Deterministic sim core','done'],['Auth · roles · audit','done'],['Kill switch · fail-closed gate','done'],['Outbox → bus → inbox','part'],['Scheduler · 1 of '+JOBS.length+' jobs','part'],['UI shell · registry','done']];
+ var secs='<div class="secs">'+REG.sections.map(function(s){var l=s.widgets.filter(function(w){return REG.resources[w]&&REG.resources[w].status==='live'}).length;return '<div class="panel" style="cursor:pointer" data-go="#/'+(SR[s.key]||'dash')+'"><header><h3>'+esc(s.title)+'</h3><span class="sp"></span><span class="mono '+(l===s.widgets.length?'up':'mut')+'">'+l+'/'+s.widgets.length+'</span></header><div class="pb">'+s.widgets.map(function(w){var r=REG.resources[w]||{};return '<div class="wr"><span class="dot" style="color:'+(r.status==='live'?C.up:'#c9a15a')+'"></span><span>'+w+'</span><span class="sp"></span><span class="mono mut">'+(r.task||'')+' · ph '+r.phase+'</span></div>'}).join('')+'</div></div>'}).join('')+'</div>';
+ var ph=Object.keys(PHASES).map(function(p){var ws=keys.filter(function(k){return String(REG.resources[k].phase)===String(p)}),lv=ws.filter(function(k){return REG.resources[k].status==='live'}).length;return [p,PHASES[p],ws.length,lv]});
+ var next=[['1','Screens from this prototype inside the real app','all 13 screens, on dummy data, behind login — Sprint 03 track V'],['2','Synthetic market feeds the screens','badges turn LIVE · SYNTH, numbers move by themselves'],['3','Analytics and agents run around the clock','12 of '+JOBS.length+' jobs enabled, agents on a local stub'],['4','Real market data','needs your decision on the network and API access']];
+ return head('Scope &amp; Progress','The whole product on one page: what exists, what is dummy, what comes next.','')+'<div class="grid">'+
+ panel('How the system works',flow+'<div style="margin-top:12px">'+found.map(function(f){var s=stl[f[1]];return '<span class="tag" style="border-color:'+s[1]+'55;color:'+s[1]+'">'+(f[1]==='done'?'✓ ':'◐ ')+f[0]+'</span>'}).join('')+'</div>',{span:12,sub:'click a block to open its screen'})+
+ panel('Progress','<div class="row"><b>Widgets on real endpoints</b><span class="sp"></span><span class="mono">'+live+' / '+tot+'</span></div><div class="two" style="margin:6px 0 14px"><i style="width:'+(live/tot*100)+'%;background:'+C.up+'"></i></div><div class="row"><b>Widgets on real market data</b><span class="sp"></span><span class="mono">0 / '+tot+'</span></div><div class="two" style="margin:6px 0 4px"><i style="width:0%;background:'+C.cy+'"></i></div><p class="mut" style="font-size:11px;margin-top:8px">Two scales on purpose: an endpoint can be real while its data is still synthetic.</p>',{span:5,sub:'registry status at the end of Sprint 02'})+
+ panel('What you will see next','<div class="list">'+next.map(function(n){return '<div class="row"><span class="pill" style="color:'+C.acc+';background:'+C.acc+'22">'+n[0]+'</span><div><b>'+n[1]+'</b><div class="mut">'+n[2]+'</div></div></div>'}).join('')+'</div>',{span:7,flush:true})+
+ panel('Phases',table([{h:'Phase',f:function(x){return '<span class="mono mut">'+x[0]+'</span> <b>'+esc(x[1])+'</b>'}},{h:'Widgets',c:'num',f:function(x){return x[2]}},{h:'Live',c:'num',f:function(x){return x[3]}},{h:'',f:function(x){return hbar(x[2]?x[3]/x[2]*100:0,C.up)}}],ph,null),{span:12,flush:true})+'</div>'+
+ '<div class="ph"><div><h1 style="font-size:15px">All 12 sections · '+tot+' widgets</h1><p>green = real endpoint, amber = dummy data; the code on the right is the task that makes it real.</p></div></div>'+secs}
+
+/* ---------- overlays, actions, router ---------- */
+var NAVS=[['Command Center','#/dash'],['Scope & Progress','#/scope'],['Market Radar','#/radar'],['Token Research','#/token'],['Wallet Intelligence','#/wallets'],['Fraud Explorer','#/fraud'],['Simulation Lab','#/sim'],['Budget Lab','#/budget'],['Strategy Lab','#/strategy'],['Analytics & Agents','#/analytics'],['AI Control Center','#/ai'],['Project Studio','#/projects'],['Operations & Security','#/ops']];
+function cmdItems(){var q=S.cmdQ.toLowerCase(),all=NAVS.map(function(n){return ['screen',n[0],n[1]]}).concat(TOK.map(function(t){return ['token',t.sym,'#/token/'+t.i]})).concat(WAL.map(function(w){return ['wallet',w.a+' · '+w.tag,'#/wallet/'+w.i]}));return all.filter(function(x){return !q||x[1].toLowerCase().indexOf(q)>=0}).slice(0,12)}
+function cmdList(){var it=cmdItems();if(!it.length){return '<div class="mut">Nothing found</div>'}return it.map(function(x,i){return '<div data-go="'+x[2]+'"'+(i===0?' class="first"':'')+'><span class="mut mono" style="width:52px">'+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join('')}
+function runModal(){var pre=S.pre;return '<div class="ovl" data-act="close"><div class="modal" data-act="noop"><header><b>New paper run</b><span class="sp"></span>'+badge('PAPER','')+'</header><div class="mb"><div class="fld"><label>Strategy</label><select id="f_strat"><option>early-momentum v3</option><option>copy-smart-wallets v1</option><option>liquidity-shock-fade v0</option></select><label>Dataset</label><select id="f_ds">'+(pre>=0?'<option>'+TOK[pre].sym+' · first 24 h</option>':'')+'<option>synth-12-08 · 41k events</option><option>synth-12-07 · 38k events</option></select><label>Paper budget</label><select id="f_b"><option>50</option><option selected>200</option><option>1000</option></select><label>Latency profile</label><select><option>250 ms · default</option><option>100 ms</option><option>1 s · pessimistic</option></select><label>Fill model</label><input value="cpmm-v1 (integer math, reproducible)" disabled></div><p class="mut" style="margin-top:12px;font-size:11.5px">The run goes through the same path as in production: state change + audit + command in one transaction, then the bus, then the Rust engine. No real orders exist anywhere in this system.</p></div><footer>'+btn('Cancel','close')+btn('Start paper run','startRun',null,'pri')+'</footer></div></div>'}
+function renderOvl(){var o=document.getElementById('ovl');if(S.modal==='run'){o.innerHTML=runModal()}else if(S.cmd){o.innerHTML='<div class="ovl" data-act="close"><div class="modal" data-act="noop"><input id="cmdq" placeholder="Type a token, wallet or screen…" autocomplete="off"><div class="cmdl" id="cmdl">'+cmdList()+'</div></div></div>';var q=document.getElementById('cmdq');if(q){q.focus()}}else{o.innerHTML=''}}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},3200)}
+function cur(){var h=(location.hash||'').replace('#/','').replace('#','').split('/');return {name:h[0]||'dash',arg:h[1]||''}}
+function rerender(name){if(cur().name===name){render()}}
+function advance(r){setTimeout(function(){r.st='accepted';rerender('sim')},1100);
+ setTimeout(function(){r.st='running';r.prog=6;rerender('sim');var iv=setInterval(function(){r.prog=Math.min(100,r.prog+ri(9,22));if(r.prog>=100){clearInterval(iv);r.st='completed';r.pnl=Math.round(rnd(-30,70)*10)/10;r.fills=ri(4,24);r.slip=Math.round(rnd(0.8,4.2)*10)/10;r.hash=hexs(8)+'…'+hexs(6);toast(r.id+' completed · result stored with hash '+r.hash)}rerender('sim')},650)},2300)}
+var ACT={
+ noop:function(){},
+ go:function(a){location.hash=a},
+ filter:function(a){S.filter=a;render()},
+ toast:function(a){toast(a==='watch'?'Added to watchlist (demo).':a)},
+ cmd:function(){S.cmd=true;S.cmdQ='';renderOvl()},
+ close:function(){S.modal='';S.cmd=false;renderOvl()},
+ pause:function(){S.paused=!S.paused;var c=document.getElementById('aichip');c.textContent=S.paused?'AI · PAUSED':'AI · ON';c.className='chip '+(S.paused?'bad':'ok');render();toast(S.paused?'Kill switch engaged: all agent loops stop within one tick.':'AI resumed.')},
+ newRun:function(a){S.pre=(a==null||a==='')?-1:(parseInt(a,10)||0);S.modal='run';renderOvl()},
+ startRun:function(){var g=function(id){var e=document.getElementById(id);return e?e.value:''};var r={id:'run-'+hexs(4),strat:g('f_strat'),ds:g('f_ds'),budget:parseInt(g('f_b'),10)||200,st:'queued',prog:0,pnl:0,fills:0,slip:0,hash:'—'};RUNS.unshift(r);S.modal='';renderOvl();if(location.hash==='#/sim/0'){render()}else{location.hash='#/sim/0'}advance(r)},
+ runJob:function(k){var r={job:k,trig:'manual',st:'running',dur:'…',ago:'now'};AN_RUNS.unshift(r);if(AN_RUNS.length>9){AN_RUNS.pop()}rerender('analytics');setTimeout(function(){r.st='ok';r.dur=(0.4+R()*3).toFixed(1)+' s';rerender('analytics')},1500)}
+};
+var ROUTES={dash:vDash,scope:vScope,radar:vRadar,token:vToken,wallets:vWallets,wallet:vWallets,fraud:vFraud,sim:vSim,budget:vBudget,strategy:vStrategy,analytics:vAnalytics,ai:vAI,projects:vProjects,ops:vOps};
+var LIVE={tiles:liveTiles,tape:liveTape};
+function render(){var c=cur(),v=document.getElementById('view'),fn=ROUTES[c.name]||vDash;UID=0;
+ try{v.innerHTML=fn(c.arg)}catch(err){v.innerHTML='<div class="err">Prototype error on screen "'+esc(c.name)+'":\n'+esc(err&&err.stack?err.stack:String(err))+'</div>'}
+ var on={token:'token',wallet:'wallets'}[c.name]||c.name,links=document.querySelectorAll('#nav a');for(var i=0;i<links.length;i++){links[i].className=(links[i].getAttribute('data-n')===on)?'on':''}}
+function tick(){S.t++;pushEv();PULSE.push(PULSE[PULSE.length-1]*(1+(R()-0.5)*0.07));PULSE.shift();
+ var els=document.querySelectorAll('#view [data-live]');for(var i=0;i<els.length;i++){var f=LIVE[els[i].getAttribute('data-live')];if(f){els[i].innerHTML=f()}}
+ document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8)}
+function counts(){var els=document.querySelectorAll('[data-sec]');for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-sec'),s=null;REG.sections.forEach(function(x){if(x.key===k){s=x}});if(s){var l=s.widgets.filter(function(w){return REG.resources[w]&&REG.resources[w].status==='live'}).length;els[i].textContent=l+'/'+s.widgets.length;if(l===s.widgets.length){els[i].className='ct ok'}}}}
+document.addEventListener('click',function(e){var el=e.target;while(el&&el!==document.body&&el.getAttribute){var g=el.getAttribute('data-go');if(g){if(S.cmd||S.modal){ACT.close()}if(location.hash===g){render()}else{location.hash=g}e.preventDefault();return}var a=el.getAttribute('data-act');if(a==='noop'){return}if(a&&ACT[a]){ACT[a](el.getAttribute('data-arg'),el);e.preventDefault();return}el=el.parentNode}});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='cmdq'){S.cmdQ=e.target.value;document.getElementById('cmdl').innerHTML=cmdList()}});
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();ACT.cmd()}else if(e.key==='Escape'){ACT.close()}else if(e.key==='Enter'&&S.cmd){var f=cmdItems()[0];if(f){ACT.close();location.hash=f[2]}}});
+window.addEventListener('hashchange',function(){render();window.scrollTo(0,0)});
+counts();render();tick();setInterval(tick,2000);
+
+</script>
+</body></html>
