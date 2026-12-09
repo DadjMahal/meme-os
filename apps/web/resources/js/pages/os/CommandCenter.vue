@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue';
 import OsShell from '../../memeos/layouts/OsShell.vue';
-import { AreaChart, DataTable, Panel, Tile } from '../../memeos/kit';
+import { AreaChart, Panel, Tile } from '../../memeos/kit';
 import { useRegistry } from '../../memeos/data/useRegistry';
 import { useResource } from '../../memeos/data/useResource';
 
@@ -191,7 +191,29 @@ function timeOf(at: string): string {
                 :error="services.error.value"
                 :empty="(services.data.value?.rows ?? []).length === 0"
             >
-                <DataTable :columns="services.data.value?.columns ?? []" :rows="services.data.value?.rows ?? []" row-key="service" />
+                <div class="divide-y divide-slate-900/80">
+                    <div
+                        v-for="row in services.data.value?.rows ?? []"
+                        :key="String(row.service)"
+                        class="flex items-center gap-2 px-4 py-1.5 text-[11.5px]"
+                    >
+                        <span
+                            class="h-1.5 w-1.5 shrink-0 rounded-full"
+                            :class="
+                                row.status === 'ok'
+                                    ? 'bg-emerald-400'
+                                    : row.status === 'down'
+                                      ? 'bg-rose-400'
+                                      : 'bg-slate-600'
+                            "
+                        />
+                        <span class="text-slate-300">{{ row.service }}</span>
+                        <span class="flex-1" />
+                        <span class="font-mono text-[10px] text-slate-500">{{
+                            row.heartbeat && String(row.heartbeat).length > 10 ? String(row.heartbeat).slice(11, 19) : (row.heartbeat ?? '—')
+                        }}</span>
+                    </div>
+                </div>
             </Panel>
         </div>
     </OsShell>
