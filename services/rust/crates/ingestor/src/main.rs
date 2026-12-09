@@ -39,6 +39,23 @@ async fn main() {
                 }
             }
         }
+        // R-042: play the canonical record and print the bodies that go on the bus.
+        Some("--record-jsonl") => {
+            let path = args.get(1).cloned().unwrap_or_else(|| {
+                "../../contracts/fixtures/market_events_sample.jsonl".to_string()
+            });
+            match ingestor::record::RecordSource::open(&path) {
+                Ok(source) => {
+                    for recorded in source.all() {
+                        println!("{}", String::from_utf8_lossy(&recorded.body()));
+                    }
+                }
+                Err(e) => {
+                    eprintln!("ingestor: {e}");
+                    std::process::exit(1);
+                }
+            }
+        }
         // R-040 debug helper: print a scenario as JSONL, so a scenario is inspectable without NATS.
         Some("--scenario-jsonl") => {
             let path = args.get(1).cloned().unwrap_or_else(|| {

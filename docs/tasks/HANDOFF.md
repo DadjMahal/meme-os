@@ -24,7 +24,7 @@
 | R-011 | done | publisher.rs: MARKET_EVENTS з Nats-Msg-Id=event_id, обмежений канал; повторний прогін не додав жодного повідомлення (стрім 124=124), жоден UI-ресурс не перемкнено |
 | R-040 | done | contracts/synth/v1 (schema + demo + tiny) і crates/ingestor/src/scenario.rs: детермінований ГПВЧ sim-core::splitmix64, cpmm-v1 у цілих, архетипи organic/pump_dump/rug/sniper/wash_ring, дефекти постачання (пропуск, запізнілі, виправлення); scenario_it 7/7 |
 | R-041 | done | ingestor serve: віртуальний годинник зі speed, курсор на томі, обмежений канал, heartbeat; сервіс ingestor у профілі app; пауза/старт з Operations (operations.manage + audit, IngestorControlTest 4/4); приймання: kill -9 на 2147 події -> після рестарту стрім 2914 = 2914 згенерованих, пауза тримала 18 с — reports/sprint-03/R-041.log |
-| R-042 | not started | джерело «запис» не почато |
+| R-042 | done | crates/ingestor/src/record.rs: джерело «запис» через той самий trait Source; record_it 3/3 — round-trip побайтово, потік дорівнює market_events_sample.jsonl, порядок файлу збережено |
 | R-012 | not started | виявлення пропусків не почато |
 | W-032 | done | meta.origin у кожній відповіді (real/synthetic/mixed), SYNTHETIC-чип на панелі й банер у шапці; ResourceOriginTest 4/4, PHP 180/180, ui-smoke 16/16 |
 | F-031 | not started | дві шкали Build progress не зроблено |
