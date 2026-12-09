@@ -110,10 +110,12 @@ final class ResourceContractTest extends TestCase
 
         $meta = $body['meta'];
         $this->assertSame(
-            ['resource', 'widget', 'source', 'kind', 'as_of', 'confidence', 'notes'],
+            // W-032/ADR-0016: meta.origin tells the reader whether the numbers are real, generated or both.
+            ['resource', 'widget', 'source', 'kind', 'as_of', 'confidence', 'notes', 'origin'],
             array_keys($meta),
             "{$key}: meta keys must match the schema (additionalProperties: false)"
         );
+        $this->assertContains($meta['origin'], ['real', 'synthetic', 'mixed'], "{$key}: origin must be real, synthetic or mixed");
         $this->assertContains($meta['widget'], ['stat_tiles', 'table', 'line', 'bars', 'list', 'kv']);
         $this->assertContains($meta['source'], ['mock', 'partial', 'live']);
         $this->assertContains($meta['kind'], ['onchain_fact', 'provider_estimate', 'derived_metric', 'ai_interpretation', 'paper_simulation', 'system']);

@@ -6,7 +6,8 @@
  * `source` is the resource meta from useResource; the MOCK/LIVE badge comes from there, never from a
  * client switch (ADR-0009, rule V-4: nothing "lives up" a dummy number on the client).
  */
-import { computed } from 'vue';
+import { computed, onScopeDispose, watch } from 'vue';
+import { useOrigin } from '../data/origin';
 import type { ResourceMeta } from '../types';
 
 const props = withDefaults(
@@ -23,6 +24,18 @@ const props = withDefaults(
     }>(),
     { state: 'ready', span: 4, flush: false, empty: false, emptyText: 'No data yet.' },
 );
+
+const { note, forget } = useOrigin();
+const origin = computed(() => props.meta?.origin ?? 'real');
+watch(
+    () => props.meta?.origin,
+    (next, prev) => {
+        note(next);
+        forget(prev);
+    },
+    { immediate: true },
+);
+onScopeDispose(() => forget(props.meta?.origin));
 
 const badge = computed(() => {
     const source = props.meta?.source;
@@ -52,6 +65,13 @@ const badge = computed(() => {
             <span v-if="props.sub" class="text-[11px] text-slate-500">{{ props.sub }}</span>
             <span class="flex-1" />
             <slot name="act" />
+            <span
+                v-if="origin !== 'real'"
+                data-origin="synthetic"
+                title="generated data (ADR-0016) — not observed on chain"
+                class="rounded border border-fuchsia-400/30 bg-fuchsia-400/10 px-1.5 py-[1px] text-[9.5px] font-semibold tracking-widest text-fuchsia-300"
+                >SYNTHETIC</span
+            >
             <span
                 v-if="badge"
                 :title="badge.title"

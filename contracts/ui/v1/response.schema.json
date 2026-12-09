@@ -23,7 +23,8 @@
         "kind",
         "as_of",
         "confidence",
-        "notes"
+        "notes",
+        "origin"
       ],
       "properties": {
         "resource": {
@@ -78,6 +79,15 @@
             "string",
             "null"
           ]
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "real",
+            "synthetic",
+            "mixed"
+          ],
+          "description": "ADR-0016: real market data, generated data, or both in one payload."
         }
       }
     }

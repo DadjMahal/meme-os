@@ -9,6 +9,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useResource } from '../data/useResource';
 import { useRegistry } from '../data/useRegistry';
+import { useOrigin } from '../data/origin';
 import CommandPalette from '../components/CommandPalette.vue';
 import type { Progress } from '../types';
 
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<{ title: string; sub?: string; active?: s
 });
 
 const { registry } = useRegistry();
+const { anySynthetic, count: syntheticCount } = useOrigin();
 const kill = useResource<{ paused: boolean; paused_at?: string | null }>('/ops/kill-switch');
 
 const groups = computed(() => {
@@ -112,6 +114,16 @@ onScopeDispose(() => {
                 <span class="flex-1" />
                 <span class="font-mono text-[10.5px] text-slate-500">{{ clock }} UTC</span>
             </header>
+
+            <div
+                v-if="anySynthetic"
+                data-synthetic-banner
+                class="flex items-center gap-2 border-b border-fuchsia-400/25 bg-fuchsia-400/10 px-5 py-2 text-[11.5px] text-fuchsia-200"
+            >
+                <span class="rounded bg-fuchsia-400/20 px-1.5 py-[1px] text-[9.5px] font-semibold tracking-widest">SYNTHETIC</span>
+                {{ syntheticCount }} panel(s) on this screen show generated market data, not observed on-chain values
+                (ADR-0016). Numbers are for interface work only.
+            </div>
 
             <main class="px-5 pb-14 pt-5">
                 <div class="mb-4 flex flex-wrap items-end gap-3">

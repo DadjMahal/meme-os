@@ -11,6 +11,8 @@ export interface ResourceMeta {
     as_of: string | null;
     confidence: number | null;
     notes: string | null;
+    /** ADR-0016: real / synthetic / mixed. */
+    origin: 'real' | 'synthetic' | 'mixed';
 }
 export interface ResourceEnvelope<T = unknown> {
     data: T;
