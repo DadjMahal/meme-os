@@ -1,17 +1,6 @@
-== R-030a / R-031 acceptance (2026-12-08T18:18:21Z)
+== R-030a / R-031 acceptance (2026-12-09T00:09:51Z)
 
 -- A. 5 consecutive runs
-run 1: NO RESULT
-run 2: NO RESULT
-run 3: NO RESULT
-run 4: NO RESULT
-run 5: NO RESULT
-
--- B. sim-runner restarted between publish and completion
-restart run: NO RESULT
-
--- C. sim-runner stopped when the run is started, started again after 60 s
-delayed-consumer run: NO RESULT
-
--- D. file-mode hash for comparison
-file mode: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+run 1: FAIL: run did not complete (status=queued)
+run 2: FAIL: run did not complete (status=queued)
+run 3: FAIL: run did not complete (status=queued)

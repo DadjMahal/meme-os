@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 namespace App\Domain\Shared\Bus;
 
+use Basis\Nats\Client;
+use Basis\Nats\Configuration;
+use Basis\Nats\Message\Msg;
+use Basis\Nats\Message\Payload;
 use RuntimeException;
 
 /**
- * Task W-004: publish to NATS JetStream and return only after the broker durably accepted the message.
+ * Task W-034 (ADR-0014/0024, Q-12): publishing goes through the official NATS PHP client, never our own socket code.
  *
- * Why a small client instead of a package: the relay needs exactly three things - a TCP connection,
- * a PUB with headers and a synchronous ack on a reply inbox. `basis-company/nats` (and the other PHP
- * clients) either wrap this in promises or do not expose per-message ack with headers, so this class
- * speaks the NATS wire protocol directly (headers + no_responders, protocol 1).
+ * Contract kept from the previous implementation:
+ *  - the caller passes `Nats-Msg-Id` in $headers (the outbox row id), so JetStream de-duplicates retries;
+ *  - the publish waits for the JetStream ack and confirms `stream` + `seq`;
+ *  - any failure (connect, timeout, error ack) throws, so `bus:relay` keeps the row pending.
  *
- * Delivery semantics (AGENTS.md P-6, ADR-0004):
- *  - the caller passes `Nats-Msg-Id` (the outbox message id) so JetStream de-duplicates retries;
- *  - any failure (connect, write, timeout, error ack) throws, so `bus:relay` keeps the row pending.
+ * The library has no JetStream wrapper, so the ack is obtained the core-NATS way: publish to the subject with a
+ * reply inbox and read the single ack JSON. Headers go out as HPUB via `Message\Payload` (that is what the
+ * library's `Publish::render()` checks), which is exactly the capability that was missing before.
  */
 final class NatsBusTransport implements BusTransport
 {
-    /** @var resource|null */
-    private $socket = null;
-
     public function __construct(
         private readonly string $url,
         private readonly float $timeoutSeconds = 2.0,
@@ -32,218 +33,98 @@ final class NatsBusTransport implements BusTransport
 
     public function publish(string $subject, string $body, array $headers): void
     {
-        $socket = $this->connect();
-        try {
-            $inbox = '_INBOX.' . bin2hex(random_bytes(9));
-            $this->write($socket, 'SUB ' . $inbox . ' 1');
-            $this->write($socket, $this->buildPublish($subject, $inbox, $body, $headers));
-            $this->write($socket, 'PING');
-            $this->drain($socket);
+        $client = new Client($this->configuration());
 
-            $ack = $this->awaitAck($socket, $inbox);
-            if (isset($ack['error'])) {
-                throw new RuntimeException('JetStream rejected the message: ' . $this->describeError($ack));
-            }
-            if (! isset($ack['stream'], $ack['seq'])) {
-                throw new RuntimeException('JetStream ack did not confirm the message: ' . json_encode($ack));
-            }
+        $ack = null;
+        $ackError = null;
+
+        try {
+            $client->request(
+                $subject,
+                new Payload($body, $this->normaliseHeaders($headers)),
+                function (Msg|Payload $msg) use (&$ack, &$ackError): void {
+                    $payload = $msg instanceof Msg ? $msg->payload : $msg;
+                    $raw = $payload->body ?? '';
+                    $decoded = json_decode($raw, true);
+                    if (! is_array($decoded)) {
+                        $ackError = 'JetStream ack was not JSON: ' . substr($raw, 0, 200);
+
+                        return;
+                    }
+                    $ack = $decoded;
+                },
+            );
+        } catch (RuntimeException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            throw new RuntimeException('NATS unreachable: ' . $e->getMessage(), 0, $e);
         } finally {
-            $this->close($socket);
+            try {
+                $client->disconnect();
+            } catch (\Throwable) {
+                // the socket is throw-away; the ack (or its absence) already decided the outcome
+            }
+        }
+
+        if ($ackError !== null) {
+            throw new RuntimeException($ackError);
+        }
+        if ($ack === null) {
+            throw new RuntimeException(sprintf('JetStream did not acknowledge the message within %.1fs', $this->timeoutSeconds));
+        }
+        if (isset($ack['error'])) {
+            throw new RuntimeException('JetStream rejected the message: ' . $this->describeError($ack));
+        }
+        if (! isset($ack['stream'], $ack['seq'])) {
+            throw new RuntimeException('JetStream ack did not confirm the message: ' . json_encode($ack));
         }
     }
 
-    /** @return resource */
-    private function connect()
+    private function configuration(): Configuration
     {
         $parts = parse_url($this->url);
         if ($parts === false || ! isset($parts['host'])) {
             throw new RuntimeException("NATS_URL is not a valid url: {$this->url}");
         }
-        $host = $parts['host'];
-        $port = (int) ($parts['port'] ?? 4222);
 
-        $socket = @stream_socket_client("tcp://{$host}:{$port}", $errno, $errstr, $this->timeoutSeconds);
-        if ($socket === false) {
-            throw new RuntimeException("NATS unreachable at {$host}:{$port} ({$errstr})");
-        }
-        stream_set_timeout($socket, (int) ceil($this->timeoutSeconds));
+        $configuration = new Configuration();
+        $configuration->host = (string) $parts['host'];
+        $configuration->port = (int) ($parts['port'] ?? 4222);
+        $configuration->timeout = $this->timeoutSeconds;
+        $configuration->reconnect = false;
 
-        $info = $this->readLine($socket);
-        if (! str_starts_with((string) $info, 'INFO ')) {
-            $this->close($socket);
-
-            throw new RuntimeException('Unexpected NATS greeting: ' . substr((string) $info, 0, 120));
+        if (isset($parts['user'])) {
+            $configuration->user = urldecode((string) $parts['user']);
+            $configuration->pass = urldecode((string) ($parts['pass'] ?? ''));
         }
 
-        $connect = [
-            'verbose' => false,
-            'pedantic' => false,
-            'tls_required' => false,
-            'name' => $this->clientName,
-            'lang' => 'php',
-            'version' => '1.0',
-            'protocol' => 1,
-            'headers' => true,
-            'no_responders' => true,
-            'echo' => true,
-        ];
-        $this->write($socket, 'CONNECT ' . json_encode($connect, JSON_THROW_ON_ERROR));
-
-        return $socket;
+        return $configuration;
     }
 
     /**
-     * @param resource $socket
+     * @param array<string, string> $headers
+     * @return array<string, string>
      */
-    private function write($socket, string $payload): void
+    private function normaliseHeaders(array $headers): array
     {
-        $written = @fwrite($socket, $payload . "\r\n");
-        if ($written === false || $written === 0) {
-            throw new RuntimeException('NATS write failed (connection closed)');
-        }
-    }
-
-    /**
-     * @param array<string,string> $headers
-     */
-    private function buildPublish(string $subject, string $inbox, string $body, array $headers): string
-    {
-        $headerBlock = "NATS/1.0\r\n";
-        foreach ($headers as $name => $value) {
-            // Header values must not contain CR/LF (NATS framing).
-            $headerBlock .= $name . ': ' . str_replace(["\r", "\n"], ' ', $value) . "\r\n";
-        }
-        $headerBlock .= "\r\n";
-
-        $total = strlen($headerBlock) + strlen($body);
-
-        return 'PUB ' . $subject . ' ' . $inbox . ' ' . $total . "\r\n" . $headerBlock . $body;
-    }
-
-    /**
-     * Reads everything that is already available (INFO/PING/PONG/old MSGs) without blocking.
-     *
-     * @param resource $socket
-     */
-    private function drain($socket): void
-    {
-        while (true) {
-            $read = [$socket];
-            $write = null;
-            $except = null;
-            $ready = @stream_select($read, $write, $except, 0, 0);
-            if ($ready === false || $ready === 0) {
-                return;
-            }
-            $line = fgets($socket);
-            if ($line === false) {
-                return;
-            }
-            if (str_starts_with($line, 'PING')) {
-                $this->write($socket, 'PONG');
-            }
-        }
-    }
-
-    /**
-     * Waits for the MSG on our inbox and returns the decoded JetStream ack.
-     *
-     * @param resource $socket
-     * @return array<string,mixed>
-     */
-    private function awaitAck($socket, string $inbox): array
-    {
-        $deadline = microtime(true) + $this->timeoutSeconds;
-
-        while (microtime(true) < $deadline) {
-            $line = $this->readLine($socket);
-            if ($line === null) {
-                throw new RuntimeException('Timed out waiting for the JetStream ack');
-            }
-            $line = rtrim($line, "\r\n");
-
-            if ($line === '' || str_starts_with($line, 'INFO') || str_starts_with($line, '+OK')) {
+        $out = ['Nats-Client' => $this->clientName];
+        foreach ($headers as $key => $value) {
+            $key = trim((string) $key);
+            if ($key === '') {
                 continue;
             }
-            if (str_starts_with($line, 'PING')) {
-                $this->write($socket, 'PONG');
-
-                continue;
-            }
-            if (str_starts_with($line, '-ERR')) {
-                throw new RuntimeException('NATS error: ' . substr($line, 5, 200));
-            }
-            if (str_starts_with($line, 'MSG ')) {
-                $fields = preg_split('/\s+/', $line);
-                $size = (int) end($fields);
-                $payload = $this->readBytes($socket, $size + 2); // payload + CRLF
-                if ($payload === null) {
-                    throw new RuntimeException('NATS closed the connection while sending the ack');
-                }
-                $ack = substr($payload, 0, $size);
-                if (str_contains($fields[1] ?? '', $inbox)) {
-                    $decoded = json_decode($ack, true);
-
-                    return is_array($decoded) ? $decoded : ['raw' => $ack];
-                }
-
-                continue;
-            }
+            $out[$key] = str_replace(["\r", "\n"], '', (string) $value);
         }
 
-        throw new RuntimeException('Timed out waiting for the JetStream ack');
+        return $out;
     }
 
-    /**
-     * @param resource $socket
-     */
-    private function readLine($socket): ?string
-    {
-        $line = @fgets($socket);
-        if ($line === false) {
-            $meta = stream_get_meta_data($socket);
-            if (! empty($meta['timed_out'])) {
-                throw new RuntimeException('Timed out waiting for the JetStream ack');
-            }
-
-            return null;
-        }
-
-        return $line;
-    }
-
-    /**
-     * @param resource $socket
-     */
-    private function readBytes($socket, int $length): ?string
-    {
-        $buffer = '';
-        while (strlen($buffer) < $length) {
-            $chunk = @fread($socket, $length - strlen($buffer));
-            if ($chunk === false || $chunk === '') {
-                return null;
-            }
-            $buffer .= $chunk;
-        }
-
-        return $buffer;
-    }
-
-    /**
-     * @param array<string,mixed> $ack
-     */
     private function describeError(array $ack): string
     {
-        $error = $ack['error'] ?? [];
+        $error = $ack['error'];
 
-        return (string) ($error['code'] ?? '') . ' ' . (string) ($error['description'] ?? json_encode($ack));
-    }
-
-    /**
-     * @param resource $socket
-     */
-    private function close($socket): void
-    {
-        @fclose($socket);
+        return is_array($error)
+            ? (string) ($error['description'] ?? $error['code'] ?? json_encode($error))
+            : (string) $error;
     }
 }

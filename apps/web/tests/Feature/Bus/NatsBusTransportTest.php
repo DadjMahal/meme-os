@@ -71,7 +71,8 @@ final class NatsBusTransportTest extends TestCase
         $transport->publish($subject, $body, ['Nats-Msg-Id' => $msgId]); // duplicate window: deduplicated
         $afterSecond = $this->streamInfo('SIM_EVENTS');
 
-        $this->assertSame($afterFirst + 1, $afterSecond, 'the second publish with the same Nats-Msg-Id must be dropped by JetStream');
+        // De-duplication means the duplicate adds nothing: the message count must not move.
+        $this->assertSame($afterFirst, $afterSecond, 'the second publish with the same Nats-Msg-Id must be dropped by JetStream');
     }
 
     public function test_publish_fails_when_nats_is_unreachable_and_the_outbox_row_survives(): void
