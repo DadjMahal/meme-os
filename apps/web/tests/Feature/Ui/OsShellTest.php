@@ -34,8 +34,8 @@ final class OsShellTest extends TestCase
             ->get('/os')
             ->assertOk()
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('memeos/Section')
-                ->where('sectionKey', 'dashboard')
+                // Sprint 03 (F-100/F-102): /os is the Command Center built from kit/, not the generic grid.
+                ->component('os/CommandCenter')
                 ->missing('widgets')
                 ->missing('resources'));
     }
@@ -48,13 +48,29 @@ final class OsShellTest extends TestCase
 
         $this->assertCount(12, $sections, 'the shell must have 12 sections');
 
+        // Sprint 03 part 2: one bespoke page per section (the route table in docs/tasks/SPRINT-03-PART2.md).
+        $pages = [
+            'dashboard' => 'os/CommandCenter',
+            'market-radar' => 'os/MarketRadar',
+            'tokens' => 'os/TokenDossier',
+            'wallets' => 'os/Wallets',
+            'fraud' => 'os/Fraud',
+            'simulation-lab' => 'os/SimulationLab',
+            'budget-lab' => 'os/BudgetLab',
+            'strategy-lab' => 'os/StrategyLab',
+            'ai-control' => 'os/AiControl',
+            'analytics' => 'os/Analytics',
+            'project-studio' => 'os/ProjectStudio',
+            'operations' => 'os/Operations',
+        ];
+
         foreach ($sections as $key) {
+            $this->assertArrayHasKey($key, $pages, "section {$key} has no page in the route table");
             $this->actingAs($user)
-                ->get('/os/' . $key)
+                // dashboard lives at the root of /os; every other section has its own path
+                ->get($key === 'dashboard' ? '/os' : '/os/' . $key)
                 ->assertOk()
-                ->assertInertia(fn (AssertableInertia $page) => $page
-                    ->component('memeos/Section')
-                    ->where('sectionKey', $key));
+                ->assertInertia(fn (AssertableInertia $page) => $page->component($pages[$key]));
         }
 
         $this->actingAs($user)->get('/os/no-such-section')->assertNotFound();
@@ -65,7 +81,8 @@ final class OsShellTest extends TestCase
         $this->actingAs($this->user())
             ->get('/os/progress')
             ->assertOk()
-            ->assertInertia(fn (AssertableInertia $page) => $page->component('memeos/Progress'));
+            // Sprint 03 (F-114): Scope & Progress replaced the old build-progress page.
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('os/Scope'));
     }
 
     public function test_guest_is_redirected_to_the_login_screen(): void
@@ -81,8 +98,11 @@ final class OsShellTest extends TestCase
         $data = $response->json('data');
 
         $this->assertCount(12, $data['sections']);
-        $this->assertSame(37, $data['totals']['total']);
-        $this->assertSame(37, $data['totals']['mock'] + $data['totals']['partial'] + $data['totals']['live']);
+        // The registry only grows (rule V-3): compare against the contract file, not a frozen number.
+        $contract = json_decode((string) file_get_contents(config('memeos.contracts_path') . '/ui/v1/resources.json'), true);
+        $declared = count($contract['resources']);
+        $this->assertSame($declared, $data['totals']['total']);
+        $this->assertSame($declared, $data['totals']['mock'] + $data['totals']['partial'] + $data['totals']['live']);
         $this->assertFalse($data['live_execution_enabled']);
         $this->assertSame('paper', $data['environment']);
 

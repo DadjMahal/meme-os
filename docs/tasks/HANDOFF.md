@@ -208,7 +208,7 @@
 | Задача | Статус | Доказ |
 |---|---|---|
 | I-039 | done | make doctor exit 0 на здоровому стеку і exit 1 із зупиненим nats; make bus-reset; reports/sprint-03/I-039.log |
-| W-035 | partial | код ліда `JetStreamPuller.php` + `InboxProcessor.php` у дереві, але `BusConsumeCommand` досі на власному сокет-циклі (`grep -rn "stream_socket_client\|fsockopen" apps/web/app` не порожній) |
+| W-035 | done | bus:consume на JetStreamPuller+InboxProcessor, сокет-коду 0; InboxProcessorTest 5/5, PHP 171/171; reports/sprint-03/W-035.log |
 | R-034 | not started | знову в черзі: після W-035 |
 | I-038 | not started | ADR-0027, digest-и не зафіксовані |
 | F-100 | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `make ui-smoke` 13 сторінок 0 проблем |

@@ -1,0 +1,15 @@
+# W-035 acceptance 2026-12-09T07:54:34Z
+
+## (f) no hand-written protocol left
+grep -rn "stream_socket_client|fsockopen" apps/web/app -> 0
+
+## (a)-(e) inbox/transaction tests
+
+Time: 00:01.325, Memory: 46.50 MB
+
+OK (5 tests, 20 assertions)
+
+## Z-8: the consumer now reads the official client (HMSG understood)
+bus-consumer-1  | bus:consume cannot reach NATS: NATS unreachable at nats:4222 (php_network_getaddresses: getaddrinfo for nats failed: Name or service not known)
+bus-consumer-1  | bus:consume: reconnecting in 2 s
+bus-consumer-1  | 07:54:27 sim.evt.v1.test-4d15bb70.accepted -> dlq:contract

@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Domain\Analytics\Handlers\ResearchResultHandler;
 use App\Domain\Shared\Bus\Envelope;
+use App\Domain\Shared\Bus\InboxProcessor;
+use App\Domain\Shared\Bus\JetStreamPuller;
 use App\Domain\Shared\Bus\Outbox;
 use App\Domain\Shared\RequestContext;
 use App\Domain\Simulations\Handlers\SimEventHandler;
@@ -18,18 +20,15 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Task W-005: the entry door for everything that comes back over the bus.
+ * Task W-005, rebuilt for W-035 (ADR-0022, ADR-0026).
  *
- * Responsibilities, in this order, per message:
- *   1. one transaction: write the envelope into `inbox_messages` (unique idempotency_key)
- *      -> a duplicate is acknowledged and skipped;
- *   2. validate the payload against the contract (`contracts/events/v1/*.schema.json`);
- *      an invalid message goes to `dlq.<subject>` through the Outbox with the reason, and is acked;
- *   3. hand the message to the owning module's handler -> commit -> ack;
- *   4. heartbeats (`sys.health.v1.*`) carry no envelope and are an upsert of the newest value.
- *
- * The NATS side is a plain core subscription on the three families; JetStream keeps the durability and
- * the inbox keeps idempotency, so a consumer restart re-delivers instead of losing messages.
+ * The entry door for everything that comes back over the bus, now on the official client only:
+ *   - reading: `JetStreamPuller` joins the durable pull consumers declared in `contracts/nats/consumers.json`
+ *     (the protocol is spoken by `basis-company/nats`, never by this class — Q-12);
+ *   - applying: `InboxProcessor` commits the inbox row, the handler's writes and a dead-letter row in ONE
+ *     transaction, so a handler that throws is redelivered instead of being mistaken for a duplicate (Z-9);
+ *   - acking: the broker is acknowledged only after that transaction committed; a throw is `nack`ed;
+ *   - heartbeats (`sys.health.v1.>`) stay a core subscription: losing one is acceptable (ADR-0014 п.1).
  */
 final class BusConsumeCommand extends Command
 {
@@ -65,132 +64,66 @@ final class BusConsumeCommand extends Command
 
     private function consumeOnce(string $url, bool $once, SimEventHandler $simEvents, ResearchResultHandler $research, HeartbeatRecorder $heartbeats): int
     {
-        try {
-            $socket = $this->connect($url);
-        } catch (Throwable $e) {
-            $this->error('bus:consume cannot reach NATS: ' . $e->getMessage());
+        $puller = new JetStreamPuller($url);
+        $puller->onTelemetry(self::TELEMETRY_SUBJECT, function (string $subject, string $body) use ($heartbeats): void {
+            $this->handleTelemetry($subject, $body, $heartbeats);
+        });
+
+        $consumers = $this->consumers();
+        if ($consumers === []) {
+            $this->error('bus:consume has no consumers for apps/web in contracts/nats/consumers.json');
 
             return self::FAILURE;
         }
 
-        // ADR-0014: everything that lives in a JetStream stream is read from a durable pull consumer with
-        // explicit acks. A core SUB only sees what is published while it is connected, so a message sent
-        // during a restart stays in the stream forever (lead review Z-2). Telemetry is the one exception:
-        // a lost heartbeat is acceptable.
-        $consumers = $this->consumers();
-        $inboxes = [];
-        foreach ($consumers as $key => $consumer) {
-            $inbox = '_INBOX.BUS.'.bin2hex(random_bytes(6));
-            $inboxes[$key] = $inbox;
-            $this->send($socket, 'SUB '.$inbox.' 1');
-        }
-        $this->send($socket, 'SUB '.self::TELEMETRY_SUBJECT.' 1');
-        $this->send($socket, 'PING');
-
         $deadline = microtime(true) + ($once ? max(1, (int) $this->option('timeout')) : PHP_FLOAT_MAX);
         $processed = 0;
-        $broken = false;
-        $pulledAt = 0.0;
 
-        while (microtime(true) < $deadline) {
-            // Ask each consumer for one message. One outstanding pull per consumer keeps the loop simple
-            // and still delivers the "three published while stopped are all processed" behaviour.
-            if (microtime(true) - $pulledAt >= 0.2) {
-                foreach ($consumers as $key => $consumer) {
-                    if (! isset($inboxes[$key])) {
-                        continue;
+        try {
+            while (microtime(true) < $deadline) {
+                $seen = 0;
+
+                foreach ($consumers as $consumer) {
+                    // ADR-0014: durable pull consumer, explicit ack. The consumer is created by nats-init.
+                    $messages = $puller->fetch($consumer['stream'], $consumer['durable'], 16, 0.5);
+                    $seen += count($messages);
+
+                    foreach ($messages as $message) {
+                        $subject = (string) $message->subject;
+                        $body = (string) ($message->payload->body ?? '');
+
+                        try {
+                            $outcome = $this->handleMessage($subject, $body, $simEvents, $research, $heartbeats);
+                            $this->line(sprintf('%s %s -> %s', gmdate('H:i:s'), $subject, $outcome));
+                            $processed++;
+                            // Applied, duplicate or dead-lettered: all three are done with this message.
+                            $message->ack();
+                        } catch (Throwable $e) {
+                            // No ack: JetStream redelivers up to max_deliver, the transaction above rolled back.
+                            $this->error($subject.': '.$e->getMessage());
+                            Log::error('bus.consume.failed', ['subject' => $subject, 'error' => $e->getMessage()]);
+                            $message->nack();
+                        }
                     }
-                    $body = (string) json_encode(['batch' => 1, 'expires' => 1_000_000_000]);
-                    $this->send($socket, sprintf('PUB %s %s %d', $consumer['api_subject'], $inboxes[$key], strlen($body)));
-                    $this->send($socket, $body);
                 }
-                $pulledAt = microtime(true);
-            }
 
-            $ready = [$socket];
-            $write = null;
-            $except = null;
-            $n = @stream_select($ready, $write, $except, $once ? 1 : 1);
-            if ($n === false) {
-                break;
-            }
-            if ($n === 0) {
-                continue;
-            }
-
-            $line = fgets($socket);
-            if ($line === false) {
-                $this->warn('NATS connection closed');
-                $broken = true;
-                break;
-            }
-            $line = rtrim($line, "\r\n");
-
-            if (str_starts_with($line, 'PING')) {
-                $this->send($socket, 'PONG');
-
-                continue;
-            }
-            if (str_starts_with($line, '-ERR')) {
-                $this->error('NATS: '.$line);
-                $broken = true;
-                break;
-            }
-            if (! str_starts_with($line, 'MSG ')) {
-                continue;
-            }
-
-            $fields = preg_split('/\s+/', $line);
-            $subject = $fields[1];
-            $size = (int) end($fields);
-            // MSG <subject> <sid> <bytes> or MSG <subject> <sid> <reply> <bytes>.
-            $reply = count($fields) === 5 ? $fields[3] : '';
-            $payload = $this->readBytes($socket, $size + 2);
-            if ($payload === null) {
-                $broken = true;
-                break;
-            }
-            $body = substr($payload, 0, $size);
-
-            // Replies on our pull inboxes are JetStream statuses (408 request timeout, 404 nothing
-            // pending), not messages: nothing to handle, nothing to ack.
-            if (str_starts_with($subject, '_INBOX.BUS.')) {
-                continue;
-            }
-
-            // Messages pulled from JetStream carry the protocol headers inside the payload
-            // ("NATS/1.0\r\n...\r\n\r\n<body>"). Strip them, otherwise every envelope looks invalid.
-            if (str_starts_with($body, 'NATS/1.0')) {
-                $sep = strpos($body, "\r\n\r\n");
-                $body = $sep === false ? '' : substr($body, $sep + 4);
-            }
-
-            try {
-                $outcome = $this->handleMessage($subject, $body, $simEvents, $research, $heartbeats);
-                $this->line(sprintf('%s %s -> %s', gmdate('H:i:s'), $subject, $outcome));
-                $processed++;
-                // Explicit ack, and only after the handler committed. For telemetry the ack is skipped:
-                // the reply there is the publisher's inbox, not a JetStream ack subject (Z-2).
-                if ($reply !== '' && ! str_starts_with($subject, 'sys.health.')) {
-                    $this->send($socket, 'PUB '.$reply.' 4');
-                    $this->send($socket, '+ACK');
+                if ($once && $seen === 0) {
+                    // fetch() already waited; one empty round in --once means there was nothing to read.
+                    break;
                 }
-            } catch (Throwable $e) {
-                // No ack in the failure path: JetStream redelivers up to max_deliver, then the consumer
-                // moves on (ADR-0014 point 3). The DLQ for invalid payloads is written by deadLetter().
-                $this->error($subject.': '.$e->getMessage());
-                Log::error('bus.consume.failed', ['subject' => $subject, 'error' => $e->getMessage()]);
             }
+        } catch (Throwable $e) {
+            $this->error('bus:consume cannot reach NATS: '.$e->getMessage());
+            $puller->reset();
+
+            return self::FAILURE;
         }
-
-        @fclose($socket);
 
         if ($once) {
             $this->info("bus:consume --once processed {$processed} message(s)");
         }
 
-        // A broken connection in long-running mode returns FAILURE so the caller reconnects.
-        return $broken && ! $once ? self::FAILURE : self::SUCCESS;
+        return self::SUCCESS;
     }
 
     /**
@@ -222,69 +155,64 @@ final class BusConsumeCommand extends Command
         return $out;
     }
 
-    /** One message -> inbox -> validation -> owning handler. Returns the outcome for the log. */
+    /** One message -> InboxProcessor (inbox + handler + DLQ in one transaction). Returns the outcome for the log. */
     public function handleMessage(string $subject, string $body, SimEventHandler $simEvents, ResearchResultHandler $research, HeartbeatRecorder $heartbeats): string
     {
         if (str_starts_with($subject, 'sys.health.v1.')) {
-            $payload = json_decode($body, true);
-            if (! is_array($payload)) {
-                return 'heartbeat_invalid_json';
-            }
-            $heartbeats->record($payload);
-
-            return 'heartbeat_recorded';
+            return $this->handleTelemetry($subject, $body, $heartbeats);
         }
 
-        $envelope = json_decode($body, true);
-        if (! is_array($envelope)) {
-            return 'envelope_invalid_json';
-        }
+        $applied = 'applied';
+        $reason = null;
 
-        $messageId = (string) ($envelope['message_id'] ?? '');
-        $idempotencyKey = (string) ($envelope['idempotency_key'] ?? '');
-        if ($messageId === '' || $idempotencyKey === '') {
-            return 'envelope_missing_id';
-        }
+        // 1. the contract check: a payload that can never be applied is dead-lettered, not retried forever.
+        $reject = function (array $envelope) use ($subject, &$reason): ?string {
+            $schemaFile = match (true) {
+                str_starts_with($subject, 'sim.evt.v1.') => 'events/v1/sim_event.schema.json',
+                str_starts_with($subject, 'research.result.v1.') => 'events/v1/research_result.schema.json',
+                default => null,
+            };
+            $reason = $this->validatePayload($schemaFile, $envelope['payload'] ?? null);
 
-        // 1. inbox (unique idempotency_key): the same logical message is applied once.
-        $duplicate = DB::transaction(function () use ($messageId, $subject, $idempotencyKey): bool {
-            $exists = DB::table('inbox_messages')->where('idempotency_key', $idempotencyKey)->exists();
-            if ($exists) {
-                return true;
-            }
-            DB::table('inbox_messages')->insert([
-                'message_id' => $messageId,
-                'subject' => $subject,
-                'idempotency_key' => $idempotencyKey,
-            ]);
-
-            return false;
-        });
-
-        if ($duplicate) {
-            return 'duplicate_skipped';
-        }
-
-        // 2. payload contract check.
-        $schemaFile = match (true) {
-            str_starts_with($subject, 'sim.evt.v1.') => 'events/v1/sim_event.schema.json',
-            str_starts_with($subject, 'research.result.v1.') => 'events/v1/research_result.schema.json',
-            default => null,
+            return $reason;
         };
-        $payload = $envelope['payload'] ?? null;
-        $problem = $this->validatePayload($schemaFile, $payload);
-        if ($problem !== null) {
-            $this->deadLetter($subject, $envelope, $problem);
 
-            return 'dlq:' . $problem;
-        }
-
-        // 3. owning module.
-        return match (true) {
-            str_starts_with($subject, 'sim.evt.v1.') => $simEvents->handle((array) $payload),
-            str_starts_with($subject, 'research.result.v1.') => $research->handle((array) $payload),
-            default => 'no_handler',
+        // 2. the owning module. A throw rolls the inbox row back and the message is redelivered (Z-9).
+        $apply = function (array $envelope) use ($subject, $simEvents, $research, &$applied): void {
+            $payload = (array) ($envelope['payload'] ?? []);
+            $outcome = match (true) {
+                str_starts_with($subject, 'sim.evt.v1.') => $simEvents->handle($payload),
+                str_starts_with($subject, 'research.result.v1.') => $research->handle($payload),
+                default => 'no_handler',
+            };
+            if (is_string($outcome) && $outcome !== '') {
+                $applied = $outcome;
+            }
         };
+
+        $deadLetter = function (string $dlqSubject, array $envelope, string $why): void {
+            $this->deadLetter($dlqSubject, $envelope, $why);
+        };
+
+        $outcome = app(InboxProcessor::class)->process($subject, $body, $reject, $apply, $deadLetter);
+
+        return match ($outcome) {
+            InboxProcessor::APPLIED => $applied,
+            InboxProcessor::DUPLICATE => 'duplicate_skipped',
+            default => 'dlq:'.($reason ?? 'contract'),
+        };
+    }
+
+    /** Heartbeats carry no envelope: an upsert of the newest value, never a dead letter. */
+    private function handleTelemetry(string $subject, string $body, HeartbeatRecorder $heartbeats): string
+    {
+        $payload = json_decode($body, true);
+        if (! is_array($payload)) {
+            return 'heartbeat_invalid_json';
+        }
+        $heartbeats->record($payload);
+
+        return 'heartbeat_recorded';
     }
 
     /** @param array<string,mixed> $envelope */
@@ -349,59 +277,6 @@ final class BusConsumeCommand extends Command
         }
 
         return null;
-    }
-
-    /** @return resource */
-    private function connect(string $url)
-    {
-        $parts = parse_url($url);
-        $host = $parts['host'] ?? 'nats';
-        $port = (int) ($parts['port'] ?? 4222);
-
-        $socket = @stream_socket_client("tcp://{$host}:{$port}", $errno, $errstr, 5.0);
-        if ($socket === false) {
-            throw new RuntimeException("NATS unreachable at {$host}:{$port} ({$errstr})");
-        }
-        stream_set_timeout($socket, 5);
-
-        $greeting = fgets($socket);
-        if (! str_starts_with((string) $greeting, 'INFO ')) {
-            throw new RuntimeException('Unexpected NATS greeting');
-        }
-        $this->send($socket, 'CONNECT ' . json_encode([
-            'verbose' => false,
-            'pedantic' => false,
-            'tls_required' => false,
-            'name' => 'memeos-bus-consumer',
-            'lang' => 'php',
-            'version' => '1.0',
-            'protocol' => 1,
-            'headers' => true,
-            'no_responders' => true,
-        ], JSON_THROW_ON_ERROR));
-
-        return $socket;
-    }
-
-    /** @param resource $socket */
-    private function send($socket, string $payload): void
-    {
-        fwrite($socket, $payload . "\r\n");
-    }
-
-    /** @param resource $socket */
-    private function readBytes($socket, int $length): ?string
-    {
-        $buffer = '';
-        while (strlen($buffer) < $length) {
-            $chunk = @fread($socket, $length - strlen($buffer));
-            if ($chunk === false || $chunk === '') {
-                return null;
-            }
-            $buffer .= $chunk;
-        }
-
-        return $buffer;
     }
 
     /**
