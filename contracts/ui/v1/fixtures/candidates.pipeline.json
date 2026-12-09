@@ -1,0 +1,73 @@
+{
+  "resource": "candidates.pipeline",
+  "widget": "bars",
+  "data": {
+    "stages": [
+      {
+        "key": "detected",
+        "label": "Detected",
+        "cards": [
+          {
+            "symbol": "CATNIP",
+            "score": 52,
+            "note": "liq 41k · age 4m"
+          },
+          {
+            "symbol": "PEPE2X",
+            "score": 47,
+            "note": "liq 18k · age 9m"
+          }
+        ]
+      },
+      {
+        "key": "scored",
+        "label": "Scored",
+        "cards": [
+          {
+            "symbol": "MOONCAT",
+            "score": 78,
+            "note": "organic distribution"
+          },
+          {
+            "symbol": "HODLR",
+            "score": 61,
+            "note": "top-10 48%"
+          }
+        ]
+      },
+      {
+        "key": "simulated",
+        "label": "Paper-simulated",
+        "cards": [
+          {
+            "symbol": "GIGA",
+            "score": 84,
+            "note": "run-91c4 · +$38.40"
+          }
+        ]
+      },
+      {
+        "key": "watch",
+        "label": "Watchlist",
+        "cards": [
+          {
+            "symbol": "NYAN",
+            "score": 69,
+            "note": "waiting for depth"
+          }
+        ]
+      },
+      {
+        "key": "rejected",
+        "label": "Rejected",
+        "cards": [
+          {
+            "symbol": "RUGME",
+            "score": 6,
+            "note": "LP pulled · rug"
+          }
+        ]
+      }
+    ]
+  }
+}

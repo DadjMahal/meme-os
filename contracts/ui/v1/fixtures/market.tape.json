@@ -1,0 +1,78 @@
+{
+  "resource": "market.tape",
+  "widget": "list",
+  "data": {
+    "items": [
+      {
+        "at": "2026-12-09T09:41:12Z",
+        "symbol": "MOONCAT",
+        "kind": "swap · buy",
+        "side": "buy",
+        "amount_sol": 812
+      },
+      {
+        "at": "2026-12-09T09:41:07Z",
+        "symbol": "FROGZ",
+        "kind": "liquidity add",
+        "side": "neutral",
+        "amount_sol": 240
+      },
+      {
+        "at": "2026-12-09T09:40:58Z",
+        "symbol": "WIFHAT",
+        "kind": "swap · sell",
+        "side": "sell",
+        "amount_sol": 96
+      },
+      {
+        "at": "2026-12-09T09:40:51Z",
+        "symbol": "GIGA",
+        "kind": "pool created",
+        "side": "neutral",
+        "amount_sol": 1200
+      },
+      {
+        "at": "2026-12-09T09:40:44Z",
+        "symbol": "BONKERS",
+        "kind": "swap · buy",
+        "side": "buy",
+        "amount_sol": 430
+      },
+      {
+        "at": "2026-12-09T09:40:33Z",
+        "symbol": "SOLAPE",
+        "kind": "swap · sell",
+        "side": "sell",
+        "amount_sol": 268
+      },
+      {
+        "at": "2026-12-09T09:40:21Z",
+        "symbol": "TURBO",
+        "kind": "liquidity remove",
+        "side": "sell",
+        "amount_sol": 88
+      },
+      {
+        "at": "2026-12-09T09:40:12Z",
+        "symbol": "NYAN",
+        "kind": "swap · buy",
+        "side": "buy",
+        "amount_sol": 1540
+      },
+      {
+        "at": "2026-12-09T09:40:03Z",
+        "symbol": "DEGEN",
+        "kind": "swap · buy",
+        "side": "buy",
+        "amount_sol": 62
+      },
+      {
+        "at": "2026-12-09T09:39:55Z",
+        "symbol": "SHIBX",
+        "kind": "swap · sell",
+        "side": "sell",
+        "amount_sol": 310
+      }
+    ]
+  }
+}

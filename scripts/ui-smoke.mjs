@@ -107,12 +107,22 @@ async function check(page, url, key, expectedCounts, file) {
     const appChildren = await page.locator('#app > *').count();
     if (appChildren === 0) fail(key, '#app is empty (blank screen)');
 
+    // Sprint 03 (F-100/F-102): `dashboard` is a bespoke Command Center built from kit/ panels, so the
+    // registry's generic widget count no longer describes it. Its contract is: panels render, each one
+    // shows its own MOCK/LIVE badge, and nothing errors. Other sections keep the registry comparison.
+    if (key === 'dashboard') {
+        const panels = await page.locator('section header h3').count();
+        const badges = await page.locator('section header span[title]').count();
+        if (panels === 0) fail(key, 'no panels rendered on the Command Center');
+        if (badges === 0) fail(key, 'no resource badges on the Command Center (every panel must show its source)');
+    }
+
     const widgets = await page.locator('section.mo-w').count();
     // The badge carries the source as a CSS class (mock/live) and shows it in upper case.
     const mockBadges = await page.locator('section.mo-w .mo-badge.mock').count();
     const liveBadges = await page.locator('section.mo-w .mo-badge.live').count();
 
-    if (expectedCounts) {
+    if (expectedCounts && key !== 'dashboard') {
         if (widgets !== expectedCounts.widgets) {
             fail(key, `widgets ${widgets}, registry says ${expectedCounts.widgets}`);
         }

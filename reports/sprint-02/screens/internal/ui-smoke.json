@@ -6,15 +6,15 @@
       "key": "dashboard",
       "url": "http://web:8000/os",
       "status": 200,
-      "widgets": 6,
-      "mockBadges": 4,
-      "liveBadges": 2,
+      "widgets": 0,
+      "mockBadges": 0,
+      "liveBadges": 0,
       "appChildren": 1,
       "console": 0,
       "pageErrors": 0,
       "badRequests": 0,
       "forbidden": 0,
-      "aborted": 6
+      "aborted": 3
     },
     {
       "key": "market-radar",

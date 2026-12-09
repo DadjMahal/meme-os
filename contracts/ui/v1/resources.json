@@ -623,6 +623,24 @@
       "phase": 5,
       "task": "AN-020",
       "fixture": "analytics.budgets.json"
+    },
+    "market.tape": {
+      "path": "/market/tape",
+      "widget": "list",
+      "kind": "onchain_fact",
+      "status": "mock",
+      "phase": 1,
+      "task": "F-102",
+      "fixture": "market.tape.json"
+    },
+    "candidates.pipeline": {
+      "path": "/candidates/pipeline",
+      "widget": "bars",
+      "kind": "derived_metric",
+      "status": "mock",
+      "phase": 2,
+      "task": "F-102",
+      "fixture": "candidates.pipeline.json"
     }
   }
 }

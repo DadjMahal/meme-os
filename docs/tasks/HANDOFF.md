@@ -202,3 +202,20 @@
 * Не запускалося взагалі: Rust, PHP/Laravel, Vue/TypeScript, docker-compose, bootstrap-web.sh, CI. `ui-preview/index.html` перевірено лише як коректний HTML.
 * Нове у v0.2.0 порівняно з кодом: контракти `sim_event`, `heartbeat`, `research_task`, `research_result` і `contracts/fixtures/bus_examples.json` — реалізацій для них ще немає, це блок C.
 * Відкриті рішення власника (блокують Phase 1+, не цей спринт): OD-1 мережа MVP (припущення: Solana), OD-2 доступи GMGN/RPC, OD-3 AI-провайдери й бюджет.
+
+## [ПОМІЧНИК] Sprint 03 — 2026-12-09
+
+| Задача | Статус | Доказ |
+|---|---|---|
+| I-039 `make doctor` / `bus-reset` | not started | блок 0 не розпочато: спершу закривав видиму частину, як радить порядок §3 |
+| W-035 `bus:consume` на офіційному клієнті | partial | Z-8 підтверджено раніше (`num_ack_pending 6`, HMSG); код ліда `JetStreamPuller.php`/`InboxProcessor.php` у репо, але ще не підключений до команди — `grep -rn "CONNECT\|fsockopen" apps/web/app` досі не порожній |
+| R-034 приймання шини | blocked | залежить від W-035; `reports/sprint-03/R-034.log` немає |
+| I-038 образи за digest | not started | ADR-0027; потребує I-039 для перевірки |
+| F-100 оболонка й токени | done | `resources/js/memeos/layouts/OsShell.vue`: 5 груп із реєстру, липка шапка з чипами `paper` / `AI` (з `ops.kill_switch`) / `live N`; `/os` = Command Center; `make ui-smoke` 13 сторінок, 0 проблем |
+| F-101 набір компонентів і `/os/kit` | done | `resources/js/memeos/kit/` (Panel, Tile, Pill, DataTable, AreaChart, HBars, Spark); `/os/kit` показує кожен у станах ready/loading/empty/error/forbidden; знімок `reports/sprint-03/screens/kit.png` |
+| F-102 Command Center | done | `pages/os/CommandCenter.vue` за прототипом: 7 плиток `system.pulse` (live), market pulse, live tape, candidate pipeline, risk alerts, agent activity, system; нові mock-ресурси `market.tape`, `candidates.pipeline` + фікстури; `reports/sprint-03/screens/os.png`, консоль 0 |
+| F-103…F-115 | not started | черга блоку V, порядок у `docs/tasks/SPRINT-03.md` |
+| F-116 візуальний гейт і галерея | partial | `scripts/os-shots.mjs` знімає маршрути й збирає `reports/sprint-03/gallery.html` (2 екрани, 0 консольних помилок); покриття решти маршрутів — разом із F-103…F-115 |
+| F-020, F-031…F-034 | superseded | → F-101, F-114, F-104/F-105, F-110 |
+| I-033 → I-038, I-037 | superseded / скасовано | рішення ліда в `SPRINT-02-FINAL-LEAD-REVIEW.md` |
+

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>MEME OS — Sprint 03 screens</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #070a0f; color: #e2e8f0; font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0; font-size: 21px; font-weight: 600; }
+  p { margin: 6px 0 0; color: #94a3b8; font-size: 13px; }
+  main { display: grid; gap: 24px; padding: 20px 32px 48px; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); }
+  figure { margin: 0; border: 1px solid #1e293b; border-radius: 10px; overflow: hidden; background: #0e131c; }
+  img { display: block; width: 100%; height: auto; border-bottom: 1px solid #1e293b; }
+  figcaption { padding: 10px 12px; font-size: 12.5px; }
+  code { color: #8b6cff; }
+  .meta { display: block; margin-top: 3px; color: #64748b; font-size: 11.5px; }
+  .live { color: #34d399; } .mock { color: #94a3b8; } .err { color: #fb7185; }
+</style></head>
+<body>
+  <header>
+    <h1>MEME OS — Sprint 03 visual check</h1>
+    <p>2 screens, 1440×900, generated from the running app by <code>scripts/os-shots.mjs</code>.
+       Badges come from the resource meta the server sent, not from a client switch.</p>
+  </header>
+  <main>
+    <figure>
+      <img src="screens/os.png" alt="Command Center">
+      <figcaption><b>Command Center</b> <code>/os</code><span class="meta">F-102 · 6 panels · <span class="live">1 live</span> · <span class="mock">5 mock</span></span></figcaption>
+    </figure>
+    <figure>
+      <img src="screens/kit.png" alt="Component kit">
+      <figcaption><b>Component kit</b> <code>/os/kit</code><span class="meta">F-101 · 11 panels · <span class="live">0 live</span> · <span class="mock">0 mock</span></span></figcaption>
+    </figure>
+  </main>
+</body></html>
