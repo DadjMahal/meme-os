@@ -164,6 +164,31 @@ services:
       nats:
         condition: service_started
 
+  # Task R-041: the synthetic market feed. Reads a scenario, publishes into MARKET_EVENTS through the same
+  # Source/publisher path the tests use, keeps its cursor on a volume so a kill -9 does not lose the range.
+  ingestor:
+    profiles: ["app"]
+    restart: unless-stopped
+    image: rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
+    working_dir: /workspace/services/rust
+    volumes:
+      - .:/workspace
+      - cargo-registry:/usr/local/cargo/registry
+      - rust-target:/workspace/services/rust/target
+      - ingestor-data:/data/ingestor
+    environment:
+      NATS_URL: nats://nats:4222
+      INGESTOR_SCENARIO: /workspace/contracts/synth/v1/synth_scenario_demo.json
+      INGESTOR_CURSOR: /data/ingestor/cursor.json
+      INGESTOR_CONTROL: /data/ingestor/control.json
+      INGESTOR_SPEED: "${INGESTOR_SPEED:-60}"
+      INGESTOR_BUFFER: "64"
+      RUSTUP_TOOLCHAIN: stable
+    command: ["cargo", "run", "-q", "-p", "ingestor", "--", "serve"]
+    depends_on:
+      nats:
+        condition: service_started
+
   # Task W-005: incoming messages (sim events, research results, heartbeats) -> inbox -> owning module.
   bus-consumer:
     <<: *web
@@ -234,5 +259,6 @@ services:
 volumes:
   pgdata:
   natsdata:
+  ingestor-data:
   cargo-registry:
   rust-target:

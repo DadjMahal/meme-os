@@ -44,6 +44,8 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/ops/audit-log', [OpsController::class, 'auditLog']);
     Route::get('/ops/kill-switch', [OpsController::class, 'killSwitch']);
     Route::post('/ops/ai-pause', [OpsController::class, 'aiPause']);
+    // R-041: pause or start the synthetic market feed (operations.manage, audited).
+    Route::post('/ops/ingestor', [OpsController::class, 'ingestorControl']);
 
     // Analytics plane (ADR-0010)
     Route::get('/analytics/jobs', [AnalyticsController::class, 'jobs']);

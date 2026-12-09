@@ -1,0 +1,17 @@
+boot_id bd7e3921-2119-43ce-83f9-956ae8875ba3
+== R-041 ingestor acceptance (2026-12-09T18:10:33Z)
+
+-- 0. expected event count
+   scenario generates 2914 events
+-- 1. clean stream + cursor
+-- 2. kill -9 in the middle of the run
+   killed after 2147 event(s)
+-- 3. it must finish the range after the restart
+   stream holds 2914 = 2914 generated events (nothing lost, nothing duplicated)
+-- 4. pause and resume from the control file
+   paused: stream stayed at 2914 for 18 s
+   note: nothing left to publish after resume (2914 -> 2914)
+   resumed: 2914 -> 2914
+
+PASS R-041
+boot_id bd7e3921-2119-43ce-83f9-956ae8875ba3

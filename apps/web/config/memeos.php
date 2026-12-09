@@ -24,6 +24,9 @@ return [
      */
     'simulation_deadline_s' => (int) env('MEMEOS_SIM_DEADLINE_S', 900),
 
+    // R-041: the file the ingestor watches for pause/start (shared volume with the feed container).
+    'ingestor_control_path' => env('MEMEOS_INGESTOR_CONTROL', '/data/ingestor/control.json'),
+
     'bus' => [
         // log  = write envelopes to the log (default until task W-004 lands)
         // nats = publish to JetStream and wait for the ack

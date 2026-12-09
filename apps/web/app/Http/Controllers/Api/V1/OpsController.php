@@ -115,6 +115,36 @@ final class OpsController
     }
 
     /** W-008: POST /api/v1/ops/ai-pause */
+    /**
+     * R-041: pause or start the ingestor. The feed watches a control file on its own volume, so this endpoint
+     * writes that file and audits the change; the permission is the same one that guards the kill switch.
+     */
+    public function ingestorControl(Request $request, AuditLogger $audit): JsonResponse
+    {
+        Gate::authorize('operations.manage');
+        $data = $request->validate(['paused' => ['required', 'boolean']]);
+
+        $path = (string) config('memeos.ingestor_control_path', '/data/ingestor/control.json');
+        $dir = dirname($path);
+        if (! is_dir($dir) && ! @mkdir($dir, 0775, true) && ! is_dir($dir)) {
+            return response()->json(['error' => ['code' => 'ingestor_control_unwritable', 'path' => $path]], 500);
+        }
+        $payload = json_encode(['paused' => (bool) $data['paused'], 'by' => (int) $request->user()->getAuthIdentifier(), 'at_us' => (int) (microtime(true) * 1_000_000)]);
+        if (@file_put_contents($path, $payload, LOCK_EX) === false) {
+            return response()->json(['error' => ['code' => 'ingestor_control_write_failed']], 500);
+        }
+
+        $audit->record(
+            'ingestor.feed.changed',
+            'system_flag',
+            'ingestor',
+            ['paused' => ! $data['paused']],
+            ['paused' => (bool) $data['paused']],
+        );
+
+        return response()->json(['data' => ['paused' => (bool) $data['paused']]]);
+    }
+
     public function aiPause(Request $request, SystemFlags $flags, AuditLogger $audit): JsonResponse
     {
         Gate::authorize('operations.manage');
