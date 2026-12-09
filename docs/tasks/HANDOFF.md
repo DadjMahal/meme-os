@@ -223,7 +223,7 @@
 | F-109 | done | reports/sprint-03/screens/strategy-lab.png |
 | F-110 | done | reports/sprint-03/screens/analytics.png |
 | F-111 | done | reports/sprint-03/screens/ai-control.png |
-| F-112 | not started | черга блоку V |
+| F-112 | done | reports/sprint-03/screens/project-studio.png |
 | F-113 | not started | черга блоку V |
 | F-114 | not started | черга блоку V |
 | F-115 | not started | черга блоку V |
