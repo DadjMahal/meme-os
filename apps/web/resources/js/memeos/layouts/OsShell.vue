@@ -9,6 +9,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useResource } from '../data/useResource';
 import { useRegistry } from '../data/useRegistry';
+import CommandPalette from '../components/CommandPalette.vue';
 import type { Progress } from '../types';
 
 const props = withDefaults(defineProps<{ title: string; sub?: string; active?: string; progress?: Progress | null }>(), {
@@ -53,6 +54,7 @@ onScopeDispose(() => {
 
 <template>
     <div class="flex min-h-screen bg-[#070a0f] text-slate-200">
+        <CommandPalette />
         <aside class="sticky top-0 hidden h-screen w-[228px] shrink-0 flex-col border-r border-slate-800/70 bg-[#090d13] lg:flex">
             <div class="flex items-center gap-2 border-b border-slate-800/70 px-4 py-3.5">
                 <span class="grid h-7 w-7 place-items-center rounded-md bg-[#8b6cff] text-[13px] font-bold text-[#0b0f16]">M</span>

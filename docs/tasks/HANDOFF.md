@@ -226,7 +226,7 @@
 | F-112 | done | reports/sprint-03/screens/project-studio.png |
 | F-113 | done | reports/sprint-03/screens/operations.png |
 | F-114 | done | reports/sprint-03/screens/progress.png |
-| F-115 | not started | черга блоку V |
+| F-115 | done | ui-smoke step: Ctrl K -> market radar -> /os/market-radar; 16 pages 0 problems |
 | F-116 | done | make ui-shots -> reports/sprint-03/gallery.html (16 routes, 0 console errors); ui-smoke 16 pages 0 problems |
 | F-020 | superseded | → F-101 |
 | F-031 | superseded | → F-114 |

@@ -198,6 +198,19 @@ await Promise.all([
 ]);
 console.log('  logged in as analyst@memeos.local');
 
+// F-115 acceptance: Ctrl K, type a screen name, Enter — the route must change.
+try {
+    await page.goto(`${BASE}/os`, { waitUntil: 'networkidle', timeout: 30000 });
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('[data-palette-input]', { timeout: 5000 });
+    await page.fill('[data-palette-input]', 'market radar');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/\/os\/market-radar/, { timeout: 10000 });
+    console.log('  palette: Ctrl K -> "market radar" -> /os/market-radar');
+} catch (e) {
+    fail('palette', `command palette did not navigate: ${e instanceof Error ? e.message : String(e)}`);
+}
+
 const sections = registry.sections.map((s) => s.key);
 let i = 1;
 for (const key of sections) {
