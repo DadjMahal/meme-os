@@ -105,7 +105,10 @@ class AnalyticsCatalogTest(unittest.TestCase):
     def test_only_built_jobs_are_enabled(self):
         # Every enabled job must have a working executor behind it. `data.coverage` was enabled in D-013,
         # together with the research worker that consumes it and the worker's dataset reader.
-        self.assertEqual([j["key"] for j in CAT["jobs"] if j["enabled"]], ["ops.outbox_backlog", "data.coverage"])
+        self.assertEqual(
+            [j["key"] for j in CAT["jobs"] if j["enabled"]],
+            ["ops.outbox_backlog", "data.coverage", "market.pulse_rollup"],
+        )
 
     def test_the_coverage_job_names_a_dataset_instead_of_carrying_one(self):
         job = next(j for j in CAT["jobs"] if j["key"] == "data.coverage")

@@ -1,0 +1,52 @@
+# AN-005 — `market.pulse_rollup` reports its own runs
+
+Date: 2026-12-10 (sprint 03)
+
+## What was built
+
+`services/rust/crates/pulse-rollup` — a Rust service that owns the `market.pulse_rollup` job end to end:
+
+1. every 60 s it takes the **last closed window**, computed with exactly the arithmetic `RunPlanner` uses for a
+   schedule trigger (`(now - offset) / every * every + offset - every`), so the two sides cannot disagree about
+   which window is which;
+2. computes the rollup from `market_events` in that window: `events`, `new_tokens` (first sighting of an
+   `asset_ref`), `volume_quote` (sum of swap `quote_amount`), `liquidity_quote` (sum of the newest reserve of
+   every pool);
+3. writes ONE `analysis_runs` row with `dedupe_key = market.pulse_rollup:schedule:0:<window_start>` and
+   `status = succeeded`, `executor = rust`, metrics as JSON;
+4. records the gap: if the service was down, the row it writes carries `missed_windows = <n>`.
+
+`contracts/analytics/v1/jobs.json` now marks the job `enabled`, and `docker-compose.yml` runs it in the `app`
+profile. `AnalyticsTick` already skips `executor = rust` jobs, so nothing double-runs it.
+
+## Acceptance
+
+| Requirement | Evidence |
+|---|---|
+| rows appear in `analysis_runs` every window | windows `1796876880`, `1796876940`, `1796877000` — one row each, `succeeded`, `executor=rust`, metrics present |
+| a missed window is visible as missed | the service was stopped for ~3 minutes and restarted: the next row it wrote says **`missed_windows = 3`**, and the three windows it never wrote are simply absent from the ledger |
+
+```
+succeeded|schedule|missed_windows=0|rust|1796877000|{"events":0,...}
+succeeded|schedule|missed_windows=3|rust|1796877240|{"events":0,...}
+succeeded|schedule|missed_windows=0|rust|1796877300|{"events":0,...}
+```
+
+## Tests
+
+- Rust: **5/5** in `cargo test -p pulse-rollup` — the window is the last closed one, it is stable inside a
+  minute, and the gap counter answers 0 / 3 / 0 for no gap, three skipped windows, and a repeated window.
+- Python: 84/84 (the catalog test now expects three enabled jobs). PHP: 209/209.
+
+## Honest note about the numbers
+
+`events = 0` in every row above because the feed's virtual clock is at the synthetic epoch while the rollup
+windows are wall-clock windows: the store currently holds events stamped `1970` and `2026-11-30`, neither of
+which falls inside "the minute that just closed". The service reports what the window contains — a rollup that
+invented traffic would be worse. When the ingestor runs on a wall-clock window (or a replay scenario is loaded
+for the same period), the same code fills those fields.
+
+## Files
+
+- `services/rust/crates/pulse-rollup/{Cargo.toml,src/main.rs}` (+ workspace member)
+- `docker-compose.yml` (service `pulse-rollup`), `contracts/analytics/v1/jobs.json` (enabled)

@@ -980,6 +980,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "pulse-rollup"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tokio",
+ "tokio-postgres",
+]
+
+[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"

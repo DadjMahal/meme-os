@@ -230,6 +230,25 @@ services:
       nats:
         condition: service_started
 
+  # Task AN-005: `market.pulse_rollup` computed by a Rust service that reports its own runs into
+  # analysis_runs, including the windows it missed while it was down.
+  pulse-rollup:
+    profiles: ["app"]
+    restart: unless-stopped
+    image: rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85
+    working_dir: /workspace/services/rust
+    volumes:
+      - .:/workspace
+      - cargo-registry:/usr/local/cargo/registry
+      - rust-target:/workspace/services/rust/target
+    environment:
+      DATABASE_URL: "host=postgres port=5432 dbname=${DB_DATABASE:-memeos} user=${DB_USERNAME:-memeos} password=${DB_PASSWORD:-memeos_dev_only}"
+      RUSTUP_TOOLCHAIN: stable
+    command: ["cargo", "run", "-q", "-p", "pulse-rollup"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   # Task W-005: incoming messages (sim events, research results, heartbeats) -> inbox -> owning module.
   bus-consumer:
     <<: *web
