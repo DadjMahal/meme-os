@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 use App\Domain\Ui\ResourceRegistry;
 use App\Http\Controllers\Api\V1\AnalyticsController;
+use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\OpsController;
 use App\Http\Controllers\Api\V1\PerformanceController;
 use App\Http\Controllers\Api\V1\SimulationController;
@@ -68,6 +69,12 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     // W-022: the strategy registry. Versions are append-only; there is no update path on purpose.
     Route::get('/strategies', [StrategyController::class, 'index']);
     Route::post('/strategies/{strategy}/versions', [StrategyController::class, 'storeVersion']);
+    Route::get('/strategies/experiments', [StrategyController::class, 'experiments']);
+
+    // Block L: the Budget Lab reads the same runs at several order sizes (S-020, S-021, S-022).
+    Route::get('/budget/ladder', [BudgetController::class, 'ladder']);
+    Route::get('/budget/return-chart', [BudgetController::class, 'returnChart']);
+    Route::get('/budget/cost-breakdown', [BudgetController::class, 'costBreakdown']);
 
     // Remaining mutation endpoints of the spec's minimal set - see docs/tasks/BACKLOG.md:
     //   PUT  /ai/task-routes/{task_key}        A-004

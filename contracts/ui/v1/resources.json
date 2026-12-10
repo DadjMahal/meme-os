@@ -494,7 +494,7 @@
       "path": "/budget/ladder",
       "widget": "table",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 4,
       "task": "S-020",
       "fixture": "budget.ladder.json"
@@ -503,7 +503,7 @@
       "path": "/budget/return-chart",
       "widget": "bars",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 4,
       "task": "S-021",
       "fixture": "budget.return_chart.json"
@@ -512,7 +512,7 @@
       "path": "/budget/cost-breakdown",
       "widget": "table",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 4,
       "task": "S-022",
       "fixture": "budget.cost_breakdown.json"
@@ -530,7 +530,7 @@
       "path": "/strategies/experiments",
       "widget": "table",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 4,
       "task": "S-023",
       "fixture": "strategies.experiments.json"

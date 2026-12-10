@@ -1,0 +1,73 @@
+# Block L — Budget & Strategy Lab (S-020, S-021, S-022, S-023)
+
+Date: 2026-12-10 (sprint 03)
+
+## The one decision that shapes this block
+
+`sim-core` has exactly one budget knob: `strategy.order_size_quote`. There is no budget grid in the engine and there
+will not be one invented here. So a **budget family** is defined as: runs on one snapshot with one strategy and one
+fill/latency config that differ **only** in the order size. Everything in the lab is computed from those runs.
+A run that changed anything else is a different experiment and is not mixed in — the test proves this with a decoy run
+at a different latency.
+
+## S-020 — `budget.ladder` (live)
+
+`GET /api/v1/budget/ladder`. One row per budget of the newest family, ascending, **one rung per budget** (a second run
+at the same size replaces the first instead of repeating it — the first screenshot showed the duplicate and it was
+fixed).
+
+| Column | Derivation |
+|---|---|
+| Budget, SOL | `order_size_quote` in SOL |
+| Net P&L, SOL | `summary.final_cash_quote − config.start_cash_quote` |
+| Net ROI, % | P&L ÷ (budget × filled orders) — the deployed amount, not the whole bankroll |
+| Executable | `no` when no order filled, with the reason; never a 0 % result |
+
+## S-021 — `budget.return_chart` (live)
+
+`GET /api/v1/budget/return-chart` — the same rungs as bars of net ROI. A budget with no fill is a **null bar** with the
+note `not executable`, so the chart cannot be mistaken for a zero return.
+
+## S-022 — `budget.cost_breakdown` (live)
+
+`GET /api/v1/budget/cost-breakdown` — from `paper_fills` of the same family. Three charged components plus a total:
+
+| Row | Source |
+|---|---|
+| DEX fee | `trading_fee_in`, converted to quote at the fill's own price when the fee was paid in base |
+| Network fee | `network_fee_native` |
+| Adverse buffer (slippage) | `adverse_buffer_out`, converted the same way |
+| Total | the sum of the three |
+
+Price impact is deliberately **not** a fourth row: `cpmm-v1` already applies it inside `amount_out`, so listing it
+again would count it twice. The response note says so. The test asserts that the parts add up to the total.
+
+Live numbers (run family at the demo snapshot, 352 fills): DEX fee `0.000223421`, network `0.000000709`, buffer
+`0.000374240`, total `0.000598371` SOL per trade — parts sum to the total, share of gross `0.8 %`.
+
+## S-023 — `strategies.experiments` (live)
+
+`GET /api/v1/strategies/experiments` — one row per (snapshot × strategy × config) group. The snapshot is read from the
+run row, not only from the config blob, so a run whose stored config predates that field cannot be grouped with a
+different snapshot. The gate is derived, not stored: `pass` when the best run of the group made money, `fail` when it
+did not, **null** while no order filled (an experiment with no fills has no verdict).
+
+## Acceptance
+
+| Requirement | Evidence |
+|---|---|
+| rule L, all four | real endpoints reading `simulation_runs` + `paper_*`; reference tests with exact values; `meta.origin`; empty store → empty shapes (the breakdown keeps its four named rows with null values); role gate; `as_of` from the newest run; p95 measured |
+| components sum to the total | `test_the_cost_breakdown_components_add_up_to_the_total` |
+| a series is visible as one experiment | `test_the_ladder_lists_every_budget_of_one_family` (decoy at another latency excluded) and `test_experiments_group_runs_and_carry_a_derived_gate` (decoy at another snapshot excluded) |
+
+`BudgetLabTest` **7/7**. Full PHP suite **248 tests / 2025 assertions**.
+
+p95: ladder **5.6 ms**, return chart **4.5 ms**, cost breakdown **9.1 ms**, experiments **5.6 ms** (`bench-pulse.php`).
+
+## Demo data and UI
+
+A real sweep of four order sizes (0.1 / 0.5 / 1 / 2 SOL) on the `62868c93…` snapshot, plus the earlier 0.001 SOL run,
+gives five unique rungs in the dev store: 545.6 % → 535.0 % → 253.2 % → 181.1 % → −45.7 %. The ladder correctly shows
+the return falling as size grows, and turning negative at 2 SOL: that is the cost model biting, not a tuned chart.
+
+`/os/budget-lab` is **3/3 LIVE**, `/os/strategy-lab` **2/2 LIVE**, 0 console errors through `https://memeos.local`.

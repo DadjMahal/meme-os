@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Audit\AuditLogger;
 use App\Domain\Shared\RequestContext;
+use App\Domain\Simulations\Money;
 use App\Domain\Ui\ResourceRegistry;
 use App\Http\Support\ResourceResponse;
 use Illuminate\Http\JsonResponse;
@@ -79,6 +80,100 @@ final class StrategyController
             $strategies->isEmpty() ? 'no strategies have been created yet' : 'newest version of every strategy',
             'synthetic',
         );
+    }
+
+    /**
+     * `strategies.experiments` (S-023) — runs grouped into experiments.
+     *
+     * An experiment is what the Sprint-02 rule calls it: runs on one snapshot with one strategy and one fill/latency
+     * config that differ only in the budget. That is the same grouping the Budget Lab uses, so the two screens cannot
+     * disagree about what belongs together. The gate column is derived, not stored: `pass` when the family has a run
+     * that made money, `fail` when every run lost, and null while nothing has filled (an experiment with no fills has
+     * no verdict).
+     */
+    public function experiments(ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $runs = DB::table('simulation_runs')
+            ->where('status', 'completed')
+            ->whereNotNull('summary')
+            ->orderBy('created_at')
+            ->get();
+
+        $groups = [];
+        foreach ($runs as $run) {
+            $config = (array) json_decode((string) $run->config, true);
+            $groups[$this->experimentKey($config, (string) $run->dataset_ref)][] = $run;
+        }
+
+        $rows = [];
+        foreach ($groups as $key => $members) {
+            $latest = $members[count($members) - 1];
+            $config = (array) json_decode((string) $latest->config, true);
+            $best = null;
+            $filled = 0;
+
+            foreach ($members as $member) {
+                $summary = $member->summary === null ? [] : (array) json_decode((string) $member->summary, true);
+                $memberConfig = (array) json_decode((string) $member->config, true);
+                $filled += (int) (((array) ($summary['counters'] ?? []))['filled'] ?? 0);
+                $start = (string) ($memberConfig['start_cash_quote'] ?? '0');
+                $final = isset($summary['final_cash_quote']) ? (string) $summary['final_cash_quote'] : null;
+                if ($final === null || $start === '0') {
+                    continue;
+                }
+                $pnl = bcsub($final, $start, 0);
+                if ($best === null || bccomp($pnl, $best, 0) > 0) {
+                    $best = $pnl;
+                }
+            }
+
+            $rows[] = [
+                'experiment' => 'exp:' . substr($key, 0, 12),
+                'strategy' => (string) ($config['strategy']['kind'] ?? 'unknown')
+                    . (isset($config['strategy']['wallet_id']) ? ' · ' . $config['strategy']['wallet_id'] : ''),
+                'stage' => (string) $latest->mode,
+                'net_pnl_sol' => $best === null ? null : Money::sol($best),
+                'gate' => $filled === 0 ? null : (bccomp((string) $best, '0', 0) > 0 ? 'pass' : 'fail'),
+            ];
+        }
+
+        usort($rows, static fn (array $a, array $b): int => strcmp($a['experiment'], $b['experiment']));
+
+        return ResourceResponse::make(
+            $registry,
+            'strategies.experiments',
+            [
+                'columns' => [
+                    ['key' => 'experiment', 'label' => 'Experiment', 'align' => 'left'],
+                    ['key' => 'strategy', 'label' => 'Strategy', 'align' => 'left'],
+                    ['key' => 'stage', 'label' => 'Stage', 'align' => 'left'],
+                    ['key' => 'net_pnl_sol', 'label' => 'Net P&L, SOL', 'align' => 'right'],
+                    ['key' => 'gate', 'label' => 'Gate', 'align' => 'left'],
+                ],
+                'rows' => $rows,
+            ],
+            null,
+            null,
+            $rows === [] ? 'no completed runs yet' : 'one row per snapshot + strategy + config group; P&L is the best budget of the group',
+            'synthetic',
+        );
+    }
+
+    /**
+     * Everything that makes two runs one experiment: snapshot excluded (a group is per snapshot, not across), the
+     * order size excluded (that is the knob), latency kept.
+     *
+     * @param array<string,mixed> $config
+     */
+    private function experimentKey(array $config, string $datasetRef): string
+    {
+        unset($config['run_id'], $config['dataset_hash'], $config['strategy']['order_size_quote']);
+
+        // The snapshot comes from the row, not only from the config blob: a run whose stored config predates that
+        // field must not be grouped with a different snapshot just because the blob does not carry it.
+        return hash('sha256', $datasetRef . '|' . json_encode($this->canonical($config)));
     }
 
     /**
