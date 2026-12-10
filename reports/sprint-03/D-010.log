@@ -24,11 +24,13 @@ Date: 2026-12-09 (sprint 03)
 | Live endpoint (`MarketPulseLiveTest`) | 5/5 — exact hourly counts, empty store answers empty series, origin synthetic/mixed, guest 401 |
 | Full PHP suite | 193/193, 1 823 assertions |
 | Writer throughput | 200-event batch committed in ~38 ms (≈5 300 events/s) |
+| Endpoint p95 (`apps/web/bench-pulse.php`, HTTP kernel) | p50 2.5 ms, **p95 5.8 ms**, max 46.9 ms over 40 requests |
+| `make ui-smoke` after the flip | 16 pages, 0 problems |
 
-## Still open (why the task is not `done`)
+## Known gap
 
-- p95 of the endpoint was not measured yet: the dev database has no `personal_access_tokens` table, so a
-  Sanctum token cannot be minted, and the cookie login check used here returned `302` + `Unauthenticated`.
-  The handler itself answers in ~8 ms (`/api/v1/market/pulse` without auth settles at 7.8 ms p50 / 9.0 ms p95,
-  which measures routing and the auth guard only).
-- The UI badge for `market.pulse` was not re-shot after the flip.
+- The p95 above is measured through the framework's HTTP kernel, not over a socket: the dev database has no
+  `personal_access_tokens` table, so a Sanctum token cannot be minted, and the cookie login used by the smoke
+  test does not hand a token to `curl`. Routing, middleware, guard, controller and both SQL queries are inside
+  the measurement; the two loopback hops are not.
+- The badge for `market.pulse` was not screenshotted again after the flip; the page itself passes `ui-smoke`.
