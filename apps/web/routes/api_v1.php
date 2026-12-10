@@ -44,6 +44,8 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/market/pools/new', [MarketController::class, 'newPools']);
     // D-012: quoted reserves moved by each pool over the last hour of the feed.
     Route::get('/market/liquidity-changes', [MarketController::class, 'liquidityChanges']);
+    // W-020: one row per token in the event store.
+    Route::get('/market/tokens', [MarketController::class, 'tokens']);
     Route::get('/system/services', [SystemController::class, 'services']);
 
     // AN-002 / W-007 / W-008: live analytics, audit and operations screens.

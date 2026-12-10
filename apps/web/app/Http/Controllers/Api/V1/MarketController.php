@@ -237,4 +237,120 @@ final class MarketController
 
         return ResourceResponse::make($registry, 'market.liquidity_changes', $data, null, null, 'change of quoted reserves over the last hour of the feed', $origin);
     }
+
+    /**
+     * W-020 / rule L: `market.tokens` — one row per token that has a pool in the event store.
+     *
+     * Liquidity is the newest quoted reserve of the token's pool, volume is the quoted amount swapped in the last
+     * hour of the feed. `safety` stays null on purpose: the score belongs to `baseline-v0` (block N), and a number
+     * invented in a controller would look exactly like a measurement on screen.
+     */
+    public function tokens(ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $rows = DB::select(
+            "with feed as (
+                 select max(observed_at) as at from market_events
+             ),
+             first_seen as (
+                 select asset_ref, min(observed_at) as seen_at, max(source_id) as source_id
+                   from market_events
+                  where asset_ref is not null and asset_ref <> ''
+                  group by asset_ref
+             ),
+             newest_snapshot as (
+                 select distinct on (pool_ref) pool_ref, asset_ref, reserve_quote, observed_at
+                   from market_events
+                  where event_type = 'pool_snapshot' and reserve_quote is not null and asset_ref is not null
+                  order by pool_ref, observed_at desc, event_id
+             ),
+             volume as (
+                 select asset_ref, sum(quote_amount) as vol
+                   from market_events
+                  where event_type = 'swap'
+                    and quote_amount is not null
+                    and asset_ref is not null
+                    and observed_at > (select at from feed) - interval '1 hour'
+                  group by asset_ref
+             ),
+             holders as (
+                 select asset_ref, count(distinct wallet_ref) as holders
+                   from market_events
+                  where asset_ref is not null and wallet_ref is not null
+                  group by asset_ref
+             )
+             select f.asset_ref, f.seen_at, f.source_id, n.reserve_quote, v.vol, h.holders
+               from first_seen f
+               left join newest_snapshot n on n.asset_ref = f.asset_ref
+               left join volume v on v.asset_ref = f.asset_ref
+               left join holders h on h.asset_ref = f.asset_ref
+              order by f.seen_at desc, f.asset_ref
+              limit 50"
+        );
+
+        $feedAt = DB::selectOne('select max(observed_at) as at from market_events')->at ?? null;
+        $feedAtTs = $feedAt === null ? null : (new \DateTimeImmutable((string) $feedAt, new \DateTimeZone('UTC')))->getTimestamp();
+
+        $out = [];
+        $synthetic = 0;
+        foreach ($rows as $row) {
+            $asset = (string) $row->asset_ref;
+            $symbol = strtoupper(preg_replace('/^[a-z]+:/', '', $asset) ?: $asset);
+
+            $seenTs = (new \DateTimeImmutable((string) $row->seen_at, new \DateTimeZone('UTC')))->getTimestamp();
+            $ageSeconds = $feedAtTs === null ? 0 : max(0, $feedAtTs - $seenTs);
+            $age = match (true) {
+                $ageSeconds < 3600 => intdiv($ageSeconds, 60) . ' min',
+                $ageSeconds < 86400 => intdiv($ageSeconds, 3600) . ' h',
+                default => intdiv($ageSeconds, 86400) . ' d',
+            };
+
+            if (str_starts_with((string) $row->source_id, 'synthetic:')) {
+                $synthetic++;
+            }
+
+            $out[] = [
+                'token_id' => $asset,
+                'symbol' => $symbol,
+                'age' => $age,
+                'liquidity_sol' => $row->reserve_quote === null ? null : rtrim(rtrim(number_format(((float) $row->reserve_quote) / 1e9, 1, '.', ''), '0'), '.'),
+                'volume_1h_sol' => $row->vol === null ? '0' : rtrim(rtrim(number_format(((float) $row->vol) / 1e9, 1, '.', ''), '0'), '.'),
+                'holders' => $row->holders === null ? '0' : (string) $row->holders,
+                'safety' => null,
+                'state' => $ageSeconds < 3600 ? 'new' : 'watch',
+            ];
+        }
+
+        $origin = match (true) {
+            $out === [] => 'real',
+            $synthetic === count($out) => 'synthetic',
+            $synthetic > 0 => 'mixed',
+            default => 'real',
+        };
+
+        $data = [
+            'columns' => [
+                ['key' => 'token_id', 'label' => 'Token', 'align' => 'left'],
+                ['key' => 'symbol', 'label' => 'Symbol', 'align' => 'left'],
+                ['key' => 'age', 'label' => 'Age', 'align' => 'left'],
+                ['key' => 'liquidity_sol', 'label' => 'Liquidity, SOL', 'align' => 'right'],
+                ['key' => 'volume_1h_sol', 'label' => 'Volume 1h, SOL', 'align' => 'right'],
+                ['key' => 'holders', 'label' => 'Holders', 'align' => 'right'],
+                ['key' => 'safety', 'label' => 'Safety 0-100', 'align' => 'right'],
+                ['key' => 'state', 'label' => 'State', 'align' => 'left'],
+            ],
+            'rows' => $out,
+        ];
+
+        return ResourceResponse::make(
+            $registry,
+            'market.tokens',
+            $data,
+            $feedAt === null ? null : new \DateTimeImmutable((string) $feedAt, new \DateTimeZone('UTC')),
+            null,
+            'safety is null until baseline-v0 scores tokens (block N)',
+            $origin
+        );
+    }
 }

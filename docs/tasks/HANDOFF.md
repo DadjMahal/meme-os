@@ -31,9 +31,10 @@
 | D-010 | done | store-writer пише market_events ідемпотентно (реплей: 3038 рядків = 3038 distinct event_id, стрім 5952->8866), ролі ADR-0019 4/4, market.pulse live 5/5 + p95 5.8 мс через HTTP kernel (bench-pulse.php), PHP 193/193, ui-smoke 16/16; відкрито: p95 не через сокет, бейдж не перезнятий — reports/sprint-03/D-010.log |
 | D-011 | done | `market.new_pools` live: `GET /api/v1/market/pools/new` читає `market_events` (найновіший пул першим, ліквідність — з відкриваючого знімка, не з поточного), `MarketNewPoolsLiveTest` 5/5, p95 10.2 мс, знімок із бейджем LIVE — `reports/sprint-03/D-011.log` |
 | D-012 | done | `market.liquidity_changes` live: `GET /api/v1/market/liquidity-changes` рахує зміну quote-резерву між найновішим знімком і найновішим, що старший за годину (вікно від стрічки, не від годинника); один знімок -> `null` + нотатка, не 0 %; `MarketLiquidityChangesLiveTest` 5/5, p95 3.4 мс — `reports/sprint-03/D-012.log` |
+| W-020 | done | `market.tokens` live: `GET /api/v1/market/tokens` (ліквідність з найновішого знімка, обсяг за годину стрічки, `holders` = різні гаманці, `safety` = **null** до `baseline-v0`); `MarketTokensLiveTest` 6/6, p95 10.7 мс; Market Radar тепер 3/3 LIVE — `reports/sprint-03/W-020.log` |
 | D-011 | done | GET /api/v1/market/pools/new читає market_events (нові пули першими, ліквідність з відкриваючого знімка), MarketNewPoolsLiveTest 5/5, origin synthetic/mixed/real, порожня БД -> порожня таблиця, p95 10.2 мс, знімок market-radar.png з бейджем LIVE, PHP 198/198 — reports/sprint-03/D-011.log |
 | D-012 | done | GET /api/v1/market/liquidity-changes: зміна quote-резерву між найновішим знімком і найновішим старшим за годину, вікно від стрічки; один знімок -> null + note; MarketLiquidityChangesLiveTest 5/5, PHP 203/203, p95 3.4 мс, знімок market-radar.png з двома LIVE — reports/sprint-03/D-012.log |
-| W-020 | not started | — |
+| W-020 | done | GET /api/v1/market/tokens: рядок на токен (ліквідність з найновішого знімка, обсяг за годину стрічки, holders = різні гаманці, safety = null до baseline-v0); MarketTokensLiveTest 6/6, PHP 209/209, p95 10.7 мс, market-radar.png = 3/3 LIVE, 0 console errors — reports/sprint-03/W-020.log |
 | D-013 | not started | — |
 | AN-005 | not started | — |
 | D-040 | not started | — |
