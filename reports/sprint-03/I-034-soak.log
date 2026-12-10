@@ -1,24 +1,121 @@
 # I-034 soak — 2026-12-10
 
-Started 2026-12-10T17:56:13Z UTC, 60 minutes, jobs started by the scheduler only.
+Started 2026-12-10T18:26:02Z UTC, 60 minutes, jobs started by the scheduler only.
 
-runs before: 18
+runs before: 68
+restart baseline taken (14 containers)
 
 == t+0 memory (MiB)
-bus-consumer 20.35MiB
-bus-relay 34.56MiB
-horizon 113.5MiB
-ingestor 6MiB
-nats 20.68MiB
-postgres 96.66MiB
-pulse-rollup 1.996MiB
-redis 5.59MiB
-research-worker 10.15MiB
-
-reverb 11.59MiB
-scheduler 50.96MiB
-sim-runner 10.3MiB
-store-writer 3.211MiB
-web 54.2MiB
+bus-consumer 33.57MiB
+bus-relay 32.6MiB
+horizon 222.8MiB
+ingestor 5.023MiB
+nats 19.22MiB
+postgres 88.65MiB
+pulse-rollup 15.93MiB
+redis 6.043MiB
+research-worker 13.42MiB
+reverb 9.77MiB
+scheduler 57.57MiB
+sim-runner 9.746MiB
+store-writer 16.16MiB
+web 63.95MiB
 
 (waiting 30 min)
+
+== t+30 memory (MiB)
+bus-consumer 27.5MiB
+bus-relay 25.1MiB
+horizon 174.1MiB
+ingestor 4.25MiB
+nats 17.73MiB
+postgres 84.99MiB
+pulse-rollup 5.57MiB
+redis 6.246MiB
+research-worker 11.14MiB
+reverb 8.234MiB
+scheduler 46.86MiB
+sim-runner 6.148MiB
+store-writer 7.398MiB
+web 55.7MiB
+
+(waiting 30 min)
+
+== t+60 memory (MiB)
+bus-consumer 27.34MiB
+bus-relay 25.21MiB
+horizon 172.3MiB
+ingestor 4.242MiB
+nats 18.75MiB
+postgres 90.06MiB
+pulse-rollup 5.539MiB
+redis 6.312MiB
+research-worker 13.1MiB
+reverb 8.246MiB
+scheduler 47.2MiB
+sim-runner 5.961MiB
+store-writer 7.371MiB
+web 55.88MiB
+
+== runs per job during the soak
+agent.fraud_analyst|succeeded|1
+agent.market_analyst|succeeded|4
+agent.strategy_researcher|succeeded|1
+agent.token_analyst|succeeded|2
+agent.wallet_analyst|succeeded|2
+data.coverage|succeeded|4
+fraud.graph_refresh|succeeded|1
+market.pulse_rollup|succeeded|60
+ops.outbox_backlog|succeeded|61
+token.risk_refresh|succeeded|6
+wallet.score_recompute|succeeded|1
+
+== each enabled job started from its OWN trigger (no manual run)
+  ops.outbox_backlog                 succeeded=83 (last trigger: schedule)
+  data.coverage                      succeeded=5 (last trigger: schedule)
+  market.pulse_rollup                succeeded=72 (last trigger: schedule)
+  wallet.score_recompute             succeeded=1 (last trigger: schedule)
+  token.risk_refresh                 succeeded=8 (last trigger: schedule)
+  fraud.graph_refresh                succeeded=1 (last trigger: schedule)
+  agent.market_analyst               succeeded=6 (last trigger: agent_loop)
+  agent.wallet_analyst               succeeded=3 (last trigger: agent_loop)
+  agent.token_analyst                succeeded=3 (last trigger: agent_loop)
+  agent.fraud_analyst                succeeded=1 (last trigger: schedule)
+  agent.strategy_researcher          succeeded=1 (last trigger: schedule)
+  agent.performance_analyst          succeeded=2 (last trigger: event)
+  enabled jobs with a succeeded own-trigger run 12 / 12
+
+== no duplicate windows
+  duplicate dedupe_key               0
+
+== nothing stuck in running
+  runs older than 30 min still active 0
+
+== outbox drained
+  outbox pending                     0
+
+== consumers caught up
+  consumer num_pending               0
+  consumer num_ack_pending           0
+
+== containers did not restart DURING the soak
+  bus-consumer restarts during soak  0 (total since start: 0)
+  bus-relay restarts during soak     0 (total since start: 0)
+  horizon restarts during soak       0 (total since start: 0)
+  ingestor restarts during soak      0 (total since start: 0)
+  nats restarts during soak          0 (total since start: 0)
+  postgres restarts during soak      0 (total since start: 0)
+  pulse-rollup restarts during soak  0 (total since start: 0)
+  redis restarts during soak         0 (total since start: 0)
+  research-worker restarts during soak 0 (total since start: 0)
+  reverb restarts during soak        0 (total since start: 0)
+  scheduler restarts during soak     0 (total since start: 0)
+  sim-runner restarts during soak    0 (total since start: 0)
+  store-writer restarts during soak  0 (total since start: 0)
+  web restarts during soak           0 (total since start: 0)
+
+== browser pass (F-030) still green
+  ui-smoke                           green
+
+finished 2026-12-10T19:27:04Z UTC
+RESULT: OK
