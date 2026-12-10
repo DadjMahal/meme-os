@@ -36,8 +36,10 @@ final class AnalyticsController
                     $job['triggers'],
                 )),
                 'phase' => (string) $job['phase'],
+                // A disabled job says WHY in the catalog; showing the reason here keeps the screen from implying
+                // that the job is merely unfinished when the truth is that it would measure nothing.
                 'state' => match (true) {
-                    $job['enabled'] !== true => 'not built',
+                    $job['enabled'] !== true => isset($job['disabled_reason']) ? 'off: '.$job['disabled_reason'] : 'not built',
                     (bool) ($s->paused ?? false) => 'paused',
                     $circuitOpen !== null && time() < $circuitOpen => 'circuit open',
                     default => 'enabled',
@@ -179,6 +181,23 @@ final class AnalyticsController
             null,
             $items === [] ? 'no agent has produced an insight yet' : 'ai_interpretation rows name the model that wrote them; STUB means no real model answered',
         );
+    }
+
+    /** GET /api/v1/analytics/jobs/{key} - one job from the catalog, with its disabled reason when it is off. */
+    public function job(string $key, JobCatalog $catalog): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $job = $catalog->find($key);
+        abort_if($job === null, 404);
+
+        return response()->json(['data' => [
+            'job' => $key,
+            'title' => $job['title'],
+            'executor' => $job['executor'],
+            'enabled' => $job['enabled'] === true,
+            'disabled_reason' => $job['disabled_reason'] ?? null,
+        ]]);
     }
 
     /** POST /api/v1/analytics/jobs/{key}/pause|resume */

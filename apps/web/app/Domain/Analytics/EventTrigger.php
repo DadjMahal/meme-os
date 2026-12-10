@@ -25,12 +25,46 @@ final class EventTrigger
      */
     public function fire(string $subject, ?int $nowS = null): array
     {
-        $out = $this->tick->run($nowS ?? time(), ['type' => 'event', 'subject' => $subject], null, false);
+        $now = $nowS ?? time();
 
-        // The caller cares about jobs that LISTEN to this subject, whatever the planner then decided: a job that is
-        // paused or disabled still listened, and saying so is more useful than silence. The jobs that do not listen
-        // at all answer `no_matching_trigger` and are dropped here — that is the quiet, normal case.
-        return array_values(array_filter($out, fn (array $row): bool => $this->listensTo($row['job'], $subject)));
+        // A sim event carries the run id: `sim.evt.v1.<run_id>.completed`. The catalog describes the *shape* of an
+        // event, not one run's address, so the id segment is dropped before planning. Without this the catalog entry
+        // `sim.evt.v1.completed` matches nothing the bus ever publishes, and the job silently never starts.
+        $candidates = array_values(array_unique([$subject, self::canonical($subject)]));
+
+        $out = [];
+        foreach ($candidates as $candidate) {
+            foreach ($this->tick->run($now, ['type' => 'event', 'subject' => $candidate], null, false) as $row) {
+                // The caller cares about jobs that LISTEN to this subject, whatever the planner then decided: a job
+                // that is paused or disabled still listened, and saying so is more useful than silence. The jobs that
+                // do not listen at all answer `no_matching_trigger` and are dropped here — the quiet, normal case.
+                if (! $this->listensTo($row['job'], $candidate)) {
+                    continue;
+                }
+                $out[$row['job']] ??= $row;
+            }
+        }
+
+        return array_values($out);
+    }
+
+    /**
+     * `sim.evt.v1.<run_id>.completed` -> `sim.evt.v1.completed`.
+     *
+     * Only the second-to-last segment is dropped, and only when the subject has five or more segments, so
+     * `market.events.v1.swap` and `research.result.v1.<task>` come back unchanged.
+     */
+    public static function canonical(string $subject): string
+    {
+        $parts = explode('.', $subject);
+        $n = count($parts);
+        if ($n < 5) {
+            return $subject;
+        }
+
+        unset($parts[$n - 2]);
+
+        return implode('.', $parts);
     }
 
     private function listensTo(string $jobKey, string $subject): bool

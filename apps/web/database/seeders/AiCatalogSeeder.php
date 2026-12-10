@@ -69,6 +69,14 @@ final class AiCatalogSeeder extends Seeder
             ]);
         }
 
+        // Stale routes from an earlier key list would stay behind forever and point at task keys no job has, so
+        // the seeder removes the routes it used to own. It only touches rows on the stub model — a route to a real
+        // provider is never deleted here.
+        DB::table('ai_task_routes')
+            ->where('model_id', $modelId)
+            ->whereNotIn('task_key', self::TASK_KEYS)
+            ->delete();
+
         foreach (self::TASK_KEYS as $taskKey) {
             DB::table('ai_task_routes')->updateOrInsert(
                 ['task_key' => $taskKey],

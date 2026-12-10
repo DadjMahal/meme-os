@@ -145,6 +145,7 @@
       ],
       "phase": 4,
       "enabled": false,
+      "disabled_reason": "Needs real execution quotes to calibrate against. Paper fills are modelled, so a drift computed from paper against paper is a number about itself: it would always read zero drift and would claim a calibration it never performed. Enabling it before there are real fills would put a fake green badge on the Performance screen.",
       "task_type": "calibration",
       "output": "metric"
     },

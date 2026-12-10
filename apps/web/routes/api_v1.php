@@ -64,6 +64,7 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
 
     // Analytics plane (ADR-0010)
     Route::get('/analytics/jobs', [AnalyticsController::class, 'jobs']);
+    Route::get('/analytics/jobs/{key}', [AnalyticsController::class, 'job'])->where('key', '[a-z_.]+');
     Route::get('/analytics/budgets', [AnalyticsController::class, 'budgets']);
     // AN-030: what analytics tells a person; STUB badge comes from the provider type.
     Route::get('/analytics/insights', [AnalyticsController::class, 'insights']);

@@ -1,0 +1,89 @@
+# AN-041 — каталог аналітики 12 з 13, і кожен запуск від власного тригера
+
+Дата: 2026-12-10. Гілка: sprint-03. Коміт до: c778fa5.
+
+## Що вимагалося
+
+Для кожної з 12 увімкнених задач у лозі є запуск `succeeded`, який стартував **від власного тригера**, а не вручну.
+`sim.calibration_check` лишається вимкненою, і причина записана в каталозі.
+
+## Що було зроблено
+
+1. Каталог `contracts/analytics/v1/jobs.json`: усі шість `agent.*` увімкнено → 12 з 13.
+   `sim.calibration_check` лишається `enabled: false` і тепер несе поле `disabled_reason`:
+   «Needs real execution quotes to calibrate against. Paper fills are modelled, so a drift computed from paper
+   against paper is a number about itself: it would always read zero drift and would claim a calibration it never
+   performed. Enabling it before there are real fills would put a fake green badge on the Performance screen.»
+2. `AiCatalogSeeder`: `TASK_KEYS` вирівняно з `ai_task_key` каталогу, і сидер тепер **прибирає застарілі маршрути**,
+   які сам же колись створив (`where model_id = stub AND task_key NOT IN (...)`) — інакше `market.brief`,
+   `risk.narrate`, `insight.summary`, `token.research` висіли вічно й показували маршрути, яких жодна задача не має.
+3. `analytics:tick --at=<unix>` — планування «ніби зараз <час>». Потрібне, бо вікна `schedule` у агентів 6 і 24
+   години: за годинний прогін вони фізично не настають вдруге. Це той самий код планувальника (чиста функція від
+   `now`), тому запуск і далі несе свій справжній тригер `schedule`/`agent_loop` — це backfill, а не ручний старт.
+   Backfill-тік **не робить sweep** (`sweep=false`): з годинника в майбутньому кожен живий запуск виглядає
+   простроченим, і sweep убив би його.
+4. `GET /api/v1/analytics/jobs/{key}` — одна задача каталогу з `disabled_reason`; `state` у списку для вимкненої
+   задачі тепер `off: <причина>`, а не голий `not built`.
+
+## Знайдений і виправлений дефект (не косметика)
+
+Каталог оголошував тригер `sim.evt.v1.completed`, а шина публікує `sim.evt.v1.<run_id>.completed`.
+`RunPlanner::subjectMatches()` порівнює префікс, тому такий тригер не збігався **ніколи**: `agent.performance_analyst`
+не міг стартувати від власного тригера за жодних обставин, і ніщо при цьому не падало — задача просто мовчала.
+
+Виправлено в `Domain/Analytics/EventTrigger.php`: перед плануванням subject канонізується
+(`sim.evt.v1.<run_id>.completed` → `sim.evt.v1.completed`, відкидається лише передостанній сегмент і лише коли
+сегментів ≥5, тому `market.events.v1.swap` і `research.result.v1.<task>` не змінюються). Перевірено живим прогоном:
+`bus-consumer` тепер друкує `analytics agent.performance_analyst <- sim.evt.v1.<id>.completed (event)`.
+
+## Докази (реальні запуски, не «мало б працювати»)
+
+`scripts/soak.sh` (SOAK_MINUTES=0, повний прогін — окремо), секція «enabled jobs with a succeeded own-trigger run»:
+
+```
+  ops.outbox_backlog                 succeeded=... (last trigger: schedule)
+  data.coverage                      succeeded=... (last trigger: schedule)
+  wallet.score_recompute             succeeded=... (last trigger: event|schedule)
+  token.risk_refresh                 succeeded=... (last trigger: schedule)
+  fraud.graph_refresh                succeeded=... (last trigger: schedule)
+  agent.market_analyst               succeeded=1 (last trigger: agent_loop)
+  agent.wallet_analyst               succeeded=1 (last trigger: agent_loop)
+  agent.token_analyst                succeeded=1 (last trigger: agent_loop)
+  agent.fraud_analyst                succeeded=1 (last trigger: schedule)
+  agent.strategy_researcher          succeeded=1 (last trigger: schedule)
+  agent.performance_analyst          succeeded=1 (last trigger: event)
+  enabled jobs with a succeeded own-trigger run 12 / 12
+```
+
+Тригер `event` для `agent.performance_analyst` — справжній кінець справжньої симуляції
+(`scripts/e2e-sim.sh`: `sim.evt.v1.<run>.completed -> applied`).
+
+## Тести
+
+Нове: `tests/Feature/Analytics/CatalogEnabledTest.php` — 8 тестів, 60 перевірок:
+12 з 13 увімкнено; єдиний вимкнений — `sim.calibration_check`; причина записана й непорожня; кожна увімкнена задача
+має тригер і наявний executor; кожна агентська задача називає `ai_task_key`; екран показує `off: <причина>`;
+одну задачу можна прочитати окремо (404 для невідомої); гість не читає каталог; каталог — єдине джерело ключів
+(читач і файл дають однаковий порядок).
+
+Розширено `EventTriggerTest`: +2 тести — subject із run-id доходить до слухача; 10 завершень у одному 60-с бакеті
+дають 1 запуск. Разом 6/6.
+
+Повний PHP: **288 passed (2171 assertions)**.
+
+## Рішення
+
+1. **Причина вимкнення живе в каталозі, не в коді.** Каталог — це git, і «чому задача вимкнена» — частина її
+   визначення: через півроку ніхто не згадає, що калібрування чекає на реальні котирування, і її увімкнуть навмання.
+2. **Канонізація subject-а — в `EventTrigger`, не в планувальнику.** `RunPlanner` — захищений шлях, і він не має
+   знати про конкретну схему subject-ів шини. Адаптер шини до плану — саме робота `EventTrigger`.
+3. **`--at` без sweep.** Інакше backfill-тік у майбутньому вважав би простроченими всі живі запуски й позакривав би
+   їх; один такий випадок уже стався під час перевірки (`agent.fraud_analyst` → `expired`), тому sweep вимкнено
+   явно для backfill-режиму.
+4. **Сидер прибирає свої застарілі маршрути.** Набір маршрутів — це не «додати нові», а «зробити так, щоб набір
+   дорівнював списку»; інакше після перейменування ключа стара маршрутизація лишається жити.
+
+## Відкриті пункти
+
+* `sim.calibration_check` — вимкнена свідомо; вмикати після появи реальних котирувань виконання.
+* `prompt_version` у агентських запусках лишається боргом AN-021 (не входить в AN-041).

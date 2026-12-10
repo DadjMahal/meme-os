@@ -25,10 +25,12 @@ final class AnalyticsTick
      * @param array<string,mixed> $cause {type: tick} | {type: event, subject} | {type: manual, request_id}
      * @return list<array{job:string,decision:array<string,mixed>,run_id:string|null}>
      */
-    public function run(int $nowS, array $cause = ['type' => 'tick'], ?string $onlyJob = null, bool $dryRun = false): array
+    public function run(int $nowS, array $cause = ['type' => 'tick'], ?string $onlyJob = null, bool $dryRun = false, bool $sweep = true): array
     {
         $jobs = $this->catalog->all();
-        if (! $dryRun) {
+        // A backfilled tick (`--at` in the future) must not sweep: from a future clock every real run looks
+        // stale, and the sweep would expire runs that are perfectly alive.
+        if (! $dryRun && $sweep) {
             $this->ledger->expireStale($jobs, $nowS);
         }
         $aiPaused = $this->flags->aiPaused();
