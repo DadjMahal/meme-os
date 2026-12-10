@@ -6,6 +6,7 @@ declare(strict_types=1);
 use App\Domain\Ui\ResourceRegistry;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\OpsController;
+use App\Http\Controllers\Api\V1\PerformanceController;
 use App\Http\Controllers\Api\V1\SimulationController;
 use App\Http\Controllers\Api\V1\IntelligenceController;
 use App\Http\Controllers\Api\V1\MarketController;
@@ -85,5 +86,10 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/fraud/clusters', [IntelligenceController::class, 'fraudClusters']);
     Route::get('/market/candidates', [IntelligenceController::class, 'candidates']);
     Route::get('/risk/alerts', [IntelligenceController::class, 'riskAlerts']);
+
+    // Block M: what the paper runs actually did (S-010, S-011, S-012), read from simulation_runs + paper_*.
+    Route::get('/performance/summary', [PerformanceController::class, 'summary']);
+    Route::get('/simulations/{simulation}/latency-curve', [PerformanceController::class, 'latencyCurve']);
+    Route::get('/simulations/{simulation}/comparison', [PerformanceController::class, 'comparison']);
 
 });

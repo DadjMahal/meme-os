@@ -58,9 +58,9 @@
 | F-032 | not started | — |
 | S-030 | done | sim:snapshot -> MarketEvent v1 JSONL у data/local/datasets/<sha256>.jsonl + маніфест; StartSimulation несе dataset_hash, sim-runner звіряє й відмовляє (dataset_hash_mismatch); два прогони на зліпку 62868c93 (3038 подій) = однаковий result_hash 03c8f368, у т.ч. після рестарту; DatasetSnapshotTest 5/5 — reports/sprint-03/S-030.log |
 | R-030 | done | повний режим sim-runner: пише paper_orders/paper_fills (роль memeos_sim) ідемпотентно, рядки до події completed, кількості звірені з БД; прогін 2659f0fc: 352 замовлення в події = 352 рядків, повторна доставка не додала рядків; progress 0/3038 дійшов до Laravel; Rust 11/11, PHP 224/1923 — reports/sprint-03/R-030.log |
-| S-010 | not started | — |
-| S-011 | not started | — |
-| S-012 | not started | — |
+| S-010 | done | performance.summary live: GET /api/v1/performance/summary рахує 6 плиток із завершених прогонів вікна (P&L = final - start cash, fill rate з counters, сер. затримка, drawdown за run-level кривою, кількість прогонів, break-even null); PerformanceSummaryLiveTest 6/6, p95 3.9 мс; панель додано в Command Center з бейджем LIVE - reports/sprint-03/M-block.log |
+| S-011 | done | simulations.latency_curve live: серія = прогони на тому самому зліпку з тим самим config, різні лише latency.added_delay_us (ключ експерименту = sha256 відсортованого config без latency/run_id/dataset_*); прогін без пари = одна точка + нотатка; SimulationCurvesLiveTest 5/5, p95 6.4 мс; демо: 5 прогонів 0/100/250/500/1000 мс - reports/sprint-03/M-block.log |
+| S-012 | done | simulations.comparison live: baseline рахується з власних paper_fills (додає назад trading_fee_in/adverse_buffer_out + network_fee_native), третя колонка = realized_pnl_quote з an_metrics або null; drawdown null (один прогін не дає внутрішнього); SimulationCurvesLiveTest 5/5, p95 5.1 мс; Simulation Lab показує найновіший прогін - reports/sprint-03/M-block.log |
 | W-022 | not started | — |
 | S-020 | not started | — |
 | S-021 | not started | — |

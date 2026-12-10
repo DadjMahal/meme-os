@@ -8,6 +8,7 @@
  */
 import { computed } from 'vue';
 import OsShell from '../../memeos/layouts/OsShell.vue';
+import ResTiles from '../../memeos/blocks/ResTiles.vue';
 import { AreaChart, Panel, Tile } from '../../memeos/kit';
 import { useRegistry } from '../../memeos/data/useRegistry';
 import { useResource } from '../../memeos/data/useResource';
@@ -81,6 +82,13 @@ function timeOf(at: string): string {
         </div>
 
         <div class="mt-3 grid grid-cols-1 items-start gap-3 xl:grid-cols-12">
+            <ResTiles
+                title="Performance summary (paper)"
+                sub="completed runs, last 7 days"
+                path="/performance/summary"
+                :span="12"
+            />
+
             <Panel
                 title="Market pulse"
                 sub="events / min"

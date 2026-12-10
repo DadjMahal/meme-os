@@ -4,12 +4,14 @@
  * The runs table is the live resource; after a launch the blocks are re-mounted so the state shown is
  * always what the server returned.
  */
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import ResLine from '../../memeos/blocks/ResLine.vue';
 import ResTable from '../../memeos/blocks/ResTable.vue';
 import Screen from '../../memeos/blocks/Screen.vue';
 import Steps from '../../memeos/kit/Steps.vue';
 import { startSampleRun, type ActionResult } from '../../memeos/data/actions';
+import { useResource } from '../../memeos/data/useResource';
+import type { TableData } from '../../memeos/types';
 
 const LIFECYCLE = ['queued', 'accepted', 'running', 'completed'];
 
@@ -17,12 +19,22 @@ const busy = ref(false);
 const result = ref<ActionResult | null>(null);
 const reload = ref(0);
 
+// S-011/S-012: the curve and the comparison are about ONE run. They follow the newest run the server lists,
+// which is the same table the user is looking at; before any run exists they are simply empty.
+const runs = useResource<TableData>('/simulations');
+const latestId = computed(() => String(runs.data.value?.rows?.[0]?.run_id ?? ''));
+
 async function launch(): Promise<void> {
     busy.value = true;
     result.value = await startSampleRun();
     busy.value = false;
     reload.value += 1;
-    for (const ms of [2000, 5000, 10000]) window.setTimeout(() => (reload.value += 1), ms);
+    for (const ms of [2000, 5000, 10000]) {
+        window.setTimeout(() => {
+            reload.value += 1;
+            void runs.reload();
+        }, ms);
+    }
 }
 
 const status = (row: Record<string, unknown> | undefined): string => String(row?.status ?? '');
@@ -65,11 +77,16 @@ const step = (row: Record<string, unknown> | undefined): string => (status(row) 
             <ResLine
                 title="Latency curve"
                 sub="what the edge is worth when we are late"
-                :path="path('simulations.latency_curve')"
+                :path="path('simulations.latency_curve', latestId || undefined)"
                 :span="6"
                 independent
             />
-            <ResTable title="Strategy vs baseline vs source" :path="path('simulations.comparison')" :span="6" row-key="metric" />
+            <ResTable
+                title="Strategy vs baseline vs source"
+                :path="path('simulations.comparison', latestId || undefined)"
+                :span="6"
+                row-key="metric"
+            />
         </template>
     </Screen>
 </template>

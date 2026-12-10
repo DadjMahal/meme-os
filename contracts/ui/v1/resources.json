@@ -350,7 +350,7 @@
       "path": "/performance/summary",
       "widget": "stat_tiles",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 3,
       "task": "S-010",
       "fixture": "performance.summary.json"
@@ -476,7 +476,7 @@
       "path": "/simulations/{id}/latency-curve",
       "widget": "line",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 3,
       "task": "S-011",
       "fixture": "simulations.latency_curve.json"
@@ -485,7 +485,7 @@
       "path": "/simulations/{id}/comparison",
       "widget": "table",
       "kind": "paper_simulation",
-      "status": "mock",
+      "status": "live",
       "phase": 3,
       "task": "S-012",
       "fixture": "simulations.comparison.json"

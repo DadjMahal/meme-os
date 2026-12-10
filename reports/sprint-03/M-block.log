@@ -1,0 +1,79 @@
+# Block M — simulation results (S-010, S-011, S-012)
+
+Date: 2026-12-10 (sprint 03)
+
+All three resources read `simulation_runs` and the rows sim-runner wrote (`paper_orders`, `paper_fills`). Money is
+carried as integer lamports and turned into a nine-decimal SOL string once, in one helper, so no float ever touches a
+value that is displayed (ADR-0005).
+
+## S-010 — `performance.summary` (live)
+
+`GET /api/v1/performance/summary`, `PerformanceSummaryLiveTest` **5/5**:
+
+| Tile | Source |
+|---|---|
+| Paper net P&L 7d, SOL | `(summary.final_cash_quote − config.start_cash_quote)` summed over completed runs of the window |
+| Fill rate, % | `counters.filled / Σ counters` of the same runs |
+| Avg added latency, ms | mean of `config.latency.added_delay_us` |
+| Max drawdown, % | run-level equity curve: capital + cumulative P&L, peak-to-trough; **null** when there is one point |
+| Runs in window | the count itself |
+| Break-even budget | **null** — needs the Budget Lab (phase 4), never invented |
+
+Reference test numbers (hand-computed in the test, Q-9): two 10 SOL runs finishing at 11.0 and 9.5 SOL, counters
+`filled 2/5` and `filled 2/6` → `0.500000000 SOL`, `36.4 %` (4 of 11), `250 ms` ((0 + 500)/2), `2` runs. Empty
+store → `0` runs and **null** for P&L / fill rate / drawdown (`unknown`, not `0`). A run older than seven days is not
+counted. Unauthenticated → 401.
+
+Measured on the demo store (40 completed runs): **p50 3.4 ms, p95 3.9–5.9 ms** (`bench-pulse.php`, HTTP kernel,
+dev DB has no Sanctum tokens).
+
+## S-011 — `simulations.latency_curve` (live)
+
+`GET /api/v1/simulations/{id}/latency-curve`, part of `SimulationCurvesLiveTest` **4/4**.
+
+A point belongs to the curve when the run shares the snapshot and the strategy/fill config of the run in the path and
+differs only in `latency.added_delay_us`; that group is the "experiment" (a stable 32-hex key over the sorted config
+with `latency`, `run_id`, `dataset_ref` and `dataset_hash` removed). A fourth run that changed the strategy is
+excluded by the test. Reference numbers: three runs on one snapshot at 0/100/400 ms with +2.0/+1.5/+1.0 SOL →
+`[[0,2],[100,1.5],[400,1]]`, ordered by delay. A run with no peers answers with its own single point and a note
+saying the sweep has one run.
+
+p95 on the demo store: **6.4 ms**.
+
+Live demo: five runs started on the `62868c93…` snapshot at 0/100/250/500/1000 ms. The `fill_rate_pct` series is flat
+(100 % of orders fill at every delay for a mirror-wallet strategy — the fills are rejected by the impact rule, not
+by latency) and `net_pnl_sol` drops at 1000 ms (10 485 626 322 → 10 195 362 401 lamports). That is what the data
+says; nothing was tuned to make the curve look steeper.
+
+## S-012 — `simulations.comparison` (live)
+
+`GET /api/v1/simulations/{id}/comparison`, part of the same test file.
+
+The baseline column is derived from the run's own fills, not from a second engine: each buy adds back
+`trading_fee_in + network_fee_native`, each sell adds back `adverse_buffer_out + network_fee_native`. Reference test:
+2 fills (one buy, one sell) with the fixture amounts → strategy `-0.500000000`, baseline `-0.499985000`
+(15 000 lamports of costs added back), total costs `0.000015000`, `baseline 0.000000000`, fill rate `75`, trades `4`.
+The third column is the mirrored wallet's `realized_pnl_quote` from `an_metrics` (`2.500000000` in the test), and
+**null** when the strategy does not copy a wallet or `baseline-v0` has not scored it. "Max drawdown" is null in this
+table: one run cannot produce an intra-run drawdown from the stored rows, and a fabricated one would be worse than
+`unknown`.
+
+p95 on the demo store: **5.1 ms**.
+
+Live demo (run `2659f0fc…`, wallet `wallet:pump-leader`): net P&L `0.485626322`, baseline `0.489220103`, total costs
+`0.003593781`, fill rate `25.3 %`, trades `352`. The source-wallet column shows `779315.110783091` SOL because
+`baseline-v0` reads the mirrored wallet's own realised P&L from the synthetic store — a number that belongs to the
+demo data, and it is labelled `mixed` in `meta.origin` for that reason.
+
+## UI
+
+- `CommandCenter` gained the `performance.summary` panel (rule V-4: it is live, so it stays live).
+- `SimulationLab` now points the latency curve and the comparison at the newest run the server lists instead of a
+  placeholder id (`useResource('/simulations')` + computed `latestId`), so the two detail widgets show real rows.
+- Vue type check and production build are clean; `make ui-shots` through `https://memeos.local` reports **live 4 /
+  mock 3** on `/os` and **live 3 / mock 0** on `/os/simulation-lab`, 0 console errors.
+
+## Test totals
+
+PHP **233 tests / 1963 assertions** (10 new: 5 + 4 in the two files, plus shell). Rust and Python unchanged by this
+block.
