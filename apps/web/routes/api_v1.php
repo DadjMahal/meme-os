@@ -40,6 +40,8 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/system/pulse', [SystemController::class, 'pulse']);
     // D-010: the market feed's own pulse, read from market_events.
     Route::get('/market/pulse', [MarketController::class, 'pulse']);
+    // D-011: the newest pools in the event store.
+    Route::get('/market/pools/new', [MarketController::class, 'newPools']);
     Route::get('/system/services', [SystemController::class, 'services']);
 
     // AN-002 / W-007 / W-008: live analytics, audit and operations screens.

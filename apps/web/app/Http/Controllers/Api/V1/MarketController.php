@@ -66,4 +66,87 @@ final class MarketController
 
         return ResourceResponse::make($registry, 'market.pulse', $data, null, null, 'last 6 hours of observation time', $origin);
     }
+
+    /**
+     * D-011 / rule L: `market.new_pools` — the pools that appeared most recently in the event store.
+     *
+     * A pool is "new" when its first event arrives; the row keeps the reserves of that first snapshot, so the
+     * liquidity shown is the liquidity the pool was opened with and does not drift as the pool trades. Pools are
+     * ordered by first observation, newest first, and the list is capped: it is a feed, not an inventory.
+     */
+    public function newPools(ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $rows = DB::select(
+            "with first_seen as (
+                 select pool_ref, min(observed_at) as created_at
+                   from market_events
+                  where pool_ref is not null and pool_ref <> ''
+                  group by pool_ref
+             ),
+             opening as (
+                 select distinct on (pool_ref) pool_ref, asset_ref, reserve_quote, pool_fee_bps
+                   from market_events
+                  where event_type = 'pool_snapshot' and pool_ref is not null
+                  order by pool_ref, observed_at
+             ),
+             source as (
+                 select distinct on (pool_ref) pool_ref, source_id
+                   from market_events
+                  where pool_ref is not null
+                  order by pool_ref, observed_at
+             )
+             select f.pool_ref, f.created_at, o.asset_ref, o.reserve_quote, o.pool_fee_bps, s.source_id
+               from first_seen f
+               left join opening o on o.pool_ref = f.pool_ref
+               left join source s on s.pool_ref = f.pool_ref
+              order by f.created_at desc, f.pool_ref
+              limit 20"
+        );
+
+        $rowsOut = [];
+        $synthetic = 0;
+        foreach ($rows as $row) {
+            $asset = (string) ($row->asset_ref ?? '');
+            $symbol = strtoupper(preg_replace('/^[a-z]+:/', '', $asset) ?: $asset);
+            $sol = $row->reserve_quote === null ? null : rtrim(rtrim(number_format(((float) $row->reserve_quote) / 1e9, 2, '.', ''), '0'), '.');
+
+            if (str_starts_with((string) $row->source_id, 'synthetic:')) {
+                $synthetic++;
+            }
+
+            $rowsOut[] = [
+                'pool_id' => (string) $row->pool_ref,
+                'pair' => $symbol === '' ? 'unknown' : $symbol . '/SOL',
+                'model' => 'cpmm',
+                'liquidity_sol' => $sol ?? '0',
+                'fee_bps' => $row->pool_fee_bps === null ? null : (string) $row->pool_fee_bps,
+                'created_at' => $row->created_at === null ? null : (new \DateTimeImmutable((string) $row->created_at, new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
+            ];
+        }
+
+        $origin = match (true) {
+            $rowsOut === [] => 'real',
+            $synthetic === count($rowsOut) => 'synthetic',
+            $synthetic > 0 => 'mixed',
+            default => 'real',
+        };
+
+        $data = [
+            'columns' => [
+                ['key' => 'pool_id', 'label' => 'Pool', 'align' => 'left'],
+                ['key' => 'pair', 'label' => 'Pair', 'align' => 'left'],
+                ['key' => 'model', 'label' => 'Model', 'align' => 'left'],
+                ['key' => 'liquidity_sol', 'label' => 'Liquidity, SOL', 'align' => 'right'],
+                ['key' => 'fee_bps', 'label' => 'Fee, bps', 'align' => 'right'],
+                ['key' => 'created_at', 'label' => 'Created', 'align' => 'left'],
+            ],
+            'rows' => $rowsOut,
+        ];
+
+        $asOf = $rowsOut === [] ? null : new \DateTimeImmutable($rowsOut[0]['created_at']);
+
+        return ResourceResponse::make($registry, 'market.new_pools', $data, $asOf, null, 'pools by first observation, newest first', $origin);
+    }
 }

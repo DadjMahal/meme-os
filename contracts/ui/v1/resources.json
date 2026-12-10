@@ -368,7 +368,7 @@
       "path": "/market/pools/new",
       "widget": "table",
       "kind": "onchain_fact",
-      "status": "mock",
+      "status": "live",
       "phase": 1,
       "task": "D-011",
       "fixture": "market.new_pools.json"

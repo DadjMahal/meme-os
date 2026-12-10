@@ -1,0 +1,39 @@
+# D-011 — `market.new_pools` live
+
+Date: 2026-12-09 (sprint 03)
+
+## What changed
+
+- `MarketController::newPools` + `GET /api/v1/market/pools/new`: the newest pools in `market_events`,
+  newest first, capped at 20. A pool's `created_at` is its **first observation** and its liquidity is the
+  reserve of the **opening snapshot**, so the row does not drift while the pool trades.
+- `market.new_pools` flipped to `live` in `contracts/ui/v1/resources.json`.
+- `bench-pulse.php` now takes a path argument, so any live resource can be measured with the same tool.
+
+## Rule L, point by point
+
+| п. | Evidence |
+|---|---|
+| 1. Real endpoint reading the DB | `MarketController::newPools`, SQL over `market_events` (no fixture) |
+| 2. Reference test, exact values (Q-9) | `MarketNewPoolsLiveTest` 5/5: two pools, `2.5` SOL / `100` bps for the newest, `100` SOL for the older one **although its later snapshot says 900** |
+| 3. `meta.origin` (ADR-0016) | `synthetic` for synthetic rows, `mixed` on the dev store (5 pools, sample + demo), `real` when empty |
+| 4. Empty DB | `data.rows = []`, columns kept, no error |
+| 5. Access test | guest → 401; analyst passes the `simulations.view` gate |
+| 6. `as_of` | response carries the newest `created_at` |
+| 7. p95 | **p95 10.2 ms**, p50 6.6 ms, max 26.8 ms over 40 requests (`bench-pulse.php 40 /api/v1/market/pools/new`) |
+| 8. Screenshot with LIVE badge | `reports/sprint-03/screens/market-radar.png`: "New pools" panel, badge **LIVE**, `5 rows` |
+
+## Numbers seen in the dev store
+
+`pool:sample-1` (`SAMPLE-1/SOL`, 1 000 SOL, 30 bps, 2026-11-30), then the four demo pools, all opened with the
+liquidity their scenario gives them (organic 1 000, pump 400, rug 120, wash 260). The demo pools carry
+`1970-01-01T00:00:00Z` because the synthetic clock starts at zero — the column says what the store knows, and
+the page labels the whole panel SYNTHETIC, which is the honest reading.
+
+## Reproduce
+
+```
+docker compose exec -T web ./vendor/bin/phpunit --filter MarketNewPoolsLiveTest
+docker compose exec -T web php bench-pulse.php 40 /api/v1/market/pools/new
+docker compose --profile tools run --rm screenshots node scripts/os-shots.mjs
+```

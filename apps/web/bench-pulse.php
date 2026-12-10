@@ -9,7 +9,8 @@ declare(strict_types=1);
  * an authenticated user instead of over a socket: routing, middleware, guard and controller are all included,
  * the TCP hops are not. The number is labelled that way wherever it is reported.
  *
- * Usage: docker compose exec -T web php bench-pulse.php [iterations]
+ * Usage: docker compose exec -T web php bench-pulse.php [iterations] [path]
+ *        default path: /api/v1/market/pulse
  */
 
 require __DIR__ . '/vendor/autoload.php';
@@ -19,11 +20,12 @@ $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
 
 $iterations = (int) ($argv[1] ?? 40);
+$path = (string) ($argv[2] ?? '/api/v1/market/pulse');
 $user = App\Models\User::where('email', 'analyst@memeos.local')->firstOrFail();
 
 $times = [];
 for ($i = 0; $i < $iterations; $i++) {
-    $request = Illuminate\Http\Request::create('/api/v1/market/pulse', 'GET', [], [], [], [
+    $request = Illuminate\Http\Request::create($path, 'GET', [], [], [], [
         'HTTP_ACCEPT' => 'application/json',
     ]);
 
