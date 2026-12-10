@@ -1,0 +1,45 @@
+# S-030 — dataset snapshot from the event store
+
+Date: 2026-12-10 (sprint 03)
+
+## What was built
+
+- `apps/web/app/Domain/Simulations/DatasetSnapshot.php` — a snapshot is `sources + pools + [from_us, to_us)` over
+  `observed_at`, written as a **MarketEvent v1 JSONL file** (the schema sim-core already reads), and named by the
+  SHA-256 of its own bytes. Written to `data/local/datasets/<hash>.jsonl` with a `<hash>.json` manifest beside it,
+  write-then-rename so a snapshot is never observed half-written.
+- `php artisan sim:snapshot --from-us= --to-us= --source=* --pool=*` prints the reference and the hash to hand to
+  a run.
+- `StartSimulation` carries an optional `dataset_hash` into the command; `sim-runner` recomputes the SHA-256 of
+  the file and **refuses a mismatch** with `dataset_hash_mismatch` before reading a single event.
+- `docker-compose.yml`: the web container mounts `./data:/data` and reads `MEMEOS_DATASET_ROOT=/data`, so the
+  snapshot directory is shared with sim-runner (`/workspace/data/...`) instead of living inside one container.
+
+## Acceptance
+
+| Requirement | Evidence |
+|---|---|
+| the same range twice produces the same hash | `DatasetSnapshotTest::test_the_same_range_twice_produces_the_same_hash` (5/5 in the file) |
+| an event that arrives after the snapshot does not change it | `test_an_event_that_arrives_after_the_snapshot_does_not_change_it`: a later event leaves both the hash and the file bytes identical |
+| two runs on one snapshot produce the same `result_hash`, including after a restart | runs `58d07b86` and `b0470444` on snapshot `62868c93…` both completed with `result_hash = 03c8f368a92427c59b487bad923b6be89e75b582e01a58df85daf45ed2c4c609`; sim-runner was restarted between the earlier pair of runs and the answer did not change |
+| a mismatching hash is refused | runs with an all-zero hash failed with `dataset_hash_mismatch: snapshot … hashes to 62868c93…, the command expected 0000…` |
+
+Live numbers from the store: snapshot `62868c93ad1bbce0d0c1d1b47c274ecbeddca7a53cea7e00037204288bc2b065`,
+**3 038 events**, both runs `completed`, `events_total 3038`, `orders_total 2`, `filled 2`.
+
+## Tests
+
+- PHP: `DatasetSnapshotTest` **5/5** (same hash, late event, selection changes the hash, empty selection refused,
+  half-open range). Full suite green (see the block commit).
+- Rust: `cargo test -p sim-runner` **6/6** with the new `file_hash`.
+
+## Notes and limits
+
+- The half-open range is `[from_us, to_us)` and the test proves it: an event exactly at `to_us` is excluded.
+- The snapshot is derived data: `data/local/datasets/.gitignore` keeps the JSONL files out of git — they are
+  reproducible from the store plus the manifest.
+- The first snapshot written during this task landed in `/data/data/local/datasets` because the constant repeated
+  the `data/` prefix; the file moved to `data/local/datasets` and the manifest path follows. That is why the
+  ref under test (`62868c93…`) differs from the very first hash printed in the log.
+- `dataset_hash` is optional on the API: a caller that omits it gets no protection against a changed snapshot.
+  Making it mandatory would break the older `simulations/sample` path, which reads a committed fixture.

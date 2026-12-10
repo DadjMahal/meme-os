@@ -7,6 +7,8 @@ publish.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+hex = "0.4"
 meme-contracts.workspace = true
 sim-core.workspace = true
 meme-bus = { path = "../meme-bus" }

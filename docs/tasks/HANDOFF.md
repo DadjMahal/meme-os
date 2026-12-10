@@ -35,6 +35,8 @@
 | D-013 | done | `data.coverage` читає за `dataset_ref` (резолвер із білим списком коренів, відмова на `..`/абсолютний шлях/порожній файл), задача ввімкнена з `params`; research-worker у режимі NATS (`serve.py`, durable pull + явні ack, офіційний `nats-py`); запуск за розкладом -> `succeeded`, покриття пулу з відомим пропуском = 5 000 bps як у тесті; знайдено й закрито справжню причину «expired» — Horizon не слухав чергу `analytics`; Python 84/84, PHP 209/209 — `reports/sprint-03/D-013.log` |
 | AN-005 | done | `pulse-rollup` (Rust) сам звітує `market.pulse_rollup` у `analysis_runs`: вікно рахується тією ж арифметикою, що в `RunPlanner`; рядки щохвилини зі `status=succeeded`, `executor=rust`; зупинка на 3 хвилини -> наступний рядок `missed_windows=3`, пропущені вікна відсутні в журналі; Rust 5/5, Python 84/84, PHP 209/209 — `reports/sprint-03/AN-005.log` |
 | D-040 | done | вимірювання ADR-0003 (`scripts/d040-measure.sh`, boot_id однаковий на початку й у кінці): 24 год = 69 936 подій / 40 MB, 7 діб = 489 552 / **291 MB** (heap 123, індекси 169); p95 — pulse 20.4 -> 77.7 мс, new_pools 108 -> 924 мс, tokens 143 -> 938 мс, **liquidity_changes 974 мс -> 13 024 мс**; повільний запит = `distinct on (pool_ref)` над 163 184 знімками, external merge sort 17 MB; рекомендація — гіпертаблиць не вводити, спершу переписати liquidity-changes під індексний скан — `reports/sprint-03/D-040.md` |
+| P-040 | done | `scripts/p040-evaluate.py` — єдиний читач прихованої розмітки (файл поза репо, ADR-0015): rug recall 1.0 / precision 0.5 (правило ловить і pump_dump, що теж витік ліквідності), rings recall 1.0 / precision 0.33 (граф без напрямку ребер), snipers precision 1.0 / recall 0.5 (поріг 5 угод), розумні гаманці — 2/2 у топ-квартилі рейтингу, медіанна позиція 3 з 19; параметри під розмітку НЕ підганялися — `reports/sprint-03/P-040.md` |
+| S-030 | done | зліпок датасету: `sim:snapshot` пише MarketEvent v1 JSONL у `data/local/datasets/<sha256>.jsonl` + маніфест, sim-runner звіряє `dataset_hash` і відмовляє з `dataset_hash_mismatch`; два прогони на зліпку 62868c93… (3 038 подій) дали однаковий `result_hash` 03c8f368…, зокрема після рестарту sim-runner; `DatasetSnapshotTest` 5/5 — `reports/sprint-03/S-030.log` |
 | D-011 | done | GET /api/v1/market/pools/new читає market_events (нові пули першими, ліквідність з відкриваючого знімка), MarketNewPoolsLiveTest 5/5, origin synthetic/mixed/real, порожня БД -> порожня таблиця, p95 10.2 мс, знімок market-radar.png з бейджем LIVE, PHP 198/198 — reports/sprint-03/D-011.log |
 | D-012 | done | GET /api/v1/market/liquidity-changes: зміна quote-резерву між найновішим знімком і найновішим старшим за годину, вікно від стрічки; один знімок -> null + note; MarketLiquidityChangesLiveTest 5/5, PHP 203/203, p95 3.4 мс, знімок market-radar.png з двома LIVE — reports/sprint-03/D-012.log |
 | W-020 | done | GET /api/v1/market/tokens: рядок на токен (ліквідність з найновішого знімка, обсяг за годину стрічки, holders = різні гаманці, safety = null до baseline-v0); MarketTokensLiveTest 6/6, PHP 209/209, p95 10.7 мс, market-radar.png = 3/3 LIVE, 0 console errors — reports/sprint-03/W-020.log |
@@ -51,7 +53,7 @@
 | D-026 | done | fraud.clusters live: зв'язні компоненти графа гаманців (синхронні купівлі + спільне фінансування), stable cluster_key з sha256; job fraud.graph_refresh увімкнено — reports/sprint-03/N-block.log |
 | D-030 | done | candidates.new live: усі пороги одночасно (20 SOL ліквідності, 5 SOL обсягу, 30 холдерів, safety 40); токен, що не проходить один поріг, відсутній — reports/sprint-03/N-block.log |
 | D-031 | done | risk.alerts live: рядки з an_alerts (liquidity_drop тощо), dedupe_key один на вікно — reports/sprint-03/N-block.log |
-| P-040 | not started | — |
+| P-040 | done | scripts/p040-evaluate.py + reports/sprint-03/P-040.md: rug recall 1.0/precision 0.5, rings recall 1.0/precision 0.33, snipers precision 1.0/recall 0.5, smart wallets 2/2 у топ-квартилі (медіана 3 з 19); розмітка поза репо, параметри не підганялися; JSON — reports/sprint-03/P-040.json |
 | F-032 | not started | — |
 | S-030 | not started | — |
 | R-030 | not started | — |
@@ -236,7 +238,7 @@
 | F-116 | done | `make ui-shots` → `reports/sprint-03/gallery.html` (16 маршрутів, 0 консольних помилок); `ui-smoke` 16 сторінок 0 проблем |
 | F-020 | superseded | → F-101 |
 | F-031 | superseded | → F-114 |
-| F-032 | superseded | → F-104, F-105 |
+| F-032 | superseded | виконано в F-104 (сторінка токена) і F-105 (сторінка гаманця): посилання з рядків таблиць, пошук за адресою, порожній стан для неіснуючого id |
 | F-033 | superseded | стани віджетів → F-101 |
 | F-034 | superseded | → F-110 |
 

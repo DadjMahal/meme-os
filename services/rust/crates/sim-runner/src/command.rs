@@ -179,6 +179,19 @@ fn run(job: &Job, dataset_root: &str) -> Result<EventPayload, (&'static str, Str
     let cfg: RunConfig =
         serde_json::from_value(cfg_value).map_err(|e| ("invalid_config", e.to_string()))?;
 
+    // S-030: a snapshot is immutable, so a run can say which bytes it read. When the command carries a
+    // `dataset_hash`, the file must still hash to it — a snapshot that changed underneath a replay is a
+    // different dataset, and answering from it would make the two runs incomparable.
+    if let Some(expected) = command.config.get("dataset_hash").and_then(|v| v.as_str()) {
+        let actual = file_hash(&path).map_err(|e| ("dataset_not_found", e))?;
+        if actual != expected {
+            return Err((
+                "dataset_hash_mismatch",
+                format!("snapshot {} hashes to {}, the command expected {}", dataset_ref, actual, expected),
+            ));
+        }
+    }
+
     let events = load_events(&path).map_err(|e| ("dataset_not_found", e))?;
 
     // 3. the engine.
@@ -273,6 +286,16 @@ pub fn resolve_dataset(root: &str, dataset_ref: &str) -> Result<String, &'static
         return Err("dataset_not_found");
     }
     Ok(path)
+}
+
+/// SHA-256 of the snapshot's bytes, hex. The same value `DatasetSnapshot` names the file with.
+pub fn file_hash(path: &str) -> Result<String, String> {
+    use sha2::{Digest, Sha256};
+
+    let bytes = std::fs::read(path).map_err(|e| format!("{}: {}", path, e))?;
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    Ok(hex::encode(hasher.finalize()))
 }
 
 fn load_events(path: &str) -> Result<Vec<MarketEvent>, String> {

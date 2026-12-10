@@ -16,11 +16,14 @@ x-web: &web
   volumes:
     - ./apps/web:/app
     - ./contracts:/contracts:ro   # UI registry, analytics catalog, fixtures (ADR-0009, ADR-0010)
+    - ./data:/data                # S-030: immutable dataset snapshots live in data/local/datasets
   # NOTE: no `env_file` here on purpose. The Laravel app reads apps/web/.env (mounted, gitignored), so the
   # real environment variables from the container do not shadow the ones phpunit.xml needs for tests
   # (APP_ENV=testing, DB_DATABASE=memeos_test). Only the container-specific overrides stay here.
   environment:
     MEMEOS_CONTRACTS_PATH: /contracts
+    # S-030: where dataset snapshots are written; sim-runner reads the same directory as data/local/datasets.
+    MEMEOS_DATASET_ROOT: /data
     # W-030: peers trusted for X-Forwarded-* (the edge proxy forwards plain HTTP into the container).
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/8,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,::1/128}
   depends_on:

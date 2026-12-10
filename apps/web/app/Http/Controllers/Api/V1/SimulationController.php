@@ -23,6 +23,7 @@ final class SimulationController
         $data = $request->validate([
             'mode' => ['required', Rule::enum(SimulationMode::class)],
             'dataset_ref' => ['required', 'string', 'max:512'],
+            'dataset_hash' => ['nullable', 'string', 'size:64', 'regex:/^[0-9a-f]{64}$/'],
             'strategy_version_id' => ['nullable', 'uuid', 'exists:strategy_versions,id'],
             'config' => ['required', 'array'],
             'config.strategy' => ['required', 'array'],

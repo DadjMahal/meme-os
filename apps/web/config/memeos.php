@@ -16,6 +16,9 @@ return [
      | Absolute path of the repository's /contracts directory (UI registry, analytics catalog, fixtures).
      | In docker it is mounted read-only at /contracts; outside docker it is ../../contracts from apps/web.
      */
+    // S-030: the directory that holds `local/datasets` snapshots (mounted from the repository's data/).
+    'dataset_root' => env('MEMEOS_DATASET_ROOT'),
+
     'contracts_path' => env('MEMEOS_CONTRACTS_PATH', dirname(__DIR__, 3) . '/contracts'),
 
     /*

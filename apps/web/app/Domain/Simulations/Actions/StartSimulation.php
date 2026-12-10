@@ -34,7 +34,7 @@ final class StartSimulation
     ) {
     }
 
-    /** @param array{mode:string,dataset_ref:string,config:array<string,mixed>,budget_grid?:list<string>,strategy_version_id?:string|null} $data */
+    /** @param array{mode:string,dataset_ref:string,config:array<string,mixed>,budget_grid?:list<string>,strategy_version_id?:string|null,dataset_hash?:string|null} $data */
     public function handle(int $requestedBy, array $data): SimulationRun
     {
         return DB::transaction(function () use ($requestedBy, $data): SimulationRun {
@@ -42,6 +42,11 @@ final class StartSimulation
             $config = $data['config'];
             $config['run_id'] = $runId;
             $config['dataset_ref'] = $data['dataset_ref'];
+            // S-030: a snapshot is identified by its hash as well as its path. sim-runner recomputes it and
+            // refuses a mismatch, so a replay can never silently read a different dataset.
+            if (! empty($data['dataset_hash'])) {
+                $config['dataset_hash'] = (string) $data['dataset_hash'];
+            }
 
             $run = SimulationRun::query()->create([
                 'id' => $runId,

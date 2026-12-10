@@ -1,0 +1,33 @@
+{
+  "rug_tokens": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666
+  },
+  "wash_rings": {
+    "tp": 1,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.3333333333333333,
+    "recall": 1.0,
+    "f1": 0.5
+  },
+  "snipers": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+  },
+  "smart_wallets": {
+    "labelled": 2,
+    "placed": 2,
+    "median_position": 3,
+    "ranking_size": 19,
+    "top_quartile_share": 1.0
+  }
+}
