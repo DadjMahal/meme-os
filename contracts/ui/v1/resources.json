@@ -332,7 +332,7 @@
       "path": "/market/candidates",
       "widget": "table",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-030",
       "fixture": "candidates.new.json"
@@ -341,7 +341,7 @@
       "path": "/risk/alerts",
       "widget": "list",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-031",
       "fixture": "risk.alerts.json"
@@ -386,7 +386,7 @@
       "path": "/wallets",
       "widget": "table",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-020",
       "fixture": "wallets.ranking.json"
@@ -395,7 +395,7 @@
       "path": "/wallets/{id}/profile",
       "widget": "kv",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "W-021",
       "fixture": "wallets.profile.json"
@@ -404,7 +404,7 @@
       "path": "/wallets/{id}/equity-curve",
       "widget": "line",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-021",
       "fixture": "wallets.equity_curve.json"
@@ -413,7 +413,7 @@
       "path": "/wallets/{id}/hold-times",
       "widget": "bars",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-022",
       "fixture": "wallets.hold_time_hist.json"
@@ -422,7 +422,7 @@
       "path": "/tokens/{id}/dossier",
       "widget": "kv",
       "kind": "onchain_fact",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-023",
       "fixture": "tokens.dossier.json"
@@ -431,7 +431,7 @@
       "path": "/tokens/{id}/subscores",
       "widget": "bars",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-024",
       "fixture": "tokens.subscores.json"
@@ -440,7 +440,7 @@
       "path": "/tokens/{id}/timeline",
       "widget": "line",
       "kind": "onchain_fact",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-025",
       "fixture": "tokens.timeline.json"
@@ -449,7 +449,7 @@
       "path": "/fraud/clusters",
       "widget": "table",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
       "task": "D-026",
       "fixture": "fraud.clusters.json"

@@ -1,0 +1,307 @@
+D-040 measurement — boot_id bd7e3921-2119-43ce-83f9-956ae8875ba3
+rate: 2914 events per virtual hour (demo scenario produces 2 914 events per 3 600 s)
+demo rows backed up: 3038
+
+== 24 virtual hour(s): 69936 events ==
+load took 2s
+
+== table sizes ==
+market_events rows=69936 total=40 MB heap=17 MB indexes=22 MB
+outbox_messages rows=18 total=248 kB heap=184 kB indexes=32 kB
+analysis_runs rows=115 total=144 kB heap=40 kB indexes=64 kB
+audit_events rows=0 total=104 kB heap=24 kB indexes=48 kB
+inbox_messages rows=13 total=88 kB heap=16 kB indexes=32 kB
+index list:
+market_events_pkey 9472 kB
+market_events_type_observed_idx 4448 kB
+market_events_wallet_ref_event_time_index 4288 kB
+market_events_pool_ref_event_time_index 3240 kB
+market_events_observed_at_index 1544 kB
+
+== p95 of the four market endpoints (through the HTTP kernel, 40 requests each) ==
+-- /api/v1/market/pulse
+requests: 40
+p50: 13.0 ms
+p95: 20.4 ms
+max: 72.8 ms
+-- /api/v1/market/pools/new
+requests: 40
+p50: 94.4 ms
+p95: 108.2 ms
+max: 120.5 ms
+-- /api/v1/market/liquidity-changes
+requests: 40
+p50: 850.6 ms
+p95: 973.8 ms
+max: 1044.6 ms
+-- /api/v1/market/tokens
+requests: 40
+p50: 117.3 ms
+p95: 143.1 ms
+max: 161.7 ms
+
+== EXPLAIN ANALYZE: the queries behind those endpoints ==
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=0.045..0.046 rows=0 loops=1)
+   Group Key: (to_char(date_trunc('hour'::text, observed_at), 'YYYY-MM-DD HH24:00:00'::text))
+   Buffers: shared hit=5
+   ->  Sort (actual time=0.044..0.045 rows=0 loops=1)
+         Sort Key: (to_char(date_trunc('hour'::text, observed_at), 'YYYY-MM-DD HH24:00:00'::text))
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=5
+         ->  Index Only Scan using market_events_observed_at_index on market_events (actual time=0.014..0.014 rows=0 loops=1)
+               Index Cond: (observed_at >= (date_trunc('hour'::text, now()) - '05:00:00'::interval))
+               Heap Fetches: 0
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=630
+ Planning Time: 3.515 ms
+ Execution Time: 0.109 ms
+(15 rows)
+
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Limit (actual time=22.684..22.688 rows=20 loops=1)
+   Buffers: shared hit=2189
+   ->  Sort (actual time=22.683..22.685 rows=20 loops=1)
+         Sort Key: (min(market_events.observed_at)) DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=2189
+         ->  HashAggregate (actual time=22.493..22.559 rows=400 loops=1)
+               Group Key: market_events.pool_ref
+               Batches: 1  Memory Usage: 61kB
+               Buffers: shared hit=2186
+               ->  Seq Scan on market_events (actual time=0.006..11.734 rows=69936 loops=1)
+                     Filter: ((pool_ref IS NOT NULL) AND ((pool_ref)::text <> ''::text))
+                     Buffers: shared hit=2186
+ Planning:
+   Buffers: shared hit=516
+ Planning Time: 2.801 ms
+ Execution Time: 22.771 ms
+(17 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=1.226..1.232 rows=50 loops=1)
+   Buffers: shared hit=107
+   InitPlan 2 (returns $1)
+     ->  Result (actual time=0.055..0.057 rows=1 loops=1)
+           Buffers: shared hit=3
+           InitPlan 1 (returns $0)
+             ->  Limit (actual time=0.054..0.055 rows=1 loops=1)
+                   Buffers: shared hit=3
+                   ->  Index Only Scan Backward using market_events_observed_at_index on market_events market_events_1 (actual time=0.053..0.054 rows=1 loops=1)
+                         Index Cond: (observed_at IS NOT NULL)
+                         Heap Fetches: 0
+                         Buffers: shared hit=3
+   ->  Sort (actual time=1.225..1.227 rows=50 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 29kB
+         Buffers: shared hit=107
+         ->  HashAggregate (actual time=1.056..1.107 rows=500 loops=1)
+               Group Key: market_events.asset_ref
+               Batches: 1  Memory Usage: 73kB
+               Buffers: shared hit=104
+               ->  Index Scan using market_events_observed_at_index on market_events (actual time=0.075..0.442 rows=2915 loops=1)
+                     Index Cond: (observed_at > ($1 - '01:00:00'::interval))
+                     Buffers: shared hit=104
+ Planning:
+   Buffers: shared hit=538
+ Planning Time: 3.631 ms
+ Execution Time: 1.408 ms
+(27 rows)
+
+                                                      QUERY PLAN                                                      
+----------------------------------------------------------------------------------------------------------------------
+ Unique (actual time=32.819..35.000 rows=400 loops=1)
+   Buffers: shared hit=2403
+   ->  Sort (actual time=32.815..33.608 rows=23312 loops=1)
+         Sort Key: pool_ref, observed_at DESC, event_id
+         Sort Method: quicksort  Memory: 3677kB
+         Buffers: shared hit=2403
+         ->  Bitmap Heap Scan on market_events (actual time=2.189..10.006 rows=23312 loops=1)
+               Recheck Cond: ((event_type)::text = 'pool_snapshot'::text)
+               Filter: (reserve_quote IS NOT NULL)
+               Heap Blocks: exact=2186
+               Buffers: shared hit=2394
+               ->  Bitmap Index Scan on market_events_type_observed_idx (actual time=1.912..1.913 rows=23312 loops=1)
+                     Index Cond: ((event_type)::text = 'pool_snapshot'::text)
+                     Buffers: shared hit=208
+ Planning:
+   Buffers: shared hit=545
+ Planning Time: 3.122 ms
+ Execution Time: 35.421 ms
+(18 rows)
+
+
+== 168 virtual hour(s): 489552 events ==
+load took 10s
+
+== table sizes ==
+market_events rows=489552 total=291 MB heap=123 MB indexes=169 MB
+outbox_messages rows=18 total=248 kB heap=184 kB indexes=32 kB
+analysis_runs rows=117 total=160 kB heap=56 kB indexes=64 kB
+audit_events rows=0 total=104 kB heap=24 kB indexes=48 kB
+inbox_messages rows=13 total=88 kB heap=16 kB indexes=32 kB
+index list:
+market_events_pkey 65 MB
+market_events_pool_ref_event_time_index 32 MB
+market_events_wallet_ref_event_time_index 31 MB
+market_events_type_observed_idx 30 MB
+market_events_observed_at_index 11 MB
+
+== p95 of the four market endpoints (through the HTTP kernel, 40 requests each) ==
+-- /api/v1/market/pulse
+requests: 40
+p50: 59.6 ms
+p95: 77.7 ms
+max: 96.8 ms
+-- /api/v1/market/pools/new
+requests: 40
+p50: 797.2 ms
+p95: 923.5 ms
+max: 942.4 ms
+-- /api/v1/market/liquidity-changes
+requests: 40
+p50: 9049.4 ms
+p95: 13023.8 ms
+max: 13307.5 ms
+-- /api/v1/market/tokens
+requests: 40
+p50: 857.2 ms
+p95: 937.6 ms
+max: 953.4 ms
+
+== EXPLAIN ANALYZE: the queries behind those endpoints ==
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=0.050..0.051 rows=0 loops=1)
+   Group Key: (to_char(date_trunc('hour'::text, observed_at), 'YYYY-MM-DD HH24:00:00'::text))
+   Buffers: shared hit=6
+   ->  Sort (actual time=0.049..0.050 rows=0 loops=1)
+         Sort Key: (to_char(date_trunc('hour'::text, observed_at), 'YYYY-MM-DD HH24:00:00'::text))
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=6
+         ->  Index Only Scan using market_events_observed_at_index on market_events (actual time=0.019..0.019 rows=0 loops=1)
+               Index Cond: (observed_at >= (date_trunc('hour'::text, now()) - '05:00:00'::interval))
+               Heap Fetches: 0
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=632
+ Planning Time: 5.142 ms
+ Execution Time: 0.131 ms
+(15 rows)
+
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=60.005..66.216 rows=20 loops=1)
+   Buffers: shared hit=15719
+   ->  Sort (actual time=60.004..66.213 rows=20 loops=1)
+         Sort Key: (min(market_events.observed_at)) DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=15719
+         ->  Finalize GroupAggregate (actual time=59.487..66.123 rows=400 loops=1)
+               Group Key: market_events.pool_ref
+               Buffers: shared hit=15716
+               ->  Gather Merge (actual time=59.479..65.941 rows=1600 loops=1)
+                     Workers Planned: 3
+                     Workers Launched: 3
+                     Buffers: shared hit=15716
+                     ->  Sort (actual time=51.180..51.193 rows=400 loops=4)
+                           Sort Key: market_events.pool_ref
+                           Sort Method: quicksort  Memory: 43kB
+                           Buffers: shared hit=15716
+                           Worker 0:  Sort Method: quicksort  Memory: 43kB
+                           Worker 1:  Sort Method: quicksort  Memory: 43kB
+                           Worker 2:  Sort Method: quicksort  Memory: 43kB
+                           ->  Partial HashAggregate (actual time=50.854..50.884 rows=400 loops=4)
+                                 Group Key: market_events.pool_ref
+                                 Batches: 1  Memory Usage: 61kB
+                                 Buffers: shared hit=15692
+                                 Worker 0:  Batches: 1  Memory Usage: 61kB
+                                 Worker 1:  Batches: 1  Memory Usage: 61kB
+                                 Worker 2:  Batches: 1  Memory Usage: 61kB
+                                 ->  Parallel Seq Scan on market_events (actual time=0.044..26.374 rows=122388 loops=4)
+                                       Filter: ((pool_ref IS NOT NULL) AND ((pool_ref)::text <> ''::text))
+                                       Buffers: shared hit=15692
+ Planning:
+   Buffers: shared hit=516
+ Planning Time: 2.357 ms
+ Execution Time: 66.436 ms
+(34 rows)
+
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=10.310..12.081 rows=50 loops=1)
+   Buffers: shared hit=130
+   InitPlan 2 (returns $1)
+     ->  Result (actual time=0.060..0.061 rows=1 loops=1)
+           Buffers: shared hit=5
+           InitPlan 1 (returns $0)
+             ->  Limit (actual time=0.058..0.059 rows=1 loops=1)
+                   Buffers: shared hit=5
+                   ->  Index Only Scan Backward using market_events_observed_at_index on market_events market_events_1 (actual time=0.057..0.058 rows=1 loops=1)
+                         Index Cond: (observed_at IS NOT NULL)
+                         Heap Fetches: 1
+                         Buffers: shared hit=5
+   ->  Sort (actual time=10.309..12.075 rows=50 loops=1)
+         Sort Key: (count(*)) DESC
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=130
+         ->  Finalize GroupAggregate (actual time=10.091..11.990 rows=500 loops=1)
+               Group Key: market_events.asset_ref
+               Buffers: shared hit=127
+               ->  Gather Merge (actual time=10.082..11.891 rows=500 loops=1)
+                     Workers Planned: 2
+                     Params Evaluated: $1
+                     Workers Launched: 2
+                     Buffers: shared hit=127
+                     ->  Sort (actual time=0.526..0.534 rows=167 loops=3)
+                           Sort Key: market_events.asset_ref
+                           Sort Method: quicksort  Memory: 48kB
+                           Buffers: shared hit=122
+                           Worker 0:  Sort Method: quicksort  Memory: 25kB
+                           Worker 1:  Sort Method: quicksort  Memory: 25kB
+                           ->  Partial HashAggregate (actual time=0.373..0.386 rows=167 loops=3)
+                                 Group Key: market_events.asset_ref
+                                 Batches: 1  Memory Usage: 73kB
+                                 Buffers: shared hit=106
+                                 Worker 0:  Batches: 1  Memory Usage: 49kB
+                                 Worker 1:  Batches: 1  Memory Usage: 49kB
+                                 ->  Parallel Index Scan using market_events_observed_at_index on market_events (actual time=0.010..0.177 rows=972 loops=3)
+                                       Index Cond: (observed_at > ($1 - '01:00:00'::interval))
+                                       Buffers: shared hit=106
+ Planning:
+   Buffers: shared hit=538
+ Planning Time: 2.681 ms
+ Execution Time: 12.282 ms
+(43 rows)
+
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Unique (actual time=240.957..275.733 rows=400 loops=1)
+   Buffers: shared hit=17147, temp read=2133 written=2136
+   ->  Sort (actual time=240.955..267.094 rows=163184 loops=1)
+         Sort Key: pool_ref, observed_at DESC, event_id
+         Sort Method: external merge  Disk: 17064kB
+         Buffers: shared hit=17147, temp read=2133 written=2136
+         ->  Bitmap Heap Scan on market_events (actual time=17.526..73.119 rows=163184 loops=1)
+               Recheck Cond: ((event_type)::text = 'pool_snapshot'::text)
+               Filter: (reserve_quote IS NOT NULL)
+               Heap Blocks: exact=15692
+               Buffers: shared hit=17138
+               ->  Bitmap Index Scan on market_events_type_observed_idx (actual time=15.087..15.088 rows=163184 loops=1)
+                     Index Cond: ((event_type)::text = 'pool_snapshot'::text)
+                     Buffers: shared hit=1446
+ Planning:
+   Buffers: shared hit=546
+ Planning Time: 2.743 ms
+ Execution Time: 277.466 ms
+(18 rows)
+
+
+== restoring the demo feed ==
+demo rows restored: 3038
+boot_id bd7e3921-2119-43ce-83f9-956ae8875ba3
+done

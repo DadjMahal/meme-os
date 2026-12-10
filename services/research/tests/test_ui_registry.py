@@ -107,7 +107,14 @@ class AnalyticsCatalogTest(unittest.TestCase):
         # together with the research worker that consumes it and the worker's dataset reader.
         self.assertEqual(
             [j["key"] for j in CAT["jobs"] if j["enabled"]],
-            ["ops.outbox_backlog", "data.coverage", "market.pulse_rollup"],
+            [
+                "ops.outbox_backlog",
+                "data.coverage",
+                "market.pulse_rollup",
+                "wallet.score_recompute",
+                "token.risk_refresh",
+                "fraud.graph_refresh",
+            ],
         )
 
     def test_the_coverage_job_names_a_dataset_instead_of_carrying_one(self):

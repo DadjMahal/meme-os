@@ -1,0 +1,74 @@
+# Block N — Intelligence (`baseline-v0`)
+
+Date: 2026-12-10 (sprint 03)
+
+## What was built
+
+**The layer** — `docs/analytics/BASELINE-V0.md` (formulas + parameters) and
+`services/research/memeos_research/baseline.py` (the executable copy: FIFO P&L, win rate, median hold,
+copyability, token subscores, wallet clusters, liquidity alerts, candidates). Pure functions of the event rows:
+no wall clock, no randomness, integers only.
+
+**The store** — `an_metrics`, `an_scores`, `an_clusters`, `an_alerts` (migration
+`2026_12_10_000020_create_an_tables`), granted to `memeos_research` only (ADR-0019). The worker writes,
+Laravel reads.
+
+**The jobs** — `wallet.score_recompute`, `token.risk_refresh`, `fraud.graph_refresh` enabled in the catalog and
+implemented as worker tasks; each one loads the events, computes, and upserts.
+
+**The endpoints** — `IntelligenceController`, ten resources flipped to `live`. They are readers: nothing is
+computed on the way out, `unknown` is `null`, and a null score always carries the reason it is null.
+
+## Rule L, per resource
+
+| Resource | Task | Test |
+|---|---|---|
+| `wallets.ranking` | D-020 | sorts by realized P&L, serves `5` SOL / `55` % / `40` trades from fixed rows |
+| `wallets.profile` | W-021 | a metric nobody wrote answers `null`, not `0 s` |
+| `wallets.equity_curve` | D-021 | cumulative realized P&L per day from the sells |
+| `wallets.hold_time_hist` | D-022 | seven fixed buckets, counts from `an_metrics` |
+| `tokens.dossier` | D-023 | components of the newest score row |
+| `tokens.subscores` | D-024 | Safety 73 is served; Momentum is `null` **with the reason** |
+| `tokens.timeline` | D-025 | indexed to 100: a price that doubles is `200` |
+| `fraud.clusters` | D-026 | members count, signal, confidence `0.42` |
+| `candidates.new` | D-030 | a token that misses one threshold is excluded |
+| `risk.alerts` | D-031 | rows come from `an_alerts`, not from a rule evaluated in the request |
+
+`meta.origin` is computed from the `source_id` of the rows in the store (`synthetic` / `mixed` / `real`), and
+every endpoint is behind `simulations.view` (guest → 401).
+
+## Numbers actually produced on the dev store
+
+```
+an_metrics: 76 rows      an_scores: 38 rows
+wallet:pump-leader  realized_pnl_quote = 779 315 110 783 091
+token:demo-organic  safety 73, momentum 100, quality 87
+fraud.clusters      3 clusters
+risk.alerts         2 alerts
+```
+
+## Tests
+
+- Python: **105 tests OK** (`cd services/research && PYTHONPATH=. python3 -m unittest discover -s tests -t .`),
+  of which 21 are new `test_baseline.py` cases that compute the expected FIFO / score / cluster numbers by hand.
+- PHP: **219 tests, 1 913 assertions OK**, of which 10 are the new `IntelligenceLiveTest`.
+
+## Known limits
+
+- `candidates.new` is empty on the current demo store: no token clears 20 SOL of liquidity **and** 30 holders
+  **and** safety >= 40 in its own last hour. `token:demo-pump` scores safety 0 because its pool was drained to
+  zero, which is the honest reading of the data, not a bug.
+- `wallet.equity_curve` returns a single point for the demo wallets because the whole feed fits in one day of
+  observation time.
+- `token.timeline` groups by minute and indexes to the first point, so a token with one swap has one point.
+- P-040 (evaluation against hidden labels) is a separate task and is allowed to report bad numbers for exactly
+  these scores.
+
+## Reproduce
+
+```
+docker compose exec -T web php artisan analytics:tick --job=wallet.score_recompute
+docker compose exec -T web php artisan analytics:tick --job=token.risk_refresh
+docker compose exec -T web php artisan analytics:tick --job=fraud.graph_refresh
+docker compose exec -T web ./vendor/bin/phpunit --filter IntelligenceLiveTest
+```

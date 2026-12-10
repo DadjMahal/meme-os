@@ -91,7 +91,7 @@
         }
       ],
       "phase": 2,
-      "enabled": false,
+      "enabled": true,
       "task_type": "wallet_scores",
       "output": "metric"
     },
@@ -112,7 +112,7 @@
         }
       ],
       "phase": 2,
-      "enabled": false,
+      "enabled": true,
       "task_type": "token_scores",
       "output": "metric"
     },
@@ -128,7 +128,7 @@
         }
       ],
       "phase": 2,
-      "enabled": false,
+      "enabled": true,
       "task_type": "fraud_graph",
       "output": "metric"
     },

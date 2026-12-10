@@ -7,6 +7,7 @@ use App\Domain\Ui\ResourceRegistry;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\OpsController;
 use App\Http\Controllers\Api\V1\SimulationController;
+use App\Http\Controllers\Api\V1\IntelligenceController;
 use App\Http\Controllers\Api\V1\MarketController;
 use App\Http\Controllers\Api\V1\SystemController;
 use App\Http\Controllers\Api\V1\SystemHealthController;
@@ -71,4 +72,18 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     foreach (app(ResourceRegistry::class)->mockResources() as $key => $resource) {
         Route::get($resource['path'], [UiResourceController::class, 'mock'])->defaults('resourceKey', $key)->name('mock.' . $key);
     }
+    // Block N (ADR-0018/ADR-0019): analytics read from an_* — the research worker is the only writer.
+    // The paths here are the registry's paths (`contracts/ui/v1/resources.json`), so the contract test and the
+    // browser call the same URL.
+    Route::get('/wallets', [IntelligenceController::class, 'walletRanking']);
+    Route::get('/wallets/{wallet}/profile', [IntelligenceController::class, 'walletProfile']);
+    Route::get('/wallets/{wallet}/equity-curve', [IntelligenceController::class, 'walletEquity']);
+    Route::get('/wallets/{wallet}/hold-times', [IntelligenceController::class, 'walletHoldTime']);
+    Route::get('/tokens/{token}/dossier', [IntelligenceController::class, 'tokenDossier']);
+    Route::get('/tokens/{token}/subscores', [IntelligenceController::class, 'tokenSubscores']);
+    Route::get('/tokens/{token}/timeline', [IntelligenceController::class, 'tokenTimeline']);
+    Route::get('/fraud/clusters', [IntelligenceController::class, 'fraudClusters']);
+    Route::get('/market/candidates', [IntelligenceController::class, 'candidates']);
+    Route::get('/risk/alerts', [IntelligenceController::class, 'riskAlerts']);
+
 });

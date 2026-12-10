@@ -34,22 +34,23 @@
 | W-020 | done | `market.tokens` live: `GET /api/v1/market/tokens` (ліквідність з найновішого знімка, обсяг за годину стрічки, `holders` = різні гаманці, `safety` = **null** до `baseline-v0`); `MarketTokensLiveTest` 6/6, p95 10.7 мс; Market Radar тепер 3/3 LIVE — `reports/sprint-03/W-020.log` |
 | D-013 | done | `data.coverage` читає за `dataset_ref` (резолвер із білим списком коренів, відмова на `..`/абсолютний шлях/порожній файл), задача ввімкнена з `params`; research-worker у режимі NATS (`serve.py`, durable pull + явні ack, офіційний `nats-py`); запуск за розкладом -> `succeeded`, покриття пулу з відомим пропуском = 5 000 bps як у тесті; знайдено й закрито справжню причину «expired» — Horizon не слухав чергу `analytics`; Python 84/84, PHP 209/209 — `reports/sprint-03/D-013.log` |
 | AN-005 | done | `pulse-rollup` (Rust) сам звітує `market.pulse_rollup` у `analysis_runs`: вікно рахується тією ж арифметикою, що в `RunPlanner`; рядки щохвилини зі `status=succeeded`, `executor=rust`; зупинка на 3 хвилини -> наступний рядок `missed_windows=3`, пропущені вікна відсутні в журналі; Rust 5/5, Python 84/84, PHP 209/209 — `reports/sprint-03/AN-005.log` |
+| D-040 | done | вимірювання ADR-0003 (`scripts/d040-measure.sh`, boot_id однаковий на початку й у кінці): 24 год = 69 936 подій / 40 MB, 7 діб = 489 552 / **291 MB** (heap 123, індекси 169); p95 — pulse 20.4 -> 77.7 мс, new_pools 108 -> 924 мс, tokens 143 -> 938 мс, **liquidity_changes 974 мс -> 13 024 мс**; повільний запит = `distinct on (pool_ref)` над 163 184 знімками, external merge sort 17 MB; рекомендація — гіпертаблиць не вводити, спершу переписати liquidity-changes під індексний скан — `reports/sprint-03/D-040.md` |
 | D-011 | done | GET /api/v1/market/pools/new читає market_events (нові пули першими, ліквідність з відкриваючого знімка), MarketNewPoolsLiveTest 5/5, origin synthetic/mixed/real, порожня БД -> порожня таблиця, p95 10.2 мс, знімок market-radar.png з бейджем LIVE, PHP 198/198 — reports/sprint-03/D-011.log |
 | D-012 | done | GET /api/v1/market/liquidity-changes: зміна quote-резерву між найновішим знімком і найновішим старшим за годину, вікно від стрічки; один знімок -> null + note; MarketLiquidityChangesLiveTest 5/5, PHP 203/203, p95 3.4 мс, знімок market-radar.png з двома LIVE — reports/sprint-03/D-012.log |
 | W-020 | done | GET /api/v1/market/tokens: рядок на токен (ліквідність з найновішого знімка, обсяг за годину стрічки, holders = різні гаманці, safety = null до baseline-v0); MarketTokensLiveTest 6/6, PHP 209/209, p95 10.7 мс, market-radar.png = 3/3 LIVE, 0 console errors — reports/sprint-03/W-020.log |
 | D-013 | done | data.coverage читає за dataset_ref (білий список коренів, відмова на .., абсолютний шлях, порожній файл), задача ввімкнена з params; research-worker у NATS-режимі (durable pull + явні ack, nats-py); запуск за розкладом succeeded; покриття пулу з відомим пропуском = 5000 bps як у тесті; причина expired — Horizon не слухав чергу analytics, додано config/horizon.php; Python 84/84, PHP 209/209 — reports/sprint-03/D-013.log |
 | AN-005 | done | pulse-rollup (Rust) сам звітує market.pulse_rollup: вікно тією ж арифметикою, що RunPlanner, рядок щохвилини status=succeeded executor=rust з metrics, dedupe_key як у планувальника; зупинка 3 хв -> missed_windows=3 і пропущені вікна відсутні; Rust 5/5, Python 84/84, PHP 209/209 — reports/sprint-03/AN-005.log |
-| D-040 | not started | — |
-| D-020 | not started | — |
-| W-021 | not started | — |
-| D-021 | not started | — |
-| D-022 | not started | — |
-| D-023 | not started | — |
-| D-024 | not started | — |
-| D-025 | not started | — |
-| D-026 | not started | — |
-| D-030 | not started | — |
-| D-031 | not started | — |
+| D-040 | done | d040-measure.sh + raw log: 24h=69936 подій/40MB, 168h=489552/291MB (heap 123+індекси 169); p95 pulse 20.4->77.7, new_pools 108->924, tokens 143->938, liquidity_changes 974->13024 мс; повільний план = distinct on(pool_ref) над 163184 знімками з external merge sort 17MB; рекомендація: без гіпертаблиць, спершу переписати liquidity-changes; boot_id однаковий — reports/sprint-03/D-040.md |
+| D-020 | done | wallets.ranking live: FIFO PnL/win rate/median hold/trades/copyability з an_metrics+an_scores, сортування за PnL; IntelligenceLiveTest 10/10 (ranking), Python test_baseline 21/21; job wallet.score_recompute увімкнено — reports/sprint-03/N-block.log |
+| W-021 | done | wallets.profile live: пари з an_metrics/an_scores, невідома метрика = null (не 0), first seen з market_events; IntelligenceLiveTest профіль — 219 PHP/1913 assertions — reports/sprint-03/N-block.log |
+| D-021 | done | wallets.equity_curve live: кумулятивний realized PnL за добу з sell-подій, індексовано по днях; лін. серія у форматі фікстури — reports/sprint-03/N-block.log |
+| D-022 | done | wallets.hold_time_hist live: сім фіксованих бакетів з an_metrics hold_bucket_s, порожні бакети = 0 робіт (не вигадані) — reports/sprint-03/N-block.log |
+| D-023 | done | tokens.dossier live: kv з компонентів останнього score-рядка + ліквідність/холдери/обсяг/треди; невідоме = null — reports/sprint-03/N-block.log |
+| D-024 | done | tokens.subscores live: Safety/Momentum/Quality 0-100 з baseline-v0, null-скор завжди з причиною ('no liquidity yet'); job token.risk_refresh увімкнено — reports/sprint-03/N-block.log |
+| D-025 | done | tokens.timeline live: ціна з swap-подій по хвилинах, індексована до 100 (подвоєння = 200) — reports/sprint-03/N-block.log |
+| D-026 | done | fraud.clusters live: зв'язні компоненти графа гаманців (синхронні купівлі + спільне фінансування), stable cluster_key з sha256; job fraud.graph_refresh увімкнено — reports/sprint-03/N-block.log |
+| D-030 | done | candidates.new live: усі пороги одночасно (20 SOL ліквідності, 5 SOL обсягу, 30 холдерів, safety 40); токен, що не проходить один поріг, відсутній — reports/sprint-03/N-block.log |
+| D-031 | done | risk.alerts live: рядки з an_alerts (liquidity_drop тощо), dedupe_key один на вікно — reports/sprint-03/N-block.log |
 | P-040 | not started | — |
 | F-032 | not started | — |
 | S-030 | not started | — |
