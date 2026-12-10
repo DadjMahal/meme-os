@@ -55,7 +55,7 @@
 | D-031 | done | risk.alerts live: рядки з an_alerts (liquidity_drop тощо), dedupe_key один на вікно — reports/sprint-03/N-block.log |
 | P-040 | done | scripts/p040-evaluate.py + reports/sprint-03/P-040.md: rug recall 1.0/precision 0.5, rings recall 1.0/precision 0.33, snipers precision 1.0/recall 0.5, smart wallets 2/2 у топ-квартилі (медіана 3 з 19); розмітка поза репо, параметри не підганялися; JSON — reports/sprint-03/P-040.json |
 | F-032 | not started | — |
-| S-030 | not started | — |
+| S-030 | done | sim:snapshot -> MarketEvent v1 JSONL у data/local/datasets/<sha256>.jsonl + маніфест; StartSimulation несе dataset_hash, sim-runner звіряє й відмовляє (dataset_hash_mismatch); два прогони на зліпку 62868c93 (3038 подій) = однаковий result_hash 03c8f368, у т.ч. після рестарту; DatasetSnapshotTest 5/5 — reports/sprint-03/S-030.log |
 | R-030 | not started | — |
 | S-010 | not started | — |
 | S-011 | not started | — |
