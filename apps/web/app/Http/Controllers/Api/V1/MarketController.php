@@ -149,4 +149,92 @@ final class MarketController
 
         return ResourceResponse::make($registry, 'market.new_pools', $data, $asOf, null, 'pools by first observation, newest first', $origin);
     }
+
+    /**
+     * D-012 / rule L: `market.liquidity_changes` — how much quoted liquidity each pool gained or lost in the
+     * last hour of the feed.
+     *
+     * "The last hour" is measured against the newest snapshot in the store, not against the wall clock: the
+     * synthetic feed runs on its own clock (ADR-0015), and a demo pool whose newest event carries an old
+     * timestamp would otherwise always read as unchanged. A pool with a single snapshot has no comparison and is
+     * reported with a null change and a note, never as 0 %.
+     */
+    public function liquidityChanges(ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $rows = DB::select(
+            "with newest as (
+                 select pool_ref, max(observed_at) as at
+                   from market_events
+                  where event_type = 'pool_snapshot' and pool_ref is not null and reserve_quote is not null
+                  group by pool_ref
+             ),
+             current as (
+                 select distinct on (n.pool_ref) n.pool_ref, n.at, e.reserve_quote, e.source_id
+                   from newest n
+                   join market_events e
+                     on e.pool_ref = n.pool_ref
+                    and e.event_type = 'pool_snapshot'
+                    and e.observed_at = n.at
+                  order by n.pool_ref, e.event_id
+             ),
+             past as (
+                 select distinct on (c.pool_ref) c.pool_ref, e.reserve_quote as past_reserve
+                   from current c
+                   join market_events e
+                     on e.pool_ref = c.pool_ref
+                    and e.event_type = 'pool_snapshot'
+                    and e.reserve_quote is not null
+                    and e.observed_at <= c.at - interval '1 hour'
+                  order by c.pool_ref, e.observed_at desc, e.event_id
+             )
+             select c.pool_ref, c.reserve_quote, c.source_id, p.past_reserve
+               from current c
+               left join past p on p.pool_ref = c.pool_ref"
+        );
+
+        $bars = [];
+        $synthetic = 0;
+        $newest = null;
+        foreach ($rows as $row) {
+            $pool = (string) $row->pool_ref;
+            $label = strtoupper(preg_replace('/^[a-z]+:/', '', $pool) ?: $pool);
+            $now = (float) $row->reserve_quote;
+            $past = $row->past_reserve === null ? null : (float) $row->past_reserve;
+
+            $value = null;
+            $note = null;
+            if ($past === null) {
+                $note = 'no snapshot an hour before the newest one';
+            } elseif ($past <= 0.0) {
+                $note = 'the pool was empty an hour ago';
+            } else {
+                $value = round(($now - $past) / $past * 100, 1);
+            }
+
+            if (str_starts_with((string) $row->source_id, 'synthetic:')) {
+                $synthetic++;
+            }
+
+            $bars[] = ['label' => $label, 'value' => $value, 'note' => $note];
+        }
+
+        usort($bars, static fn (array $a, array $b): int => [$b['value'] ?? -INF, $a['label']] <=> [$a['value'] ?? -INF, $b['label']]);
+
+        $origin = match (true) {
+            $bars === [] => 'real',
+            $synthetic === count($bars) => 'synthetic',
+            $synthetic > 0 => 'mixed',
+            default => 'real',
+        };
+
+        $data = [
+            'x_label' => 'pool',
+            'y_label' => 'change, %',
+            'bars' => $bars,
+        ];
+
+        return ResourceResponse::make($registry, 'market.liquidity_changes', $data, null, null, 'change of quoted reserves over the last hour of the feed', $origin);
+    }
 }

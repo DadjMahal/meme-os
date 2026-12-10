@@ -1,0 +1,49 @@
+# D-012 — `market.liquidity_changes` live
+
+Date: 2026-12-09 (sprint 03)
+
+## What changed
+
+- `MarketController::liquidityChanges` + `GET /api/v1/market/liquidity-changes`: for every pool, the change of
+  quoted reserves between its newest snapshot and the newest snapshot **at least one hour older**.
+- `market.liquidity_changes` flipped to `live`.
+
+## Two decisions worth knowing
+
+1. **The window follows the feed, not the wall clock.** The synthetic market runs on its own virtual clock
+   (ADR-0015), so "the last hour" is measured backwards from the newest snapshot of each pool. With wall-clock
+   arithmetic every demo pool would read as unchanged for ever.
+2. **One snapshot is not a 0 % change.** A pool with nothing older than an hour answers `value = null` with
+   `note = "no snapshot an hour before the newest one"`; the bar widget draws it as `n/a`. Reporting 0 % there
+   would be a number nobody measured.
+
+## Rule L, point by point
+
+| п. | Evidence |
+|---|---|
+| 1. Real endpoint reading the DB | SQL over `market_events` (`pool_snapshot` rows), no fixture |
+| 2. Reference test (Q-9) | `MarketLiquidityChangesLiveTest` 5/5: alpha 100->150 SOL = **+50 %**, beta 200->100 = **-50 %**, an in-between snapshot at 999 SOL is ignored, gamma single snapshot = `null` |
+| 3. `meta.origin` | `synthetic` for synthetic rows, `mixed` on the dev store, `real` when empty |
+| 4. Empty DB | `data.bars = []` with labels kept |
+| 5. Access test | guest → 401, analyst passes `simulations.view` |
+| 6. `as_of` | null: the value is a ratio of two observations, not a point-in-time snapshot |
+| 7. p95 | **p95 3.4 ms**, p50 2.9 ms, max 23.2 ms over 40 requests |
+| 8. Screenshot with LIVE badge | `reports/sprint-03/screens/market-radar.png`: "Liquidity changes, 1h" panel, badge **LIVE**, bars `DEMO-WASH +303`, `DEMO-ORGANIC +22.2`, `DEMO-PUMP -100`, `DEMO-RUG -100`, `SAMPLE-1 n/a` |
+
+## Full suite
+
+`docker compose exec -T web ./vendor/bin/phpunit` → **203 tests, 1 852 assertions, OK**.
+`make ui-shots` → `/os/market-radar` now reports `live 2, mock 1`, 0 console errors.
+
+## Reproduce
+
+```
+docker compose exec -T web ./vendor/bin/phpunit --filter MarketLiquidityChangesLiveTest
+docker compose exec -T web php bench-pulse.php 40 /api/v1/market/liquidity-changes
+```
+
+## Known limit
+
+`-100 %` appears twice on the demo store because the pump and rug scenarios drain the quoted reserve to zero —
+that is the scenario, not a broken division: the guard `past <= 0` only covers a pool that was *empty* an hour
+ago, which would otherwise divide by zero.

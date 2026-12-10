@@ -377,7 +377,7 @@
       "path": "/market/liquidity-changes",
       "widget": "bars",
       "kind": "onchain_fact",
-      "status": "mock",
+      "status": "live",
       "phase": 1,
       "task": "D-012",
       "fixture": "market.liquidity_changes.json"
