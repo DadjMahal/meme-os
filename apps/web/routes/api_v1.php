@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\OpsController;
 use App\Http\Controllers\Api\V1\PerformanceController;
+use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\SimulationController;
 use App\Http\Controllers\Api\V1\StrategyController;
 use App\Http\Controllers\Api\V1\IntelligenceController;
@@ -74,6 +75,13 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/strategies', [StrategyController::class, 'index']);
     Route::post('/strategies/{strategy}/versions', [StrategyController::class, 'storeVersion']);
     Route::get('/strategies/experiments', [StrategyController::class, 'experiments']);
+
+    // Block P: Project Studio (PJ-001, PJ-002). A notebook, not a launcher: nothing here touches a chain.
+    Route::get('/projects', [ProjectController::class, 'index']);
+    Route::post('/projects', [ProjectController::class, 'store']);
+    Route::patch('/projects/{project}', [ProjectController::class, 'update']);
+    Route::get('/projects/{project}/launch-checklist', [ProjectController::class, 'checklist']);
+    Route::patch('/projects/{project}/checklist/{item}', [ProjectController::class, 'updateChecklistItem']);
 
     // Block L: the Budget Lab reads the same runs at several order sizes (S-020, S-021, S-022).
     Route::get('/budget/ladder', [BudgetController::class, 'ladder']);

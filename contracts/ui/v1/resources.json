@@ -566,7 +566,7 @@
       "path": "/projects",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 6,
       "task": "PJ-001",
       "fixture": "projects.list.json"
@@ -575,7 +575,7 @@
       "path": "/projects/{id}/launch-checklist",
       "widget": "list",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 6,
       "task": "PJ-002",
       "fixture": "projects.launch_checklist.json"

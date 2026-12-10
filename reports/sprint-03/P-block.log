@@ -1,0 +1,82 @@
+# Block P — Project Studio (PJ-001, PJ-002)
+
+Дата: 2026-12-10
+
+## Що зроблено
+
+### Таблиці (нова міграція `2026_12_11_000030_create_projects_and_checklist_tables.php`)
+
+* `projects` — `id` (uuid), `key` (унікальний стабільний ключ для URL і аудиту), `name`, `stage`
+  (`research|content|community|launch_ready`), `owner`, `notes`, таймстемпи.
+* `project_checklist_items` — FK на проєкт (`cascadeOnDelete`), `item_key`, `title`, `body`, `state`
+  (`todo|doing|done`), `severity` (`info|warn|bad`), `position`, `done_at`, унікальність
+  `(project_id, item_key)`.
+
+Обидві таблиці створені новою міграцією; наявні міграції не редагувалися (AGENTS.md §5).
+
+### `ProjectController`
+
+| Маршрут | Що робить | Право |
+|---|---|---|
+| `GET /api/v1/projects` | таблиця проєктів, готовність = done/total | `simulations.view` |
+| `POST /api/v1/projects` | створення проєкту + чекліста в одній транзакції | `strategies.edit` |
+| `PATCH /api/v1/projects/{key}` | назва/стадія/власник/нотатки | `strategies.edit` |
+| `GET /api/v1/projects/{key}/launch-checklist` | пункти чекліста зі станами | `simulations.view` |
+| `PATCH /api/v1/projects/{key}/checklist/{item}` | зміна стану пункту | `strategies.edit` |
+
+Два рішення, які варто зафіксувати:
+
+1. **Готовність не зберігається, а виводиться.** `readiness = intdiv(done * 100, total)` обчислюється на
+   читанні з пунктів чекліста. Цифра, яку можна вписати руками, не є доказом готовності до запуску.
+   Проєкт **без** чекліста отримує `readiness: null` («невідомо»), а не `0`: «нічого не заплановано» і
+   «все ще попереду» — різні факти (AGENTS.md P-5).
+2. **Читач не падає на невідомому проєкті.** `GET .../launch-checklist` для неіснуючого ключа віддає
+   порожній список із нотаткою `no project with key <key>`, бо контракт реєстру вимагає, щоб кожен
+   оголошений шлях відповідав 200. Мутації на неіснуючому проєкті — 404: писати в те, чого немає, є помилкою.
+
+### Реєстр
+
+`projects.list` і `projects.launch_checklist` → `live`. Разом **37 з 39** ресурсів `live` (було 35).
+
+### Демо-дані
+
+`ProjectStudioSeeder` (у `DatabaseSeeder`): два проєкти по чотири пункти чекліста — `moon-cat`
+(stage `content`, 2/4) і `silver-frog` (stage `research`, 2/4). Числа готовності виходять із самих пунктів.
+
+### Фронтенд
+
+`pages/os/ProjectStudio.vue`: клік по рядку проєкту перемикає чекліст; доти панель показує перший проєкт
+таблиці, а не порожнечу з бейджем LIVE.
+
+## Приймання
+
+```
+docker compose exec -T web php artisan test --filter=ProjectStudioTest
+  Tests: 11 passed (47 assertions)   Duration: 1.34s
+
+docker compose exec -T web php artisan test
+  Tests: 286 passed (2164 assertions)  Duration: 14.1s
+
+docker compose --profile tools run --rm -T node-tools sh -c "npx vue-tsc --noEmit"     -> EXIT=0
+docker compose --profile tools run --rm -T node-tools sh -c "npm run build"            -> built in 6.4s
+
+docker compose --profile tools run --rm -T -e BASE_URL=https://memeos.local \
+  screenshots node scripts/os-shots.mjs
+  shot /os/project-studio -> project-studio.png (live 2, mock 0), console errors: 0
+  усі 16 маршрутів: console errors: 0
+```
+
+Знімок: `reports/sprint-03/screens/project-studio.png`. Переглянуто візуально: таблиця показує
+`project:moon-cat` / `project:silver-frog`, готовність **50** у кожного (2/4), чекліст праворуч показує
+чотири пункти з тегами DONE / DOING / TODO і часом виконання у виконаних.
+
+## Те, що перевіряє тест «студія нічого не запускає»
+
+`test_the_studio_exposes_no_endpoint_that_could_launch_anything` перелічує **всі** маршрути
+`/api/v1/projects` і звіряє їх із точним списком п'яти шляхів вище. Будь-який новий маршрут у цьому
+просторі імен ламає тест — так «випадково додати deploy» стає неможливим без явного рішення.
+
+## Відкрите
+
+* Немає UI для створення проєкту: API готовий і протестований, але форма на екрані — це F-112-скоуп ліда.
+  Студія зараз показує й редагує те, що є; створення доступне через API.

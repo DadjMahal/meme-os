@@ -16,5 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoUsersSeeder::class);
         // A-010 (ADR-0021): the AI catalog holds exactly one provider, and it has no key.
         $this->call(AiCatalogSeeder::class);
+        // PJ-001/PJ-002: two demo projects whose readiness is derived from their own checklists.
+        $this->call(ProjectStudioSeeder::class);
     }
 }
