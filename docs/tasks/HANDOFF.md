@@ -61,7 +61,7 @@
 | S-010 | done | performance.summary live: GET /api/v1/performance/summary рахує 6 плиток із завершених прогонів вікна (P&L = final - start cash, fill rate з counters, сер. затримка, drawdown за run-level кривою, кількість прогонів, break-even null); PerformanceSummaryLiveTest 6/6, p95 3.9 мс; панель додано в Command Center з бейджем LIVE - reports/sprint-03/M-block.log |
 | S-011 | done | simulations.latency_curve live: серія = прогони на тому самому зліпку з тим самим config, різні лише latency.added_delay_us (ключ експерименту = sha256 відсортованого config без latency/run_id/dataset_*); прогін без пари = одна точка + нотатка; SimulationCurvesLiveTest 5/5, p95 6.4 мс; демо: 5 прогонів 0/100/250/500/1000 мс - reports/sprint-03/M-block.log |
 | S-012 | done | simulations.comparison live: baseline рахується з власних paper_fills (додає назад trading_fee_in/adverse_buffer_out + network_fee_native), третя колонка = realized_pnl_quote з an_metrics або null; drawdown null (один прогін не дає внутрішнього); SimulationCurvesLiveTest 5/5, p95 5.1 мс; Simulation Lab показує найновіший прогін - reports/sprint-03/M-block.log |
-| W-022 | not started | — |
+| W-022 | done | strategies.list live + POST /strategies/{id}/versions під strategies.edit з audit; версія незмінна (немає update/delete, повторний POST того самого config повертає наявну версію), невідомий id -> 404; StrategyVersionsTest 6/6, PHP 241/1991, p95 2.0 мс - reports/sprint-03/W-022.log |
 | S-020 | not started | — |
 | S-021 | not started | — |
 | S-022 | not started | — |

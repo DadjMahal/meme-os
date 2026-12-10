@@ -1,0 +1,40 @@
+# W-022 — `strategies.list` live + immutable versions
+
+Date: 2026-12-10 (sprint 03)
+
+## What was built
+
+- `GET /api/v1/strategies` — `strategies.list` live. One row per strategy at its **newest version**, joined with a
+  correlated subquery on `max(version)` rather than on `created_at`: a version is written once, and the number is
+  the ordering the audit trail uses, so a back-dated row cannot silently become "current".
+- `POST /api/v1/strategies/{strategy}/versions` — appends one version. Gated on `strategies.edit` (strategy editor
+  and above), writes an `audit_events` row (`strategy.version_created`) in the same transaction.
+- **Immutability**: there is no update or delete route for a version, and `strategy_versions` has no `updated_at`.
+  Re-posting the same config returns the existing row (`200`) instead of appending a duplicate — the hash is taken
+  over a key-sorted canonical JSON, so `{a,b}` and `{b,a}` are the same version.
+- The strategy id may be a uuid or the strategy `key`; a non-uuid that is not a key is a **404**, not a 500 from
+  PostgreSQL (`22P02` on a `uuid` column).
+
+## Acceptance
+
+| Requirement | Evidence |
+|---|---|
+| F-006 contract green in `live` | `ResourceContractTest` passes for `strategies.list`; the mock route is gone because the status flipped |
+| a version is immutable after creation | the immutability test posts the same config twice and asserts **one** extra row and the same id; no update route exists to call |
+| append needs `strategies.edit` | analyst → **403**, strategy editor → 201 |
+| empty store → empty table | `test_an_empty_registry_answers_an_empty_table`: `rows: []`, 5 columns |
+
+`StrategyVersionsTest` **6/6**. Full PHP suite **241 tests / 1991 assertions**.
+
+p95 of `GET /api/v1/strategies` with three strategies: **2.0 ms** (`bench-pulse.php`, HTTP kernel).
+
+## Demo data and UI
+
+Three strategies seeded into the dev store (mirror-copy v3 `paper`, mean-revert v2 `replay`, momentum-v1 v1
+`research`) so the Strategy Lab panel shows real rows. The screenshot through `https://memeos.local` shows
+**live 1 / mock 1** on `/os/strategy-lab`: Strategies is LIVE, Experiments is still the `strategies.experiments`
+fixture and stays MOCK until S-023.
+
+Known cosmetic issue seen in the shot: the `updated` column is clipped at the right edge of the panel on 1440 px.
+The value itself is complete (`2026-12-04T09:00:00Z`); the table scrolls horizontally. Not fixed here — it belongs to
+the Strategy Lab layout, not to W-022.

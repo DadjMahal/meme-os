@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\OpsController;
 use App\Http\Controllers\Api\V1\PerformanceController;
 use App\Http\Controllers\Api\V1\SimulationController;
+use App\Http\Controllers\Api\V1\StrategyController;
 use App\Http\Controllers\Api\V1\IntelligenceController;
 use App\Http\Controllers\Api\V1\MarketController;
 use App\Http\Controllers\Api\V1\SystemController;
@@ -64,8 +65,11 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::post('/analytics/jobs/{key}/pause', [AnalyticsController::class, 'pause'])->where('key', '[a-z_.]+')->name('analytics.jobs.pause');
     Route::post('/analytics/jobs/{key}/resume', [AnalyticsController::class, 'pause'])->where('key', '[a-z_.]+')->name('analytics.jobs.resume');
 
+    // W-022: the strategy registry. Versions are append-only; there is no update path on purpose.
+    Route::get('/strategies', [StrategyController::class, 'index']);
+    Route::post('/strategies/{strategy}/versions', [StrategyController::class, 'storeVersion']);
+
     // Remaining mutation endpoints of the spec's minimal set - see docs/tasks/BACKLOG.md:
-    //   POST /strategies/{id}/versions         W-022
     //   PUT  /ai/task-routes/{task_key}        A-004
     //   POST /ai/providers/{id}/test           A-005
 

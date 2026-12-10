@@ -521,7 +521,7 @@
       "path": "/strategies",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 4,
       "task": "W-022",
       "fixture": "strategies.list.json"
