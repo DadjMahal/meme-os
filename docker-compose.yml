@@ -210,6 +210,26 @@ services:
       nats:
         condition: service_started
 
+  # Task D-013 / P-001: research worker in NATS mode. Pull consumer with explicit acks (ADR-0014);
+  # reads datasets by `dataset_ref` instead of carrying rows over the bus.
+  research-worker:
+    profiles: ["app"]
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: docker/research/Dockerfile
+    working_dir: /workspace/services/research
+    volumes:
+      - .:/workspace
+    environment:
+      NATS_URL: nats://nats:4222
+      MEMEOS_DATASET_ROOT: /workspace
+      MEMEOS_VERSION: "0.2.0"
+    command: ["python", "-m", "memeos_research.serve"]
+    depends_on:
+      nats:
+        condition: service_started
+
   # Task W-005: incoming messages (sim events, research results, heartbeats) -> inbox -> owning module.
   bus-consumer:
     <<: *web

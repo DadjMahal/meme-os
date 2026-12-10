@@ -1,0 +1,49 @@
+# D-013 — `data.coverage` reads by `dataset_ref`; the job is on
+
+Date: 2026-12-10 (sprint 03)
+
+## What changed
+
+- `services/research/memeos_research/dataset.py`: a dataset reference resolver. Only `contracts/`, `datasets/`
+  and `services/research/data` are allowed, absolute paths and `..` are refused, a missing or empty file is an
+  error with a readable message, and a broken line names its line number. The repo root is found by walking up
+  from the module, so the same code works in the container (`/workspace`) and on a developer machine.
+- `worker.data_coverage` now takes the events from `dataset_ref`; the inline `events` key stays only so a unit
+  test can call the handler directly. A refused reference becomes `{"error": ...}` in the result — the worker
+  does not crash on a bad reference.
+- `services/research/memeos_research/serve.py`: the research worker in NATS mode. One durable PULL consumer
+  (`research-worker` on `RESEARCH_TASKS`, already declared in `contracts/nats/consumers.json`) with explicit
+  acks — the task is acked only after the result was published. The envelope is a `research.result.v1.<type>`
+  with `causation_id` = the task's `message_id`, `idempotency_key = research-result:<message_id>`, and
+  `code_version` / `dataset_ref` / `params` naming what the number came from.
+- `docker/research/Dockerfile` + the `research-worker` compose service (profile `app`), pinned to the same
+  python base digest, installing `nats-py==2.9.0` (ADR-0022: official client only).
+- `contracts/analytics/v1/jobs.json`: `data.coverage` enabled with `params.dataset_ref` and
+  `params.max_gap_us`; `RunAnalysisJob` passes `params` into the task payload.
+- **`apps/web/config/horizon.php`** — the real blocker. Horizon's shipped default supervises the `default`
+  queue only, while `RunAnalysisJob` dispatches to `analytics` (and agent jobs to `agents`). A claimed run was
+  therefore never executed and the ledger expired it with "no result within timeout_s + grace" — three
+  `ops.outbox_backlog` runs died that way in the log. The config adds `supervisor-analytics` and
+  `supervisor-agents` so deterministic analytics never wait behind anything.
+
+## Acceptance
+
+| Requirement | Evidence |
+|---|---|
+| a run started by the schedule ends `succeeded` | `analysis_runs`: `data.coverage / succeeded / trigger=schedule`, metrics = the coverage of `pool:sample-1` (124 events, 120 snapshots, 10 000 bps, `exact`) |
+| coverage of a pool with a known gap equals the value computed in the test | `tests/test_dataset.py::test_a_pool_with_a_known_gap_is_scored_exactly`: two snapshots 10 s apart, `max_gap_us = 5 s` -> the test computes `(10s - 5s) * 10000 / 10s` = **5 000 bps** by hand and the worker answers 5 000, grade `gapped`, gap `[[100, 10_000_100]]` |
+
+## Tests
+
+- Python: **84 tests OK** (`cd services/research && PYTHONPATH=. python3 -m unittest discover -s tests -t .`),
+  including 12 new ones for the reference resolver and the result envelope.
+- PHP: **209 tests, 1 872 assertions OK**.
+- Live: `docker compose logs research-worker` -> `data_coverage -> ok`; the run closes through
+  `bus:consume` -> `ResearchResultHandler`.
+
+## Notes
+
+- `serve.py` imports `nats` inside `run()`, because the unit-test image is deliberately dependency-free and the
+  envelope builder must be testable without the client.
+- The worker does not write `an_*` tables itself: `data.coverage` output is a `metric`, and the run ledger is
+  the place a metric lives (block N will consume it).

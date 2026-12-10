@@ -51,9 +51,13 @@
         }
       ],
       "phase": 1,
-      "enabled": false,
+      "enabled": true,
       "task_type": "data_coverage",
-      "output": "metric"
+      "output": "metric",
+      "params": {
+        "dataset_ref": "contracts/fixtures/market_events_sample.jsonl",
+        "max_gap_us": 60000000
+      }
     },
     {
       "key": "market.pulse_rollup",

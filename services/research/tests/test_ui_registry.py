@@ -103,7 +103,15 @@ class AnalyticsCatalogTest(unittest.TestCase):
                     self.assertTrue(j["handler"])
 
     def test_only_built_jobs_are_enabled(self):
-        self.assertEqual([j["key"] for j in CAT["jobs"] if j["enabled"]], ["ops.outbox_backlog"])
+        # Every enabled job must have a working executor behind it. `data.coverage` was enabled in D-013,
+        # together with the research worker that consumes it and the worker's dataset reader.
+        self.assertEqual([j["key"] for j in CAT["jobs"] if j["enabled"]], ["ops.outbox_backlog", "data.coverage"])
+
+    def test_the_coverage_job_names_a_dataset_instead_of_carrying_one(self):
+        job = next(j for j in CAT["jobs"] if j["key"] == "data.coverage")
+        self.assertIn("dataset_ref", job["params"], "D-013: the task names a dataset, it never carries rows")
+        self.assertTrue(job["params"]["dataset_ref"].startswith("contracts/"), "the reference stays inside the allowed roots")
+        self.assertGreater(job["params"]["max_gap_us"], 0)
 
     def test_job_catalog_fixture_lists_exactly_the_catalog(self):
         rows = fixture("analytics.jobs")["data"]["rows"]

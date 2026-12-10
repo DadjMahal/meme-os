@@ -57,9 +57,11 @@ final class RunAnalysisJob implements ShouldQueue
 
                 case 'python':
                     // Hand over through the outbox; the run stays `running` until research.result.v1.* arrives (task AN-004).
+                    // D-013: the task carries the job's `params` (a `dataset_ref`, not the rows) so the worker can
+                    // read the dataset itself and the result can name what it read.
                     DB::transaction(fn () => $outbox->enqueue(Subjects::researchTask($job['task_type']), Envelope::command(
                         messageType: Subjects::researchTask($job['task_type']),
-                        payload: ['run_id' => $this->runId, 'job_key' => $job['key'], 'window_start_s' => (int) $run->window_start_s, 'window_end_s' => (int) $run->window_end_s],
+                        payload: ['run_id' => $this->runId, 'job_key' => $job['key'], 'window_start_s' => (int) $run->window_start_s, 'window_end_s' => (int) $run->window_end_s] + (array) ($job['params'] ?? []),
                         ctx: $ctx,
                         idempotencyKey: 'analysis-run:' . $this->runId,
                         ttlSeconds: (int) $job['timeout_s'],

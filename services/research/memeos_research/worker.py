@@ -31,10 +31,30 @@ def ping(payload: dict) -> dict:
 
 @task("data_coverage")
 def data_coverage(payload: dict) -> dict:
-    """Analytics job `data.coverage` (contracts/analytics/v1/jobs.json). Inline events in Phase 0; dataset_ref in D-013."""
-    from .coverage import pool_coverage
+    """Analytics job `data.coverage` (contracts/analytics/v1/jobs.json).
 
-    return {"pools": pool_coverage(payload["events"], int(payload["max_gap_us"]))}
+    The task carries a `dataset_ref` (D-013), not the rows: the worker resolves the reference inside the
+    allowed roots and reads the JSONL itself, so the bus never carries a dataset and the result can name
+    exactly what it read. `events` is still accepted so a unit test can call the handler directly.
+    """
+    from .coverage import pool_coverage
+    from .dataset import DatasetError, load_events
+
+    max_gap_us = int(payload.get("max_gap_us") or 60_000_000)
+    dataset_ref = payload.get("dataset_ref")
+    if dataset_ref:
+        try:
+            events = load_events(str(dataset_ref))
+        except DatasetError as e:
+            return {"pools": {}, "dataset_ref": dataset_ref, "events": 0, "error": str(e)}
+    else:
+        events = payload.get("events") or []
+
+    return {
+        "pools": pool_coverage(events, max_gap_us),
+        "dataset_ref": dataset_ref,
+        "events": len(events),
+    }
 
 
 def handle(envelope: dict) -> dict:
