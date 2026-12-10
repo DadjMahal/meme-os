@@ -28,3 +28,6 @@ apps/web/public/hot
 .idea/
 .vscode/
 data/local/
+
+# I-036: local database dumps live outside git
+data/backups/

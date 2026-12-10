@@ -48,15 +48,22 @@ runs_before=$(q "select count(*) from analysis_runs;")
 printf '# I-034 soak — %s\n\nStarted %s UTC, %s minutes, jobs started by the scheduler only.\n' "$(date -u +%Y-%m-%d)" "$START" "$MINUTES"
 printf '\nruns before: %s\n' "$runs_before"
 
+# Baseline for the restart check: only restarts that happen AFTER this line count against the soak.
+# The snapshot lives with the other run artefacts (not /tmp): work files belong in the repo or ~/Desktop/FreePi.
+RESTART_SNAPSHOT="$OUT/soak-restarts-0.txt"
+mkdir -p "$OUT"
+restarts > "$RESTART_SNAPSHOT"
+printf 'restart baseline taken (%s containers)\n' "$(wc -l < "$RESTART_SNAPSHOT" | tr -d ' ')"
+
 printf '\n== t+0 memory (MiB)\n'
-mem | tee "/tmp/soak-mem-0.txt"
+mem | tee "reports/sprint-03/soak-mem-0.txt"
 
 if [ "$MINUTES" -ge 30 ]; then
     half=$((MINUTES / 2))
     printf '\n(waiting %s min)\n' "$half"
     sleep $((half * 60))
     printf '\n== t+%s memory (MiB)\n' "$half"
-    mem | tee "/tmp/soak-mem-half.txt"
+    mem | tee "reports/sprint-03/soak-mem-half.txt"
 fi
 
 if [ "$MINUTES" -gt 0 ]; then
@@ -67,7 +74,7 @@ fi
 
 END=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 printf '\n== t+%s memory (MiB)\n' "$MINUTES"
-mem | tee "/tmp/soak-mem-end.txt"
+mem | tee "reports/sprint-03/soak-mem-end.txt"
 
 section "runs per job during the soak"
 $PSQL -c "select job_key, status, count(*) from analysis_runs where claimed_at_s >= extract(epoch from timestamptz '$START') group by 1,2 order by 1,2;" 2>/dev/null
@@ -118,18 +125,31 @@ else
     if [ "${ackpend:-1}" = "0" ]; then note "consumer num_ack_pending" 0; else fail "consumer num_ack_pending" "${ackpend:-?}"; fi
 fi
 
-section "containers did not restart"
+section "containers did not restart DURING the soak"
+# A container's RestartCount is cumulative for its whole life, so comparing it against zero would fail on any
+# container that ever restarted before today. What a soak can honestly claim is "no new restart while it ran",
+# which is the difference between the snapshot taken at t+0 and the one taken now.
 restarts | while read -r svc n; do
-    if [ "$n" = "0" ]; then note "$svc RestartCount" 0; else echo "  $svc RestartCount FAIL: $n"; fi
+    prev=$(awk -v s="$svc" '$1==s {print $2}' "$RESTART_SNAPSHOT" 2>/dev/null)
+    prev=${prev:-0}
+    delta=$((n - prev))
+    if [ "$delta" -le 0 ]; then
+        note "$svc restarts during soak" "$delta (total since start: $n)"
+    else
+        echo "  $svc restarts during soak FAIL: +$delta (total since start: $n)"
+    fi
 done
-restarted=$(restarts | awk '$2 != 0' | wc -l | tr -d ' ')
+restarted=$(restarts | while read -r svc n; do
+    prev=$(awk -v s="$svc" '$1==s {print $2}' "$RESTART_SNAPSHOT" 2>/dev/null)
+    [ $((n - ${prev:-0})) -gt 0 ] && echo "$svc"
+done | wc -l | tr -d ' ')
 if [ "$restarted" != "0" ]; then bad=1; fi
 
 section "browser pass (F-030) still green"
-if docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs --base http://web:8000 --label internal --out reports/sprint-02/screens/internal >/tmp/soak-smoke.log 2>&1; then
+if docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs --base http://web:8000 --label internal --out reports/sprint-02/screens/internal >reports/sprint-03/soak-smoke.log 2>&1; then
     note "ui-smoke" "green"
 else
-    fail "ui-smoke" "see /tmp/soak-smoke.log"
+    fail "ui-smoke" "see reports/sprint-03/soak-smoke.log"
 fi
 
 printf '\nfinished %s UTC\n' "$END"

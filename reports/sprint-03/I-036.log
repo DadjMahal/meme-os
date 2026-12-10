@@ -1,0 +1,46 @@
+# I-036 — backup і відновлення локальної бази
+
+Дата: 2026-12-10. Гілка: sprint-03.
+
+## Що зроблено
+`make db-backup` → `scripts/db-backup.sh`: `pg_dump --schema=public --format=custom` у контейнері postgres,
+дамп у `data/backups/memeos-<UTC>.dump` (тека поза git: додана в `.gitignore`). Скрипт не вірить, що дамп
+вдався: він перевіряє розмір (>1000 байт) і проганяє `pg_restore --list`, і лише потім друкує «backup».
+`make db-restore FILE=...` → `scripts/db-restore.sh`: друкує usage без FILE, відмовляється працювати з
+нечитабельним архівом, питає `pg_restore --list` ПЕРЕД будь-якою зміною, і лише потім `drop schema public
+cascade` + `pg_restore --exit-on-error`.
+
+## Знайдений і виправлений дефект
+Перша версія дампила всю базу (`pg_dump` без `--schema`). `pg_restore` падав на
+`duplicate key value violates unique constraint "metadata_pkey"` — це внутрішній каталог TimescaleDB
+(`_timescaledb_catalog`), який розширення створює саме, і його не можна наливати поверх живого. За ADR-0003
+гіпертаблиць у нас немає (перевірено: `select count(*) from _timescaledb_catalog.hypertable` = 0), тому дамп
+звужено до `--schema=public`, а розширення лишається поза схемою і переживає drop.
+Друга помилка: скрипт відновлення створював `schema public` ПЕРЕД наливом, а архів містить власний
+`CREATE SCHEMA public` → `schema "public" already exists`. Тепер public не створюється заздалегідь;
+перевірка після наливу лишається як страховка.
+
+## Доказ (реальний прогін)
+```
+$ make db-backup
+backup   data/backups/memeos-2026-12-10T17-54-48Z.dump
+size     99118 bytes
+tables   39 public tables, about 111 live rows
+
+$ make db-restore FILE=data/backups/memeos-2026-12-10T17-54-48Z.dump
+before   39 public tables, 4 simulation_runs, 4 audit_events
+dropping the public schema...
+replaying the dump...
+after    39 public tables, 4 simulation_runs, 4 audit_events
+hash     c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+RESTORE OK — same table count, same row counts, same sample result_hash
+```
+`result_hash` — з реального прогону `scripts/e2e-sim.sh` (детермінований replay), тому половина відновлення
+не могла б його підробити.
+
+## Рішення
+1. **Дамп лише `public`.** Решта схем — володіння розширення, і їхній налив ламає відновлення.
+2. **Перевірка перед твердженням.** Обидва скрипти спершу доводять, що архів читабельний, і лише потім
+   щось роблять або щось обіцяють.
+3. **Відмова без FILE.** Відновлення без аргументу — це команда, яка знищить базу «за замовчуванням»;
+   такої поведінки немає.

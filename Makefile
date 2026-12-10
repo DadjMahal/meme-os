@@ -1,4 +1,4 @@
-.PHONY: doctor bus-reset ui-shots rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check retur demo demo-reset
+.PHONY: doctor bus-reset ui-shots rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return demo demo-reset db-backup db-restore
 
 # Registry row for this project (ports, domain): ~/projects/_workspace/registry.txt
 WEB_PORT ?= $(shell sed -n 's/^WEB_PORT=//p' .env 2>/dev/null || echo 1003)
@@ -116,3 +116,13 @@ demo: ## from a clean clone to a working demo (idempotent; safe to re-run)
 
 demo-reset: ## demo, but first throw the local database away (destructive: this is the reset button)
 	@bash scripts/demo.sh --reset
+
+# ---- I-036: local database backup and restore --------------------------------------------------------
+# A backup is a real custom-format archive written by pg_dump inside the postgres container, and the script
+# proves pg_restore can read it before it claims success. Dumps live outside git, in data/backups/.
+db-backup: ## dump the local database to data/backups/memeos-<utc>.dump (proves it is restorable)
+	@bash scripts/db-backup.sh
+
+db-restore: ## DESTRUCTIVE: replace the local database from a dump (make db-restore FILE=data/backups/...)
+	@test -n "$(FILE)" || (echo "usage: make db-restore FILE=data/backups/memeos-<utc>.dump"; exit 2)
+	@bash scripts/db-restore.sh "$(FILE)"

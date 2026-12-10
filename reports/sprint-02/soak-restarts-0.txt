@@ -1,0 +1,14 @@
+bus-consumer 0
+bus-relay 0
+horizon 0
+ingestor 0
+nats 0
+postgres 0
+pulse-rollup 0
+redis 0
+research-worker 0
+reverb 0
+scheduler 0
+sim-runner 0
+store-writer 0
+web 0

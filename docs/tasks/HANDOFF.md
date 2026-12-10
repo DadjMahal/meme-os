@@ -84,7 +84,7 @@
 | AN-041 | done | каталог 12 з 13: усі agent.* увімкнено, sim.calibration_check лишається off із записаною в каталозі причиною. Кожна з 12 задач має succeeded-запуск від власного тригера (soak: 12/12), включно з agent.performance_analyst, який раніше не міг стартувати взагалі: каталог оголошував sim.evt.v1.completed, а шина публікує sim.evt.v1.<run_id>.completed — EventTrigger тепер канонізує subject. CatalogEnabledTest 8/8, EventTriggerTest 6/6, повний PHP 288/2171 — reports/sprint-03/AN-041.log |
 | I-034 | not started | годинний прогін не виконано (через незакритий R-031 він не мав сенсу) |
 | I-035 | not started | `make demo` і `docs/OWNER-QUICKSTART.md` не зроблені |
-| I-036 | not started | `make db-backup` / `make db-restore` не зроблені |
+| I-036 | done | reports/sprint-03/I-036.log |
 
 ### Зміни поза репозиторієм (Sprint 02)
 

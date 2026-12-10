@@ -1,0 +1,20 @@
+[ui-smoke internal] base http://web:8000
+  logged in as analyst@memeos.local
+  palette: Ctrl K -> "market radar" -> /os/market-radar
+  200 dashboard        widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 market-radar     widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 wallets          widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 tokens           widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 fraud            widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 simulation-lab   widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 budget-lab       widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 strategy-lab     widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 ai-control       widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 analytics        widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 project-studio   widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 operations       widgets=0 mock=0 live=0 console=1 badRequests=0
+  200 progress         widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 kit              widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 token-dossier    widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 wallet-profile   widgets=0 mock=0 live=0 console=0 badRequests=0
+[ui-smoke internal] OK: 16 pages, 0 problem(s)

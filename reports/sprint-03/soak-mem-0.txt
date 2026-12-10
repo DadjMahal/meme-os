@@ -1,0 +1,14 @@
+bus-consumer 33.48MiB
+bus-relay 32.98MiB
+horizon 225.7MiB
+ingestor 4.781MiB
+nats 20.05MiB
+postgres 87.19MiB
+pulse-rollup 17.86MiB
+redis 5.797MiB
+research-worker 13.94MiB
+reverb 9.559MiB
+scheduler 58.66MiB
+sim-runner 10.14MiB
+store-writer 18.02MiB
+web 63.52MiB
