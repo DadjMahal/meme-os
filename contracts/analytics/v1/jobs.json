@@ -164,7 +164,7 @@
         }
       ],
       "phase": 5,
-      "enabled": false,
+      "enabled": true,
       "ai_task_key": "market.overview",
       "input_classification": "internal",
       "budget": {
@@ -184,7 +184,7 @@
         }
       ],
       "phase": 5,
-      "enabled": false,
+      "enabled": true,
       "ai_task_key": "wallet.research",
       "input_classification": "internal",
       "budget": {
@@ -209,7 +209,7 @@
         }
       ],
       "phase": 5,
-      "enabled": false,
+      "enabled": true,
       "ai_task_key": "token.dossier",
       "input_classification": "internal",
       "budget": {
@@ -230,7 +230,7 @@
         }
       ],
       "phase": 5,
-      "enabled": false,
+      "enabled": true,
       "ai_task_key": "fraud.explain",
       "input_classification": "internal",
       "budget": {
@@ -251,7 +251,7 @@
         }
       ],
       "phase": 5,
-      "enabled": false,
+      "enabled": true,
       "ai_task_key": "strategy.research",
       "input_classification": "confidential",
       "budget": {
@@ -272,7 +272,7 @@
         }
       ],
       "phase": 5,
-      "enabled": false,
+      "enabled": true,
       "ai_task_key": "performance.report",
       "input_classification": "confidential",
       "budget": {

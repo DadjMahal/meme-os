@@ -14,5 +14,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(DemoUsersSeeder::class);
+        // A-010 (ADR-0021): the AI catalog holds exactly one provider, and it has no key.
+        $this->call(AiCatalogSeeder::class);
     }
 }

@@ -72,6 +72,115 @@ final class AnalyticsController
         return response()->json(['data' => ['run_id' => $result['run_id']]], 202);
     }
 
+    /**
+     * GET /api/v1/analytics/budgets — AN-020.
+     *
+     * Every number here is read back from the same ledger the planner decides on (`analysis_runs`), so this screen can
+     * never disagree with the runs it summarizes. Caps come from the catalog, not from this file: a budget that is not
+     * in `jobs.json` has no cap and therefore reports `null`, not "0 remaining".
+     */
+    public function budgets(JobCatalog $catalog, ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $dayStart = intdiv(time(), 86400) * 86400;
+        $today = DB::table('analysis_runs')->where('claimed_at_s', '>=', $dayStart);
+
+        // Split by executor: a deterministic run is a cheap query, an agent run spends money, and the two caps are
+        // different things. Mixing them would make the agent budget look enormous because of the PHP jobs.
+        $agentJobs = array_keys(array_filter($catalog->all(), static fn (array $j): bool => $j['executor'] === 'ai_agent'));
+        $agentRuns = (int) (clone $today)->whereIn('job_key', $agentJobs)->count();
+        $deterministicRuns = (int) (clone $today)->whereNotIn('job_key', $agentJobs)->count();
+        $agentCostMicroUsd = (int) (clone $today)->whereIn('job_key', $agentJobs)->sum('cost_micro_usd');
+
+        // Only ENABLED agents can spend, so only their caps are summed. A disabled agent's declared budget is not a
+        // limit in force, and counting it would show a big allowance next to zero runs (the "cap 298, used 0" bug).
+        $agentRunCap = 0;
+        $agentCostCap = 0;
+        $enabledAgents = 0;
+        foreach ($agentJobs as $key) {
+            $job = $catalog->find($key);
+            if (($job['enabled'] ?? false) !== true) {
+                continue;
+            }
+            $enabledAgents++;
+            $budget = $job['budget'] ?? null;
+            if (is_array($budget) && $budget !== []) {
+                $agentRunCap += (int) $budget['max_runs_per_day'];
+                $agentCostCap += (int) $budget['max_cost_micro_usd_per_day'];
+            }
+        }
+
+        $failed24h = (int) DB::table('analysis_runs')->where('status', 'failed')->where('finished_at_s', '>=', time() - 86400)->count();
+        $paused = (int) DB::table('analysis_job_states')->where('paused', true)->count();
+        $rejected = (int) DB::table('analysis_runs')->where('status', 'rejected')->where('finished_at_s', '>=', $dayStart)->count();
+
+        $tiles = [
+            ['label' => 'Agent runs today', 'value' => (string) $agentRuns, 'unit' => null, 'state' => $agentRunCap > 0 && $agentRuns >= $agentRunCap ? 'warn' : 'ok', 'hint' => $agentRunCap > 0 ? 'cap ' . $agentRunCap : 'no agent job is enabled'],
+            ['label' => 'Agent cost today', 'value' => number_format($agentCostMicroUsd / 1_000_000, 2, '.', ''), 'unit' => 'USD', 'state' => 'ok', 'hint' => 'cap ' . number_format($agentCostCap / 1_000_000, 2, '.', '')],
+            ['label' => 'Deterministic runs today', 'value' => (string) $deterministicRuns, 'unit' => null, 'state' => 'ok', 'hint' => 'no cap: they cost no money'],
+            ['label' => 'Failed runs 24h', 'value' => (string) $failed24h, 'unit' => null, 'state' => $failed24h === 0 ? 'ok' : 'warn', 'hint' => null],
+            ['label' => 'Paused jobs', 'value' => (string) $paused, 'unit' => null, 'state' => $paused === 0 ? 'ok' : 'warn', 'hint' => 'operator pause'],
+            ['label' => 'Rejected AI outputs', 'value' => (string) $rejected, 'unit' => null, 'state' => $rejected === 0 ? 'ok' : 'warn', 'hint' => 'schema / grounding'],
+        ];
+
+        return ResourceResponse::make(
+            $registry,
+            'analytics.budgets',
+            ['tiles' => $tiles],
+            now(),
+            null,
+            'counted from analysis_runs, the same ledger the planner reads',
+        );
+    }
+
+    /**
+     * GET /api/v1/analytics/insights — AN-030.
+     *
+     * Insights are what analytics TELLS a person. Two things make this screen honest:
+     *   - `kind = ai_interpretation` rows are labelled with the provider/model that wrote them, and while the only
+     *     configured provider is `local-stub`, every such row carries the STUB badge (rule L: the reader must be able
+     *     to see that no real model answered).
+     *   - a row with `kind = derived_metric` is deterministic, so it says so and names no model at all.
+     * Nothing is computed here; a rejected run leaves a row whose text is the rejection reason, because "the agent
+     * tried and was discarded" is itself a fact worth showing.
+     */
+    public function insights(ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $stubProviders = DB::table('ai_providers')->where('type', 'local')->pluck('key')->all();
+
+        $items = [];
+        foreach (DB::table('insights')->orderByDesc('created_at')->limit(50)->get() as $row) {
+            $modelRef = $row->model_ref === null ? null : (string) $row->model_ref;
+            $providerKey = $modelRef === null ? null : explode('/', $modelRef)[0];
+            $isStub = $providerKey !== null && in_array($providerKey, $stubProviders, true);
+
+            $items[] = [
+                'title' => (string) $row->title,
+                'body' => $row->body === null ? null : (string) $row->body,
+                'tag' => (string) $row->job_key,
+                'severity' => (string) $row->severity,
+                'at' => (new \DateTimeImmutable((string) $row->created_at, new \DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
+                'kind' => (string) $row->kind,
+                'model_ref' => $modelRef,
+                // Rule L: the badge is decided by the provider type, not by a flag someone could forget to set.
+                'stub' => $isStub,
+                'badge' => $isStub ? 'STUB — не справжній AI' : null,
+            ];
+        }
+
+        return ResourceResponse::make(
+            $registry,
+            'analytics.insights',
+            ['items' => $items],
+            now(),
+            null,
+            $items === [] ? 'no agent has produced an insight yet' : 'ai_interpretation rows name the model that wrote them; STUB means no real model answered',
+        );
+    }
+
     /** POST /api/v1/analytics/jobs/{key}/pause|resume */
     public function pause(string $key, Request $request, JobCatalog $catalog, AuditLogger $audit): JsonResponse
     {

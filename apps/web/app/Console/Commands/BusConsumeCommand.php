@@ -196,11 +196,34 @@ final class BusConsumeCommand extends Command
 
         $outcome = app(InboxProcessor::class)->process($subject, $body, $reject, $apply, $deadLetter);
 
+        if ($outcome === InboxProcessor::APPLIED) {
+            // AN-003: an APPLIED event may be the ``interesting`` half of an analytics trigger. This runs after the
+            // inbox transaction committed, so a planner that fails here cannot roll back the applied event; and a
+            // hundred events in one debounce bucket lose the dedupe race to the first one and cost one extra pass.
+            $this->fireEventTriggers($subject);
+        }
+
         return match ($outcome) {
             InboxProcessor::APPLIED => $applied,
             InboxProcessor::DUPLICATE => 'duplicate_skipped',
             default => 'dlq:'.($reason ?? 'contract'),
         };
+    }
+
+    /** AN-003: hand the subject to the planner; a subject no job listens for is a no-op and logs nothing. */
+    private function fireEventTriggers(string $subject): void
+    {
+        try {
+            $reacted = app(\App\Domain\Analytics\EventTrigger::class)->fire($subject);
+            foreach ($reacted as $row) {
+                if ($row['run_id'] !== null) {
+                    $this->line(sprintf('  analytics %s <- %s (%s)', $row['job'], $subject, $row['decision']['reason'] ?? 'event'));
+                }
+            }
+        } catch (Throwable $e) {
+            // Analytics must never be able to fail the ingest path: the event is already committed.
+            Log::warning('bus.consume.event_trigger_failed', ['subject' => $subject, 'error' => $e->getMessage()]);
+        }
     }
 
     /** Heartbeats carry no envelope: an upsert of the newest value, never a dead letter. */

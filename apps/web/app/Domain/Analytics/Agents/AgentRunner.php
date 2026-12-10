@@ -19,7 +19,8 @@ use JsonException;
  *   - returns text about those facts; it cannot call tools, write to the DB or publish to the bus;
  *   - can produce an `insight` or a `proposal`. A proposal changes nothing until a human approves it.
  *
- * NOT RUN YET (no PHP in the lead's environment). Wiring into RunAnalysisJob = task AN-021.
+ * Wired into `RunAnalysisJob` by task AN-021: an `ai_agent` job builds its fact sheet from the database, runs one
+ * step here, and the result becomes an `insights` row (or a `rejected` run when the quality gate refuses it).
  */
 final class AgentRunner
 {
@@ -81,8 +82,9 @@ final class AgentRunner
                 'body' => $out['body'],
                 'facts' => array_intersect_key($facts, array_flip($out['cited_fact_ids'])),
             ],
-            // TODO(AN-021): AiResponse must expose provider/model of the candidate that answered; "unknown" is honest until then.
-            'model_ref' => 'unknown',
+            // AN-021: the reference names the candidate that actually answered, so a fallback cannot hide behind the
+            // primary's name. The landing rule for insights is built on this string (`provider/model`).
+            'model_ref' => $response->providerKey . '/' . $response->modelId,
         ];
     }
 }

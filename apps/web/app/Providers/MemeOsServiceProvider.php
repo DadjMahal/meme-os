@@ -5,7 +5,13 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\AI\Contracts\AdapterFactory;
+use App\Domain\AI\Contracts\RouteRepository;
 use App\Domain\AI\Contracts\SecretResolver;
+use App\Domain\AI\Contracts\UsageRecorder;
+use App\Domain\AI\Support\DatabaseAdapterFactory;
+use App\Domain\AI\Support\DatabaseRouteRepository;
+use App\Domain\AI\Support\DatabaseUsageRecorder;
 use App\Domain\AI\Support\EnvSecretResolver;
 use App\Domain\Analytics\JobCatalog;
 use App\Domain\Identity\Role;
@@ -56,6 +62,14 @@ final class MemeOsServiceProvider extends ServiceProvider
                 default => throw new RuntimeException('Unsupported MEMEOS_SECRET_RESOLVER.'),
             };
         });
+
+        // A-010: the AI plane had no bindings at all, so `TaskRouter` could not run one call. These three are the
+        // minimum: where a route comes from, which adapter answers it, and where the metadata goes.
+        $this->app->bind(RouteRepository::class, static fn () => new DatabaseRouteRepository());
+        $this->app->bind(UsageRecorder::class, static fn () => new DatabaseUsageRecorder());
+        $this->app->singleton(AdapterFactory::class, static fn ($app): AdapterFactory => new DatabaseAdapterFactory(
+            $app->make(SecretResolver::class),
+        ));
     }
 
     public function boot(): void

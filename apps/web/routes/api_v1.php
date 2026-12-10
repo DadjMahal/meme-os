@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 
 use App\Domain\Ui\ResourceRegistry;
+use App\Http\Controllers\Api\V1\AiController;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\OpsController;
@@ -62,6 +63,9 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
 
     // Analytics plane (ADR-0010)
     Route::get('/analytics/jobs', [AnalyticsController::class, 'jobs']);
+    Route::get('/analytics/budgets', [AnalyticsController::class, 'budgets']);
+    // AN-030: what analytics tells a person; STUB badge comes from the provider type.
+    Route::get('/analytics/insights', [AnalyticsController::class, 'insights']);
     Route::post('/analytics/jobs/{key}/run', [AnalyticsController::class, 'run'])->where('key', '[a-z_.]+');
     Route::post('/analytics/jobs/{key}/pause', [AnalyticsController::class, 'pause'])->where('key', '[a-z_.]+')->name('analytics.jobs.pause');
     Route::post('/analytics/jobs/{key}/resume', [AnalyticsController::class, 'pause'])->where('key', '[a-z_.]+')->name('analytics.jobs.resume');
@@ -76,9 +80,12 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/budget/return-chart', [BudgetController::class, 'returnChart']);
     Route::get('/budget/cost-breakdown', [BudgetController::class, 'costBreakdown']);
 
-    // Remaining mutation endpoints of the spec's minimal set - see docs/tasks/BACKLOG.md:
-    //   PUT  /ai/task-routes/{task_key}        A-004
-    //   POST /ai/providers/{id}/test           A-005
+    // Block A: the AI Control Center (A-003, A-004, A-005, A-006).
+    Route::get('/ai/models', [AiController::class, 'models']);
+    Route::get('/ai/task-routes', [AiController::class, 'taskRoutes']);
+    Route::put('/ai/task-routes/{task_key}', [AiController::class, 'updateRoute'])->where('task_key', '[a-z_.]+');
+    Route::post('/ai/providers/{provider}/test', [AiController::class, 'testProvider']);
+    Route::get('/ai/usage', [AiController::class, 'usage']);
 
     // ---- generated: dummy-data routes for every resource that is still `mock` in the registry ----
     foreach (app(ResourceRegistry::class)->mockResources() as $key => $resource) {
@@ -95,6 +102,8 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/tokens/{token}/subscores', [IntelligenceController::class, 'tokenSubscores']);
     Route::get('/tokens/{token}/timeline', [IntelligenceController::class, 'tokenTimeline']);
     Route::get('/fraud/clusters', [IntelligenceController::class, 'fraudClusters']);
+    // AN-031: cases are alerts tied to a cluster the clusters table still holds.
+    Route::get('/fraud/cases', [IntelligenceController::class, 'fraudCases']);
     Route::get('/market/candidates', [IntelligenceController::class, 'candidates']);
     Route::get('/risk/alerts', [IntelligenceController::class, 'riskAlerts']);
 

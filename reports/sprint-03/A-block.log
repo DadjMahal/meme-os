@@ -1,0 +1,141 @@
+# Block A — AI Control Center й агенти (A-010, A-003, A-004, A-005, A-006, AN-020, AN-003, AN-021, AN-030, AN-031, AN-041)
+
+Дата: 2026-12-10T14:16:56Z
+
+## Що зроблено
+
+### A-010 — провайдер `local-stub` (ADR-0021)
+Нові файли:
+- `apps/web/app/Domain/AI/Adapters/LocalStubAdapter.php` — детермінований, без мережі;
+  `PROVIDER_KEY=local-stub`, `MODEL_ID=stub-1`. Будує відповідь із fact-sheet останнього
+  user-повідомлення, цитує справжні fact id і копіює їхні значення дослівно; title завжди
+  починається з `STUB —`.
+- `apps/web/app/Domain/AI/Support/DatabaseAdapterFactory.php` — мапа type→adapter;
+  невідомий type = `NotConfigured`, а не тихий фолбек у stub.
+- `DatabaseRouteRepository.php` — route + model + provider, усі три мають бути enabled.
+- `DatabaseUsageRecorder.php` — пише `ai_requests` лише метаданими (spec 13.2),
+  `cost_usd = null` для безкоштовного stub.
+- `MemeOsServiceProvider` — додано відсутні біндинги `RouteRepository`, `UsageRecorder`,
+  `AdapterFactory` (до цього `TaskRouter` не міг виконати жодного виклику).
+- `database/seeders/AiCatalogSeeder.php` — єдиний провайдер `local-stub`, `secret_ref = null`,
+  `type = local`; шість маршрутів = рівно `ai_task_key` агентських задач каталогу.
+  Підключений у `DatabaseSeeder`.
+
+### A-003 / A-004 / A-005 / A-006 — AI Control Center
+`apps/web/app/Http/Controllers/Api/V1/AiController.php`:
+- `GET /api/v1/ai/models` — `secret_ref` ніколи не друкується, лише `key: none|configured`;
+- `GET /api/v1/ai/task-routes`, `PUT /api/v1/ai/task-routes/{task_key}` (`ai.manage`, audit
+  `ai.task_route_changed` у тій самій транзакції);
+- `POST /api/v1/ai/providers/{provider}/test` — справжній `chat` через адаптер, оновлює
+  `health_state`/`health_checked_at`, пише audit `ai.provider_tested`;
+- `GET /api/v1/ai/usage` — нулі з журналу, коли запитів немає; `cost_usd` лишається `null`,
+  доки немає жодного запиту з ціною (`sum()` над порожньою множиною = 0, тому явний guard).
+
+Реєстр: `ai.models`, `ai.task_routes`, `ai.usage` → `live`.
+
+### AN-020 — `analytics.budgets`
+`AnalyticsController::budgets()`: ліміти підсумовуються **лише з увімкнених** агентських задач
+каталогу (вимкнена задача не може витрачати), пробіг/вартість/провали/паузи/відхилення —
+усе з `analysis_runs` і `analysis_job_states`, тобто з того самого журналу, який читає планувальник.
+
+### AN-021 — `AgentRunner` підключено до `RunAnalysisJob`
+- `AiResponse` уже ніс provider/model; `AgentRunner` тепер повертає
+  `model_ref = providerKey . "/" . modelId` замість `"unknown"`.
+- Новий `apps/web/app/Domain/Analytics/Agents/FactSheet.php` — fact sheet per job key
+  (`wallets.*`, `tokens.*`, `fraud.*`, `sim.*`, `strategies.*`, `market.*`); агент бачить лише
+  свої факти, чужих не отримує.
+- `RunAnalysisJob` `case "ai_agent"`: будує факти, виконує крок, пише `insights` рядок
+  (`ai_interpretation`, справжній `model_ref`), завершує run `succeeded`; відмова контролю
+  якості = `rejected` + insight із причиною; недоступний AI = `failed` з `ai_unavailable`,
+  детермінована частина системи не ламається (spec 18.1).
+
+### AN-030 — `analytics.insights`
+`AnalyticsController::insights()`: `ai_interpretation` показує `model_ref`, `stub` (bool) і
+бейдж `STUB — не справжній AI`; бейдж виводиться **з типу провайдера**, а не з прапорця, який
+хтось може забути виставити. `derived_metric` не називає моделі взагалі.
+
+### AN-031 — `fraud.cases`
+`IntelligenceController::fraudCases()`: JOIN `an_alerts`↔`an_clusters` за
+`subject_type = cluster`; кейс без живого кластера не показується (інакше це звинувачення,
+яке неможливо перевірити); tag рендериться так само, як у `fraud.clusters`.
+
+### AN-003 — тригери `event`
+Новий `apps/web/app/Domain/Analytics/EventTrigger.php` + виклик у `BusConsumeCommand` після
+`InboxProcessor::APPLIED`. Дебаунс не окремий таймер: `RunPlanner` згортає `now` у
+`floor(now/debounce_s)*debounce_s` і кладе цей бакет у `dedupe_key`, тому друга подія вікна
+програє гонку за claim. Виклик обгорнутий у try/catch — аналітика не може зірвати вже
+закомічену подію й не зняти ack.
+
+### AN-041 — каталог 12 з 13
+`contracts/analytics/v1/jobs.json`: усі шість `agent.*` увімкнено, вимкненою лишилась одна
+`sim.calibration_check` (їй потрібні справжні котирування виконання).
+
+## Приймання
+
+### Тести (docker compose exec -T web php artisan test)
+
+```
+A-010/A-003/A-004/A-005/A-006/AnalyticsLiveResources/AgentJob/EventTrigger:
+  Tests: 27 passed (98 assertions)   Duration: 5.84s
+    PASS Tests\Feature\Ai\AiControlTest                 (11)
+    PASS Tests\Feature\Analytics\AgentJobTest           (4)
+    PASS Tests\Feature\Analytics\AnalyticsLiveResourcesTest (8)
+    PASS Tests\Feature\Analytics\EventTriggerTest       (4)
+
+Повний PHP: docker compose exec -T web php artisan test
+  Tests: 275 passed (2117 assertions)  Duration: 13.6s
+```
+
+### AN-003 — приймальний тест «100 подій -> один запуск»
+
+`EventTriggerTest::test_a_hundred_events_in_one_window_start_exactly_one_run` проганяє
+100 викликів `fire(market.events.v1.swap, now)` у межах одного 300-секундного бакета і
+перевіряє `analysis_runs = 1` для `wallet.score_recompute`. Другий тест доводить, що сусідній
+бакет дає другий запуск (різні `dedupe_key`), третій — що сторонній subject не запускає
+нічого, четвертий — що пауза не пробивається подією.
+
+### UI (vue-tsc + знімки)
+
+```
+docker compose --profile tools run --rm -T node-tools sh -c "npx vue-tsc --noEmit"
+  -> без помилок
+
+docker compose --profile tools run --rm -T \
+  -e BASE_URL=https://memeos.local screenshots node scripts/os-shots.mjs
+  shot /os/ai-control  -> ai-control.png  (live 3, mock 0), console errors: 0
+  shot /os/analytics   -> analytics.png   (live 4, mock 0), console errors: 0
+  shot /os/fraud       -> fraud.png       (live 2, mock 0), console errors: 0
+  усі 16 маршрутів: console errors: 0
+```
+
+`/os/ai-control` показує 3/3 LIVE (Usage today, Models, Task routes),
+`/os/analytics` — 4/4 LIVE, `/os/fraud` — 2/2 LIVE. Знімки перезаписані у
+`reports/sprint-03/screens/`.
+
+### Реєстр
+
+`contracts/ui/v1/resources.json`: `ai.models`, `ai.task_routes`, `ai.usage`,
+`analytics.budgets`, `analytics.insights`, `fraud.cases` -> `live`.
+Разом **35 з 39** ресурсів `live` (було 29).
+
+
+## Рішення, ухвалені без ліда
+
+1. **Ціна stub-а — `null`, а не 0.** Безкоштовний провайдер не має ціни; `0.000000` у журналі
+   виглядало б як виміряна цифра. Тому `ai_requests.cost_usd` лишається `NULL`, а тайл
+   «Cost today» показує `unknown`, доки не зявиться хоч один запит із ціною.
+2. **Бейдж STUB виводиться з типу провайдера, а не з прапорця.** Прапорець можна забути
+   виставити; `ai_providers.type = local` — це факт про конфігурацію.
+3. **Ліміти агентів підсумовуються лише з увімкнених задач.** Вимкнена задача не може
+   витрачати, і показувати її бюджет поруч із нулем пробігу було б оманою.
+4. **Провал AI не валить пайплайн.** `RunAnalysisJob` ловить `AiProviderException` і завершує
+   run як `failed` з `ai_unavailable`; детермінована аналітика продовжує працювати (spec 18.1).
+5. **Кейс без живого кластера не показується.** `fraud.cases` робить JOIN з `an_clusters`;
+   алерт, чий кластер перераховано, зникає зі списку — інакше це звинувачення без доказу.
+
+## Відкрите
+
+* `sim.calibration_check` лишається вимкненою: їй потрібні справжні котирування виконання
+  (ADR-0013), а синтетичний ринок їх не дає. Це 13-та задача каталогу і єдина вимкнена.
+* `ai_requests.prompt_version` існує в схемі, але заповнювати його нема чим, доки промпти не
+  версіоновані. Записано як борг, не як «зроблено».

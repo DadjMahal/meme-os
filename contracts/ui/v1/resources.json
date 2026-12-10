@@ -458,7 +458,7 @@
       "path": "/fraud/cases",
       "widget": "list",
       "kind": "ai_interpretation",
-      "status": "mock",
+      "status": "live",
       "phase": 5,
       "task": "AN-031",
       "fixture": "fraud.cases.json"
@@ -539,7 +539,7 @@
       "path": "/ai/models",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 5,
       "task": "A-003",
       "fixture": "ai.models.json"
@@ -548,7 +548,7 @@
       "path": "/ai/task-routes",
       "widget": "table",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 5,
       "task": "A-004",
       "fixture": "ai.task_routes.json"
@@ -557,7 +557,7 @@
       "path": "/ai/usage",
       "widget": "stat_tiles",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 5,
       "task": "A-006",
       "fixture": "ai.usage.json"
@@ -620,7 +620,7 @@
       "path": "/analytics/insights",
       "widget": "list",
       "kind": "ai_interpretation",
-      "status": "mock",
+      "status": "live",
       "phase": 5,
       "task": "AN-030",
       "fixture": "analytics.insights.json"
@@ -629,7 +629,7 @@
       "path": "/analytics/budgets",
       "widget": "stat_tiles",
       "kind": "system",
-      "status": "mock",
+      "status": "live",
       "phase": 5,
       "task": "AN-020",
       "fixture": "analytics.budgets.json"

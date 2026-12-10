@@ -305,6 +305,53 @@ final class IntelligenceController
         return ResourceResponse::make($registry, 'candidates.new', $data, $this->computedAt('token'), null, 'baseline-v0', $this->origin());
     }
 
+    /**
+     * fraud.cases — AN-031.
+     *
+     * A case is an `an_alerts` row whose subject is a cluster: the alert is the evidence that fired the rule, and the
+     * case is the human-facing story around it. The rule the task sets is that every case references a cluster that
+     * exists in `fraud.clusters`, so the query joins `an_clusters` and drops alerts whose cluster has since been
+     * recomputed away — a case with no cluster behind it would be an accusation nobody can check.
+     */
+    public function fraudCases(ResourceRegistry $registry): JsonResponse
+    {
+        Gate::authorize('simulations.view');
+
+        $items = [];
+        $rows = DB::table('an_alerts as a')
+            ->join('an_clusters as c', 'c.cluster_key', '=', 'a.subject_id')
+            ->where('a.subject_type', 'cluster')
+            ->orderByDesc('a.fired_at')
+            ->select(['a.title', 'a.body', 'a.severity', 'a.fired_at', 'a.facts', 'c.cluster_key', 'c.signal', 'c.wallets_count'])
+            ->limit(50)
+            ->get();
+
+        foreach ($rows as $row) {
+            $items[] = [
+                // The cluster id is in the title so a reader can find it in the clusters table; the case body never
+                // states a conclusion, only the hypothesis the numbers support (spec 14.2).
+                'title' => 'cluster:' . $row->cluster_key . ' — ' . (string) $row->title,
+                'body' => $row->body === null ? null : (string) $row->body,
+                // Same rendering as fraud.clusters so the tag matches the cluster table a reader clicks through to.
+                'tag' => str_replace('_', ' ', (string) $row->signal),
+                'severity' => (string) $row->severity,
+                'at' => (new DateTimeImmutable((string) $row->fired_at, new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s\Z'),
+                'cluster_id' => (string) $row->cluster_key,
+                'wallets' => (string) $row->wallets_count,
+            ];
+        }
+
+        return ResourceResponse::make(
+            $registry,
+            'fraud.cases',
+            ['items' => $items],
+            $this->computedAt('alert'),
+            null,
+            $items === [] ? 'no cluster has fired a rule yet' : 'each case references a cluster from fraud.clusters; a hypothesis, not a verdict',
+            $this->origin(),
+        );
+    }
+
     /** risk.alerts — D-031. */
     public function riskAlerts(ResourceRegistry $registry): JsonResponse
     {
