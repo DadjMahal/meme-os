@@ -1,0 +1,58 @@
+# R-030 — full sim-runner mode: rows in `paper_orders` / `paper_fills`, `progress` events
+
+Date: 2026-12-10 (sprint 03)
+
+## What was built
+
+- `services/rust/crates/sim-runner/src/store.rs` — the write side of a run. It is the only place that touches
+  PostgreSQL, and it is written so that writing one run twice changes nothing:
+  `insert … on conflict (run_id, order_seq) do nothing` for orders, `on conflict (order_id) do nothing` for
+  fills, and the fill insert selects its `order_id` from the order row so a redelivered command finds the
+  existing parent instead of creating a second one.
+- `command::execute_full` returns the `Outgoing` terminal event **and** the `RunResult` behind it;
+  `command::progress` builds a schema-shaped `progress` event whose idempotency key carries `events_done`.
+- `serve::persist` writes the rows, reads the counts back, and refuses to publish `completed` when the table
+  counts differ from the engine's — so the numbers in the event are always the numbers in the database.
+  A database failure naks the command (the replay is deterministic, the inserts are idempotent).
+- `docker-compose.yml`: `DATABASE_URL` for `sim-runner` (role `memeos_sim`, ADR-0019 — it may insert and update
+  `paper_orders`/`paper_fills` and nothing else).
+- `sim-core` was **not modified**: its only change in this branch is the unrelated S-030 dataset hash plumbing,
+  which lives in `command.rs`.
+
+## Acceptance
+
+| Requirement | Evidence |
+|---|---|
+| rows in the DB equal the counts in the `completed` event | run `2659f0fc-43be-49ba-b505-85a5883a557d`: event `orders_total = 352`, `counters {filled: 89, rejected: 263}`; `paper_orders = 352`, `paper_fills = 352` |
+| a redelivered command does not duplicate rows | the same command was published again under a fresh `Nats-Msg-Id`; sim-runner logged `stored 352 orders / 352 fills` and the totals stayed **352 / 352** |
+| `sim-core` unchanged | `git status` after the task touches only `sim-runner/*` and `docker-compose.yml` |
+| `progress` event | before the engine ran, the run sat at `status = running` with `summary = {"progress": {"events_done": 0, "events_total": 3038}}` — the event reached Laravel through the inbox, was applied, and was acked |
+
+Certificate of the exact numbers (psql, after the redelivery):
+
+```
+select summary::text from simulation_runs where id='2659f0fc-…';
+{"counters": {"filled": 89, "rejected": 263}, "events_total": 3038, "orders_total": 352,
+ "open_positions": 0, "final_cash_quote": "10485626322"}
+select count(*) from paper_orders where run_id='2659f0fc-…';  -- 352
+select count(*) from paper_fills f join paper_orders o on o.id=f.order_id
+  where o.run_id='2659f0fc-…';                                 -- 352
+```
+
+## Tests
+
+- Rust `cargo test -p sim-runner`: **11/11** (5 new in `store.rs`: epoch, a known instant, microseconds, a leap
+  day, and the status/side name mapping the table comment prescribes).
+- PHP: **224 tests / 1923 assertions**, green.
+
+## Notes and limits
+
+- `progress` is honest, not decorative: a deterministic single-pass engine cannot report progress while it
+  runs, so it reports the *size of the work* once the dataset is loaded (`events_done = 0`,
+  `events_total = n`) and the final numbers in `completed`. A fake per-event counter would be worse.
+- `order_seq` is stored 1-based; the engine's `order_seq` is 0-based. The mapping is in `write_run` and the
+  acceptance numbers were taken through it.
+- The probe scripts used to start and to re-publish the run (`apps/web/r030-probe.php`, `r030-replay.php`) were
+  deleted before the commit; the commands they ran are in this log.
+- The dataset used for the acceptance run is the S-030 snapshot `62868c93…` (3 038 events), which is why the run
+  is reproducible and the second delivery answers identically.

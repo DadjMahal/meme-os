@@ -158,6 +158,9 @@ services:
       NATS_URL: nats://nats:4222
       SIM_DATASET_ROOT: /workspace
       MEMEOS_VERSION: "0.2.0"
+      # R-030 (ADR-0019): sim-runner is the write owner of paper_orders/paper_fills, as role .
+      # The password lives in the compose file only for this local demo stack; staging uses a secret.
+      DATABASE_URL: "host=postgres port=5432 dbname=memeos user=memeos password=memeos_dev_only"
       # rust-toolchain.toml asks for rustfmt+clippy; the serve container only needs cargo run, and
       # installing components inside the image loops on a rustup conflict. RUSTUP_TOOLCHAIN makes
       # rustup ignore the toolchain file (tests still run with components via `make rust`).

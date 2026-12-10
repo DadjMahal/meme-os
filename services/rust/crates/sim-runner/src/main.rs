@@ -10,6 +10,7 @@
 
 mod command;
 mod serve;
+mod store;
 
 use std::io::BufRead;
 use std::process::ExitCode;

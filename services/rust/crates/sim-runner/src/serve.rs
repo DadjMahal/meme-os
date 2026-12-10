@@ -133,22 +133,69 @@ async fn handle(bus: &Bus, dataset_root: &str, msg: Delivery) {
 
             // The engine is synchronous and CPU-bound: keep it off the async threads, and keep
             // telling JetStream the delivery is alive while it runs.
+            //
+            // R-030: the engine reports the size of the work once it has loaded the dataset; that
+            // number travels back over a channel so this task can publish it as a `progress` event.
             let worker_job = job.clone();
             let root = dataset_root.to_string();
+            let (loaded_tx, mut loaded_rx) = tokio::sync::mpsc::channel::<u64>(1);
             let mut task = tokio::task::spawn_blocking(move || {
-                command::execute(&worker_job, &root, meme_bus::now_us())
+                let mut on_loaded = |total: u64| {
+                    let _ = loaded_tx.blocking_send(total);
+                };
+                command::execute_full(&worker_job, &root, meme_bus::now_us(), &mut on_loaded)
             });
             let mut tick = tokio::time::interval(PROGRESS_EVERY);
             tick.tick().await; // the first tick fires immediately
+            let mut total: Option<u64> = None;
             let outcome = loop {
                 tokio::select! {
                     res = &mut task => break res,
+                    Some(events_total) = loaded_rx.recv(), if total.is_none() => {
+                        total = Some(events_total);
+                        let ev = command::progress(&job, 0, events_total, meme_bus::now_us());
+                        if let Err(e) = bus.publish(&ev.subject, &ev.msg_id, &ev.body).await {
+                            // A lost progress event is not a correctness problem: `completed` carries
+                            // the same totals. Keep the run going and say so in the log.
+                            eprintln!("sim-runner: progress event not stored ({})", e);
+                        }
+                    }
                     _ = tick.tick() => meme_bus::in_progress(&msg).await,
                 }
             };
 
+            // Drain a `progress` that raced with the engine finishing.
+            if total.is_none() {
+                if let Ok(events_total) = loaded_rx.try_recv() {
+                    total = Some(events_total);
+                    let ev = command::progress(&job, 0, events_total, meme_bus::now_us());
+                    let _ = bus.publish(&ev.subject, &ev.msg_id, &ev.body).await;
+                }
+            }
+
             let terminal = match outcome {
-                Ok(event) => event,
+                Ok((event, Some(result))) => {
+                    // R-030: rows first, event second. If the database refuses the rows the command is
+                    // not acked: it comes back, the replay is deterministic, and the inserts are
+                    // idempotent, so a second attempt cannot duplicate anything.
+                    match persist(&job, &result).await {
+                        Ok(written) => {
+                            eprintln!(
+                                "sim-runner: run {} stored {} orders / {} fills",
+                                job.run_id(),
+                                written.orders,
+                                written.fills
+                            );
+                            event
+                        }
+                        Err(e) => {
+                            eprintln!("sim-runner: rows for run {} not stored ({}), command returns", job.run_id(), e);
+                            meme_bus::nak(&msg, RETRY_LATER).await;
+                            return;
+                        }
+                    }
+                }
+                Ok((event, None)) => event,
                 Err(e) => command::failed(
                     &job,
                     command::ENGINE_PANIC,
@@ -165,6 +212,28 @@ async fn handle(bus: &Bus, dataset_root: &str, msg: Delivery) {
             finish(bus, &msg, &terminal).await;
         }
     }
+}
+
+/// R-030: write this run's `paper_orders` and `paper_fills`, then read the row counts back.
+async fn persist(
+    job: &command::Job,
+    result: &sim_core::replay::RunResult,
+) -> Result<crate::store::Written, String> {
+    let client = crate::store::connect().await?;
+    crate::store::write_run(&client, job.run_id(), result).await?;
+    let counted = crate::store::count_rows(&client, job.run_id()).await?;
+
+    // The `completed` event must be able to state the same numbers the tables hold.
+    if counted.orders != result.orders.len() as i64 {
+        return Err(format!(
+            "run {}: {} orders in the engine, {} rows in paper_orders",
+            job.run_id(),
+            result.orders.len(),
+            counted.orders
+        ));
+    }
+
+    Ok(counted)
 }
 
 /// Publish the last event of a command and only then acknowledge the command.

@@ -12,4 +12,5 @@ hex = "0.4"
 meme-contracts.workspace = true
 sim-core.workspace = true
 meme-bus = { path = "../meme-bus" }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "signal", "sync"] }
+tokio-postgres = "0.7"

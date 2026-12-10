@@ -127,9 +127,61 @@ pub fn admit(raw: &[u8], now_us: i64) -> Admit {
 /// `msg_id`, so a redelivered command repeats the work without duplicating the effect.
 /// Always returns exactly one terminal event: `completed` or `failed`.
 pub fn execute(job: &Job, dataset_root: &str, now_us: i64) -> Outgoing {
-    match run(job, dataset_root) {
-        Ok(payload) => event(job, "completed", payload, now_us),
-        Err((code, message)) => failed(job, code, &message, now_us),
+    execute_full(job, dataset_root, now_us, &mut |_| {}).0
+}
+
+/// R-030: the terminal event **and** the result behind it. The caller persists the result
+/// (`paper_orders`/`paper_fills`, ADR-0019) and publishes the event only after the rows are in place,
+/// so the counts in `completed` are the counts in the database.
+///
+/// `on_loaded` is called once, with the number of events the dataset holds, after the file is read.
+pub fn execute_full(
+    job: &Job,
+    dataset_root: &str,
+    now_us: i64,
+    on_loaded: &mut dyn FnMut(u64),
+) -> (Outgoing, Option<sim_core::replay::RunResult>) {
+    match run(job, dataset_root, on_loaded) {
+        Ok((payload, result)) => (event(job, "completed", payload, now_us), Some(result)),
+        Err((code, message)) => (failed(job, code, &message, now_us), None),
+    }
+}
+
+/// A `progress` event: the idempotency key carries `events_done`, as the schema prescribes.
+pub fn progress(job: &Job, events_done: u64, events_total: u64, now_us: i64) -> Outgoing {
+    let run_id = job.run_id();
+    let msg_id = format!("sim-evt:{}:progress:{}", run_id, events_done);
+    let subject = format!("sim.evt.v1.{}.progress", run_id);
+    let body = serde_json::json!({
+        "message_id": next_message_id(now_us),
+        "message_type": subject,
+        "schema_version": 1,
+        "correlation_id": job.envelope.correlation_id,
+        "causation_id": job.envelope.message_id,
+        "idempotency_key": msg_id,
+        "deadline_us": null,
+        "produced_at_us": now_us,
+        "producer": "sim-runner",
+        "audit": { "actor_id": null, "actor_role": null, "request_id": job.envelope.correlation_id },
+        "payload": EventPayload {
+            run_id: run_id.to_string(),
+            status: "progress".to_string(),
+            engine_version: None,
+            fill_model_version: None,
+            config_fingerprint: None,
+            result_hash: None,
+            summary: None,
+            progress: Some(serde_json::json!({
+                "events_done": events_done,
+                "events_total": events_total
+            })),
+            error: None,
+        }
+    });
+    Outgoing {
+        subject,
+        msg_id,
+        body: serde_json::to_vec(&body).unwrap_or_default(),
     }
 }
 
@@ -152,7 +204,11 @@ pub fn failed(job: &Job, code: &str, message: &str, now_us: i64) -> Outgoing {
     )
 }
 
-fn run(job: &Job, dataset_root: &str) -> Result<EventPayload, (&'static str, String)> {
+fn run(
+    job: &Job,
+    dataset_root: &str,
+    on_loaded: &mut dyn FnMut(u64),
+) -> Result<(EventPayload, sim_core::replay::RunResult), (&'static str, String)> {
     let command = &job.envelope.payload;
 
     // 1. dataset, only inside the allowed roots.
@@ -194,6 +250,10 @@ fn run(job: &Job, dataset_root: &str) -> Result<EventPayload, (&'static str, Str
 
     let events = load_events(&path).map_err(|e| ("dataset_not_found", e))?;
 
+    // R-030: the only progress a deterministic single-pass engine can honestly report is the size of
+    // the work it just took on. The caller publishes it as a `progress` event.
+    on_loaded(events.len() as u64);
+
     // 3. the engine.
     let mut strategy = build_strategy(&cfg.strategy);
     let result = run_replay(&events, strategy.as_mut(), &cfg);
@@ -211,7 +271,7 @@ fn run(job: &Job, dataset_root: &str) -> Result<EventPayload, (&'static str, Str
         "open_positions": result.positions.len()
     });
 
-    Ok(EventPayload {
+    let payload = EventPayload {
         run_id: command.run_id.clone(),
         status: "completed".to_string(),
         engine_version: Some(result.engine_version.clone()),
@@ -221,7 +281,9 @@ fn run(job: &Job, dataset_root: &str) -> Result<EventPayload, (&'static str, Str
         summary: Some(summary),
         progress: None,
         error: None,
-    })
+    };
+
+    Ok((payload, result))
 }
 
 fn event(job: &Job, status: &str, payload: EventPayload, now_us: i64) -> Outgoing {
