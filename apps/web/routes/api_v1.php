@@ -7,6 +7,7 @@ use App\Domain\Ui\ResourceRegistry;
 use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\OpsController;
 use App\Http\Controllers\Api\V1\SimulationController;
+use App\Http\Controllers\Api\V1\MarketController;
 use App\Http\Controllers\Api\V1\SystemController;
 use App\Http\Controllers\Api\V1\SystemHealthController;
 use App\Http\Controllers\Api\V1\UiResourceController;
@@ -37,6 +38,8 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
 
     // W-006: heartbeats -> live system screens.
     Route::get('/system/pulse', [SystemController::class, 'pulse']);
+    // D-010: the market feed's own pulse, read from market_events.
+    Route::get('/market/pulse', [MarketController::class, 'pulse']);
     Route::get('/system/services', [SystemController::class, 'services']);
 
     // AN-002 / W-007 / W-008: live analytics, audit and operations screens.

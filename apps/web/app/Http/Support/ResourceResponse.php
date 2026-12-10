@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
 final class ResourceResponse
 {
     /** @param array<string,mixed> $data shape of the resource's widget, see contracts/ui/v1/WIDGETS.md */
-    public static function make(ResourceRegistry $registry, string $key, array $data, ?DateTimeInterface $asOf, ?float $confidence = null, ?string $notes = null): JsonResponse
+    public static function make(ResourceRegistry $registry, string $key, array $data, ?DateTimeInterface $asOf, ?float $confidence = null, ?string $notes = null, ?string $origin = null): JsonResponse
     {
         $res = $registry->resource($key) ?? abort(500, "UI resource {$key} is not in the registry");
 
@@ -30,7 +30,7 @@ final class ResourceResponse
                 'as_of' => $asOf?->format('Y-m-d\TH:i:s\Z'),
                 'confidence' => $confidence,
                 'notes' => $notes,
-                'origin' => self::origin($data, (string) $res['status']),
+                'origin' => $origin ?? self::origin($data, (string) $res['status']),
             ],
         ]);
     }

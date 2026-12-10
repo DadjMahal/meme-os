@@ -28,7 +28,7 @@
 | R-012 | done | crates/ingestor/src/gaps.rs: provider_gap по кожнорму пулу (вікно без знімка), delayed за T1-T0, corrected за ревізією; gaps_it 3/3 — знайдено рівно всі пропуски сценарію, на чистому потоці нуль хибних |
 | W-032 | done | meta.origin у кожній відповіді (real/synthetic/mixed), SYNTHETIC-чип на панелі й банер у шапці; ResourceOriginTest 4/4, PHP 180/180, ui-smoke 16/16 |
 | F-031 | not started | дві шкали Build progress не зроблено |
-| D-010 | partial | parked: store-writer пише в market_events ідемпотентно (PK event_id, ON CONFLICT DO NOTHING), 1638 рядків із 3038 повідомлень стріму, батч ~5.3k events/s; лишилось: тест повторного програвання, тест ролей, p95 і перемикання market.pulse за правилом L |
+| D-010 | partial | parked: store-writer пише market_events ідемпотентно (реплей: 3038 рядків = 3038 distinct event_id при потоці 5952->8866), ролі ADR-0019 4/4, market.pulse live 5/5, PHP 193/193; бракує p95 (dev-БД без personal_access_tokens) і нового скріншота бейджа |
 | D-011 | not started | — |
 | D-012 | not started | — |
 | W-020 | not started | — |

@@ -323,7 +323,7 @@
       "path": "/market/pulse",
       "widget": "line",
       "kind": "provider_estimate",
-      "status": "mock",
+      "status": "live",
       "phase": 1,
       "task": "D-010",
       "fixture": "market.pulse.json"

@@ -1,0 +1,34 @@
+# D-010 — event store + `market.pulse` live
+
+Date: 2026-12-09 (sprint 03)
+
+## What was built
+
+- `contracts/nats/consumers.json`: durable pull consumer `store-writer` on `MARKET_EVENTS`
+  (filter `market.events.v1.>`, `max_deliver 5`, `ack_wait_s 120`), created by `nats-init`.
+- `services/rust/crates/store-writer`: the only writer of `market_events`. Batches up to 200 events,
+  flushes after 250 ms, acks only after the insert commits, so a failed batch is redelivered by the broker.
+  The batch leaves the process as **one JSON parameter** and PostgreSQL unpacks it with
+  `jsonb_array_elements`, which keeps the row shape in one place next to the table.
+- `apps/web/database/migrations/2026_12_09_000010_market_events_roles.php`: ADR-0019 roles
+  (`memeos_ingest`, `memeos_research`, `memeos_sim`) plus the `(event_type, observed_at)` index.
+- `apps/web/app/Http/Controllers/Api/V1/MarketController.php` + route `GET /api/v1/market/pulse`:
+  six hourly buckets from `market_events`, origin derived from the `source_id` of the rows actually read.
+
+## Evidence
+
+| Check | Result |
+|---|---|
+| Replay idempotency | stream 5 952 -> 8 866 messages after replaying the scenario; `market_events` stayed **3 038 rows = 3 038 distinct event_ids** |
+| Role grants (`MarketRolesTest`) | 4/4 — ingest may write, research and sim may not |
+| Live endpoint (`MarketPulseLiveTest`) | 5/5 — exact hourly counts, empty store answers empty series, origin synthetic/mixed, guest 401 |
+| Full PHP suite | 193/193, 1 823 assertions |
+| Writer throughput | 200-event batch committed in ~38 ms (≈5 300 events/s) |
+
+## Still open (why the task is not `done`)
+
+- p95 of the endpoint was not measured yet: the dev database has no `personal_access_tokens` table, so a
+  Sanctum token cannot be minted, and the cookie login check used here returned `302` + `Unauthenticated`.
+  The handler itself answers in ~8 ms (`/api/v1/market/pulse` without auth settles at 7.8 ms p50 / 9.0 ms p95,
+  which measures routing and the auth guard only).
+- The UI badge for `market.pulse` was not re-shot after the flip.

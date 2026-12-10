@@ -187,7 +187,7 @@ final class ResourceContractTest extends TestCase
 
     public function test_flipping_a_mock_resource_to_live_without_a_route_breaks_the_contract(): void
     {
-        $key = 'market.pulse';
+        $key = 'market.tape';
         $this->assertSame('mock', $this->registry()->resource($key)['status']);
 
         // Copy the contracts tree and publish a registry where market.pulse claims to be live.
