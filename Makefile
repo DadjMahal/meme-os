@@ -1,4 +1,4 @@
-.PHONY: doctor bus-reset ui-shots rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check return
+.PHONY: doctor bus-reset ui-shots rust-it init up down check verify test-research test-rust test-web test-js guardrails seed sim-sample fmt bootstrap-web app ui-preview fixtures tick-dry screenshots ui-smoke ui-smoke-edge edge-check retur demo demo-reset
 
 # Registry row for this project (ports, domain): ~/projects/_workspace/registry.txt
 WEB_PORT ?= $(shell sed -n 's/^WEB_PORT=//p' .env 2>/dev/null || echo 1003)
@@ -106,3 +106,13 @@ return: ## archive for the lead: make return ID=S01
 	python3 scripts/patchkit.py return --id $(ID)
 
 check: test-research test-rust test-web ## the gate every PR must pass locally
+
+# ---- I-035: one command from a clean clone to a working demo -----------------------------------------
+# `make demo` is the OWNER-facing entry point (docs/OWNER-QUICKSTART.md). It is deliberately idempotent:
+# running it on a half-built stack fixes what is missing instead of starting over, and it never deletes
+# data unless you ask for `make demo-reset`. It does not touch ports 80/443 or the shared edge proxy.
+demo: ## from a clean clone to a working demo (idempotent; safe to re-run)
+	@bash scripts/demo.sh
+
+demo-reset: ## demo, but first throw the local database away (destructive: this is the reset button)
+	@bash scripts/demo.sh --reset

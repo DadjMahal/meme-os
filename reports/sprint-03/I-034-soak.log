@@ -1,0 +1,24 @@
+# I-034 soak — 2026-12-10
+
+Started 2026-12-10T16:47:46Z UTC, 60 minutes, jobs started by the scheduler only.
+
+runs before: 1672
+
+== t+0 memory (MiB)
+bus-consumer 36.83MiB
+bus-relay 10.62MiB
+horizon 241.6MiB
+ingestor 2.574MiB
+nats 21.3MiB
+postgres 115.5MiB
+pulse-rollup 2.293MiB
+redis 5.668MiB
+research-worker 17.11MiB
+reverb 30.59MiB
+scheduler 90.34MiB
+sim-runner 14.88MiB
+store-writer 4.734MiB
+web 68.18MiB
+
+(waiting 30 min)
+
