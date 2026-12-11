@@ -6,6 +6,7 @@ namespace Tests\Feature\Analytics;
 
 use App\Domain\Analytics\JobCatalog;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -18,6 +19,10 @@ use Tests\TestCase;
  */
 final class CatalogEnabledTest extends TestCase
 {
+    // These tests create users. Without a database reset those rows survive into every later test
+    // in the same run, and DemoAccountsTest (which counts accounts) then sees 7 instead of 5.
+    use RefreshDatabase;
+
     private function catalog(): array
     {
         $path = config('memeos.contracts_path').'/analytics/v1/jobs.json';

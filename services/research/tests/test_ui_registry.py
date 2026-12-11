@@ -103,19 +103,33 @@ class AnalyticsCatalogTest(unittest.TestCase):
                     self.assertTrue(j["handler"])
 
     def test_only_built_jobs_are_enabled(self):
-        # Every enabled job must have a working executor behind it. `data.coverage` was enabled in D-013,
-        # together with the research worker that consumes it and the worker's dataset reader.
-        self.assertEqual(
-            [j["key"] for j in CAT["jobs"] if j["enabled"]],
-            [
-                "ops.outbox_backlog",
-                "data.coverage",
-                "market.pulse_rollup",
-                "wallet.score_recompute",
-                "token.risk_refresh",
-                "fraud.graph_refresh",
-            ],
-        )
+        # Every enabled job must have a working executor behind it.
+        #
+        # This used to be a hardcoded list of six keys, so it had to be edited by hand whenever the catalog changed;
+        # AN-041 turning on the six agent jobs is exactly what made it fail while the catalog itself was correct.
+        # What matters is the property: an enabled job either names a Python task the research worker serves, a
+        # Laravel handler the scheduler can call, or an AI task key the router knows. An "enabled" job with a
+        # missing executor reference can never produce anything, and that is the failure this test catches.
+        for job in CAT["jobs"]:
+            if not job["enabled"]:
+                continue
+            with self.subTest(job=job["key"]):
+                self.assertIn(job["executor"], CAT["executors"])
+                if job["executor"] == "python":
+                    self.assertTrue(job.get("task_type"), "a Python job must name the task the worker serves")
+                if job["executor"] == "laravel":
+                    self.assertTrue(job.get("handler"), "a Laravel job must name the handler it calls")
+                if job["executor"] == "ai_agent":
+                    self.assertTrue(job.get("ai_task_key"), "an agent must name a routable task key")
+
+        # AN-041 leaves exactly one job off, and it says why in the catalog rather than in a comment.
+        off = [j for j in CAT["jobs"] if not j["enabled"]]
+        self.assertEqual([j["key"] for j in off], ["sim.calibration_check"])
+        self.assertTrue(off[0].get("disabled_reason"), "a job that is off must record the reason")
+
+        enabled = {j["key"] for j in CAT["jobs"] if j["enabled"]}
+        self.assertEqual(len(enabled), 12, "AN-041 turns on 12 of the 13 catalog jobs")
+        self.assertIn("agent.performance_analyst", enabled)
 
     def test_the_coverage_job_names_a_dataset_instead_of_carrying_one(self):
         job = next(j for j in CAT["jobs"] if j["key"] == "data.coverage")
