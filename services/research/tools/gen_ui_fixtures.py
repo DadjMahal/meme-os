@@ -351,6 +351,39 @@ def _(r):
                  ("Paused jobs", "1", None, "warn", "circuit open"), ("Rejected AI outputs", "2", None, "warn", "schema / grounding"))
 
 
+# F-102: the two mock resources behind the Command Center prototype. They were added to the registry with a
+# hand-written fixture and no builder here, so `make fixtures` refused to run and `make verify` could never pass.
+# Reproduced verbatim (same rows, same key order) so the generator and the committed fixture agree byte for byte.
+
+@fixture("market.tape")
+def _(r):
+    rows = [
+        ("09:41:12", "MOONCAT · swap buy", "812 SOL bought from the demo-1 pool", "info"),
+        ("09:41:07", "FROGZ · liquidity add", "240 SOL added to the demo-2 pool", "info"),
+        ("09:40:58", "WIFHAT · swap sell", "96 SOL sold into the demo-3 pool", "info"),
+        ("09:40:51", "GIGA · pool created", "initial liquidity 1,200 SOL", "info"),
+        ("09:40:44", "BONKERS · swap buy", "430 SOL bought from the demo-4 pool", "info"),
+        ("09:40:33", "SOLAPE · swap sell", "268 SOL sold into the demo-5 pool", "warn"),
+        ("09:40:21", "TURBO · liquidity remove", "88 SOL removed from the demo-6 pool", "warn"),
+        ("09:40:12", "NYAN · swap buy", "1,540 SOL bought from the demo-7 pool", "info"),
+        ("09:40:03", "DEGEN · swap buy", "62 SOL bought from the demo-8 pool", "info"),
+        ("09:39:55", "SHIBX · swap sell", "310 SOL sold into the demo-9 pool", "info"),
+    ]
+    return {"items": [{"at": a, "title": t, "body": b, "severity": s, "tag": "onchain"} for (a, t, b, s) in rows]}
+
+
+@fixture("candidates.pipeline")
+def _(r):
+    rows = [
+        ("Detected", 2, "CATNIP 52 · PEPE2X 47"),
+        ("Scored", 2, "MOONCAT 78 · HODLR 61"),
+        ("Paper-simulated", 1, "GIGA 84 · run-91c4"),
+        ("Watchlist", 1, "NYAN 69 · waiting for depth"),
+        ("Rejected", 1, "RUGME 6 · LP pulled"),
+    ]
+    return bars("pipeline stage", "tokens", [(l, v, n) for (l, v, n) in rows])
+
+
 def main():
     reg = json.loads((ROOT / "ui/v1/resources.json").read_text())
     missing = sorted(set(reg["resources"]) - set(BUILDERS))

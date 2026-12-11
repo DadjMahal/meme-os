@@ -54,7 +54,7 @@
     "executor": "python",
     "triggers": "schedule 900s",
     "phase": "1",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -63,7 +63,7 @@
     "executor": "rust",
     "triggers": "schedule 60s",
     "phase": "1",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -72,7 +72,7 @@
     "executor": "python",
     "triggers": "schedule 3600s, event",
     "phase": "2",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -81,7 +81,7 @@
     "executor": "python",
     "triggers": "schedule 600s, event",
     "phase": "2",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -90,7 +90,7 @@
     "executor": "python",
     "triggers": "schedule 21600s",
     "phase": "2",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -108,7 +108,7 @@
     "executor": "ai_agent",
     "triggers": "agent_loop 900s, schedule 86400s",
     "phase": "5",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -117,7 +117,7 @@
     "executor": "ai_agent",
     "triggers": "agent_loop 1800s",
     "phase": "5",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -126,7 +126,7 @@
     "executor": "ai_agent",
     "triggers": "event, agent_loop 1800s",
     "phase": "5",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -135,7 +135,7 @@
     "executor": "ai_agent",
     "triggers": "schedule 21600s",
     "phase": "5",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -144,7 +144,7 @@
     "executor": "ai_agent",
     "triggers": "schedule 86400s",
     "phase": "5",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    },
@@ -153,7 +153,7 @@
     "executor": "ai_agent",
     "triggers": "event",
     "phase": "5",
-    "state": "not built",
+    "state": "enabled",
     "last_run": null,
     "last_status": null
    }

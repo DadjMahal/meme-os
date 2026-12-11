@@ -1,33 +1,35 @@
 {
-  "resource": "candidates.pipeline",
-  "widget": "bars",
-  "data": {
-    "bars": [
-      {
-        "label": "Detected",
-        "note": "CATNIP 52 · PEPE2X 47",
-        "value": 2
-      },
-      {
-        "label": "Scored",
-        "note": "MOONCAT 78 · HODLR 61",
-        "value": 2
-      },
-      {
-        "label": "Paper-simulated",
-        "note": "GIGA 84 · run-91c4",
-        "value": 1
-      },
-      {
-        "label": "Watchlist",
-        "note": "NYAN 69 · waiting for depth",
-        "value": 1
-      },
-      {
-        "label": "Rejected",
-        "note": "RUGME 6 · LP pulled",
-        "value": 1
-      }
-    ]
-  }
+ "resource": "candidates.pipeline",
+ "widget": "bars",
+ "data": {
+  "x_label": "pipeline stage",
+  "y_label": "tokens",
+  "bars": [
+   {
+    "label": "Detected",
+    "value": 2,
+    "note": "CATNIP 52 · PEPE2X 47"
+   },
+   {
+    "label": "Scored",
+    "value": 2,
+    "note": "MOONCAT 78 · HODLR 61"
+   },
+   {
+    "label": "Paper-simulated",
+    "value": 1,
+    "note": "GIGA 84 · run-91c4"
+   },
+   {
+    "label": "Watchlist",
+    "value": 1,
+    "note": "NYAN 69 · waiting for depth"
+   },
+   {
+    "label": "Rejected",
+    "value": 1,
+    "note": "RUGME 6 · LP pulled"
+   }
+  ]
+ }
 }

@@ -1,78 +1,78 @@
 {
-  "resource": "market.tape",
-  "widget": "list",
-  "data": {
-    "items": [
-      {
-        "at": "09:41:12",
-        "title": "MOONCAT · swap buy",
-        "body": "812 SOL bought from the demo-1 pool",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:41:07",
-        "title": "FROGZ · liquidity add",
-        "body": "240 SOL added to the demo-2 pool",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:58",
-        "title": "WIFHAT · swap sell",
-        "body": "96 SOL sold into the demo-3 pool",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:51",
-        "title": "GIGA · pool created",
-        "body": "initial liquidity 1,200 SOL",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:44",
-        "title": "BONKERS · swap buy",
-        "body": "430 SOL bought from the demo-4 pool",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:33",
-        "title": "SOLAPE · swap sell",
-        "body": "268 SOL sold into the demo-5 pool",
-        "severity": "warn",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:21",
-        "title": "TURBO · liquidity remove",
-        "body": "88 SOL removed from the demo-6 pool",
-        "severity": "warn",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:12",
-        "title": "NYAN · swap buy",
-        "body": "1,540 SOL bought from the demo-7 pool",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:40:03",
-        "title": "DEGEN · swap buy",
-        "body": "62 SOL bought from the demo-8 pool",
-        "severity": "info",
-        "tag": "onchain"
-      },
-      {
-        "at": "09:39:55",
-        "title": "SHIBX · swap sell",
-        "body": "310 SOL sold into the demo-9 pool",
-        "severity": "info",
-        "tag": "onchain"
-      }
-    ]
-  }
+ "resource": "market.tape",
+ "widget": "list",
+ "data": {
+  "items": [
+   {
+    "at": "09:41:12",
+    "title": "MOONCAT · swap buy",
+    "body": "812 SOL bought from the demo-1 pool",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:41:07",
+    "title": "FROGZ · liquidity add",
+    "body": "240 SOL added to the demo-2 pool",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:58",
+    "title": "WIFHAT · swap sell",
+    "body": "96 SOL sold into the demo-3 pool",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:51",
+    "title": "GIGA · pool created",
+    "body": "initial liquidity 1,200 SOL",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:44",
+    "title": "BONKERS · swap buy",
+    "body": "430 SOL bought from the demo-4 pool",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:33",
+    "title": "SOLAPE · swap sell",
+    "body": "268 SOL sold into the demo-5 pool",
+    "severity": "warn",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:21",
+    "title": "TURBO · liquidity remove",
+    "body": "88 SOL removed from the demo-6 pool",
+    "severity": "warn",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:12",
+    "title": "NYAN · swap buy",
+    "body": "1,540 SOL bought from the demo-7 pool",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:40:03",
+    "title": "DEGEN · swap buy",
+    "body": "62 SOL bought from the demo-8 pool",
+    "severity": "info",
+    "tag": "onchain"
+   },
+   {
+    "at": "09:39:55",
+    "title": "SHIBX · swap sell",
+    "body": "310 SOL sold into the demo-9 pool",
+    "severity": "info",
+    "tag": "onchain"
+   }
+  ]
+ }
 }
