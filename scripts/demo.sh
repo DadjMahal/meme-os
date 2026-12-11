@@ -45,7 +45,17 @@ WEB_PORT=$(sed -n 's/^WEB_PORT=//p' .env 2>/dev/null)
 WEB_PORT=${WEB_PORT:-1003}
 ok "app will be on http://127.0.0.1:${WEB_PORT}"
 
-say "tool images and assets"
+say "tool images and dependencies"
+# PHP dependencies FIRST. The Vite build imports `../../vendor/tightenco/ziggy` from resources/js/app.ts, so
+# building before `composer install` fails with "Could not resolve" on a clean clone. This order is the whole
+# point of the fresh-clone test: it caught exactly this.
+if [ ! -d apps/web/vendor ]; then
+    docker compose run --rm --user "$UID_GID" web-tools composer install --no-interaction --prefer-dist \
+        || die "composer install (web-tools) - see the output above"
+    ok "vendor/ installed"
+else
+    ok "vendor/ already present"
+fi
 if [ ! -f apps/web/public/build/manifest.json ]; then
     docker compose run --rm node-tools sh -c 'npm ci --silent && npm run build' \
         || die "asset build (node-tools) - see the output above"
@@ -54,12 +64,16 @@ else
     ok "public/build/manifest.json already present"
 fi
 rm -f apps/web/public/hot 2>/dev/null || true
-if [ ! -d apps/web/vendor ]; then
-    docker compose run --rm --user "$UID_GID" web-tools composer install --no-interaction --prefer-dist \
-        || die "composer install (web-tools) - see the output above"
-    ok "vendor/ installed"
+
+say "application key"
+# A fresh clone has APP_KEY= in .env.example, so every request dies with MissingAppKeyException (HTTP 500).
+# Generating the key here is part of "a clean clone to a working demo", not something the owner should discover.
+if ! grep -qE '^APP_KEY=base64:.+' apps/web/.env 2>/dev/null; then
+    docker compose run --rm --user "$UID_GID" web-tools php artisan key:generate --force \
+        || die "php artisan key:generate"
+    ok "APP_KEY generated"
 else
-    ok "vendor/ already present"
+    ok "APP_KEY already set (left alone)"
 fi
 
 say "infrastructure (postgres, redis, nats)"

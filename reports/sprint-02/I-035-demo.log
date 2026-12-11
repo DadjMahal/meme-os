@@ -1,0 +1,190 @@
+
+[1m== 1. environment files[0m
+   ok  .env created from .env.example
+   ok  apps/web/.env created from apps/web/.env.example
+   ok  app will be on http://127.0.0.1:1003
+
+[1m== 2. tool images and dependencies[0m
+   ok  vendor/ already present
+   ok  public/build/manifest.json already present
+
+[1m== 3. application key[0m
+ Network memeos_default  Creating
+ Network memeos_default  Created
+ Container memeos-nats-1  Creating
+ Container memeos-redis-1  Creating
+ Container memeos-postgres-1  Creating
+ Container memeos-nats-1  Created
+ Container memeos-redis-1  Created
+ Container memeos-postgres-1  Created
+ Container memeos-nats-1  Starting
+ Container memeos-redis-1  Starting
+ Container memeos-postgres-1  Starting
+ Container memeos-redis-1  Started
+ Container memeos-nats-1  Started
+ Container memeos-postgres-1  Started
+
+   INFO  Application key set successfully.  
+
+   ok  APP_KEY generated
+
+[1m== 4. infrastructure (postgres, redis, nats)[0m
+ Container memeos-nats-1  Running
+ Container memeos-redis-1  Running
+ Container memeos-postgres-1  Running
+   waiting for postgres to answer
+   ok  postgres is ready
+
+[1m== 5. database schema[0m
+ Container memeos-redis-1  Running
+ Container memeos-postgres-1  Running
+ Container memeos-nats-1  Running
+
+   INFO  Nothing to migrate.  
+
+   ok  migrations are up to date
+
+[1m== 6. demo data[0m
+ Container memeos-postgres-1  Running
+ Container memeos-nats-1  Running
+ Container memeos-redis-1  Running
+
+   INFO  Seeding database.  
+
+  Database\Seeders\DemoUsersSeeder ................................... RUNNING  
+  viewer@memeos.local    demo user        role=viewer
+  analyst@memeos.local   demo user        role=analyst
+  strategy@memeos.local  demo user        role=strategy_editor
+  operator@memeos.local  demo user        role=operator
+  administrator@memeos.local demo user        role=administrator
+  Database\Seeders\DemoUsersSeeder ............................... 777 ms DONE  
+
+  Database\Seeders\AiCatalogSeeder ................................... RUNNING  
+  Database\Seeders\AiCatalogSeeder ................................ 42 ms DONE  
+
+  Database\Seeders\ProjectStudioSeeder ............................... RUNNING  
+  Database\Seeders\ProjectStudioSeeder ............................. 3 ms DONE  
+
+   ok  demo accounts, AI catalog, projects and reference data seeded
+
+[1m== 7. bus topology (JetStream streams and consumers)[0m
+ Container memeos-nats-1  Running
+nats-init: applying /contracts/nats/streams.json -> nats://nats:4222
+  updated stream MARKET_EVENTS [market.events.v1.>]
+  updated stream SIM_COMMANDS [sim.cmd.v1.>]
+  updated stream SIM_EVENTS [sim.evt.v1.>]
+  updated stream RESEARCH_TASKS [research.task.v1.>]
+  updated stream RESEARCH_RESULTS [research.result.v1.>]
+  created stream SYSTEM [sys.health.v1.>]
+  updated stream DLQ [dlq.>]
+nats-init: streams now on the server:
+╭──────────────────────────────────────────────────────────────────────────────────────────╮
+│                                          Streams                                         │
+├──────────────────┬─────────────┬─────────────────────┬──────────┬─────────┬──────────────┤
+│ Name             │ Description │ Created             │ Messages │ Size    │ Last Message │
+├──────────────────┼─────────────┼─────────────────────┼──────────┼─────────┼──────────────┤
+│ RESEARCH_TASKS   │             │ 2026-12-07 03:00:38 │ 0        │ 0 B     │ 10m23s       │
+│ SIM_COMMANDS     │             │ 2026-12-07 03:00:37 │ 0        │ 0 B     │ 12h37m35s    │
+│ SYSTEM           │             │ 2026-12-11 07:00:36 │ 0        │ 0 B     │ never        │
+│ DLQ              │             │ 2026-12-07 03:00:38 │ 56       │ 32 KiB  │ 14h13m49s    │
+│ SIM_EVENTS       │             │ 2026-12-07 03:00:37 │ 135      │ 108 KiB │ 12h37m35s    │
+│ RESEARCH_RESULTS │             │ 2026-12-07 03:00:38 │ 239      │ 235 KiB │ 10m23s       │
+│ MARKET_EVENTS    │             │ 2026-12-07 03:00:37 │ 8,866    │ 7.5 MiB │ 1d6h50m4s    │
+╰──────────────────┴─────────────┴─────────────────────┴──────────┴─────────┴──────────────╯
+
+
+nats-init: applying consumers from /contracts/nats/consumers.json
+  updated consumer sim-runner on SIM_COMMANDS [sim.cmd.v1.>]
+  updated consumer web-sim-events on SIM_EVENTS [sim.evt.v1.>]
+  updated consumer web-research-results on RESEARCH_RESULTS [research.result.v1.>]
+  updated consumer research-worker on RESEARCH_TASKS [research.task.v1.>]
+  updated consumer store-writer on MARKET_EVENTS [market.events.v1.>]
+nats-init: done
+   ok  streams and durable consumers exist
+
+[1m== 8. the application (profile app)[0m
+ Container memeos-nats-1  Running
+ Container memeos-sim-runner-1  Creating
+ Container memeos-postgres-1  Running
+ Container memeos-pulse-rollup-1  Creating
+ Container memeos-redis-1  Running
+ Container memeos-bus-consumer-1  Creating
+ Container memeos-research-worker-1  Creating
+ Container memeos-ingestor-1  Creating
+ Container memeos-store-writer-1  Creating
+ Container memeos-scheduler-1  Creating
+ Container memeos-nats-init-1  Creating
+ Container memeos-web-1  Creating
+ Container memeos-reverb-1  Creating
+ Container memeos-bus-relay-1  Creating
+ Container memeos-horizon-1  Creating
+ Container memeos-research-worker-1  Created
+ Container memeos-scheduler-1  Created
+ Container memeos-bus-relay-1  Created
+ Container memeos-nats-init-1  Created
+ Container memeos-sim-runner-1  Created
+ Container memeos-web-1  Created
+ Container memeos-bus-consumer-1  Created
+ Container memeos-ingestor-1  Created
+ Container memeos-pulse-rollup-1  Created
+ Container memeos-store-writer-1  Created
+ Container memeos-reverb-1  Created
+ Container memeos-horizon-1  Created
+ Container memeos-nats-init-1  Starting
+ Container memeos-sim-runner-1  Starting
+ Container memeos-ingestor-1  Starting
+ Container memeos-research-worker-1  Starting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-postgres-1  Waiting
+ Container memeos-research-worker-1  Started
+ Container memeos-nats-init-1  Started
+ Container memeos-ingestor-1  Started
+ Container memeos-sim-runner-1  Started
+ Container memeos-postgres-1  Healthy
+ Container memeos-store-writer-1  Starting
+ Container memeos-postgres-1  Healthy
+ Container memeos-reverb-1  Starting
+ Container memeos-postgres-1  Healthy
+ Container memeos-web-1  Starting
+ Container memeos-postgres-1  Healthy
+ Container memeos-postgres-1  Healthy
+ Container memeos-scheduler-1  Starting
+ Container memeos-horizon-1  Starting
+ Container memeos-postgres-1  Healthy
+ Container memeos-bus-consumer-1  Starting
+ Container memeos-postgres-1  Healthy
+ Container memeos-postgres-1  Healthy
+ Container memeos-bus-relay-1  Starting
+ Container memeos-pulse-rollup-1  Starting
+ Container memeos-scheduler-1  Started
+ Container memeos-store-writer-1  Started
+ Container memeos-pulse-rollup-1  Started
+ Container memeos-web-1  Started
+ Container memeos-bus-relay-1  Started
+ Container memeos-reverb-1  Started
+ Container memeos-horizon-1  Started
+ Container memeos-bus-consumer-1  Started
+   ok  web, horizon, reverb, bus-relay, bus-consumer, scheduler, sim-runner, research-worker started
+
+[1m== 9. does it answer?[0m
+   waiting for http://127.0.0.1:1003/login............
+   ok  GET /login -> 200
+
+[1m== 10. what to do next[0m
+
+  Open:      http://127.0.0.1:1003/os
+  Accounts:  analyst@memeos.local / memeos-demo-only
+             (viewer, analyst, strategy_editor, operator, administrator @memeos.local - same password)
+  Stop:      make down
+  Health:    make doctor
+  Reset:     make demo-reset   (deletes the local database)
+
+  Full one-page guide: docs/OWNER-QUICKSTART.md
+
+[32mDEMO READY[0m
