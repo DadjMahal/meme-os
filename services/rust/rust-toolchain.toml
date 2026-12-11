@@ -1,3 +1,7 @@
+# Pinned on purpose. This used to be `channel = "stable"`, which meant rustup pulled the newest
+# stable on every container start. When rustfmt changed its wrapping rules (1.11.0 in rustc 1.94.1),
+# `cargo fmt --check` started failing on code nobody had touched, so `make verify` broke with no
+# code change behind it. Bump this version deliberately, together with a reformat, in one commit.
 [toolchain]
-channel = "stable"
+channel = "1.94.1"
 components = ["rustfmt", "clippy"]
