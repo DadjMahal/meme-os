@@ -112,7 +112,9 @@ pub async fn serve(config: RunConfig) -> Result<u64, String> {
     // Two connections on purpose: the publisher task owns the one it writes with, and telemetry must never
     // be blocked behind a slow publish.
     let bus = meme_bus::connect(&config.nats_url, "memeos-ingestor").await?;
-    let telemetry = meme_bus::connect(&config.nats_url, "memeos-ingestor-telemetry").await.ok();
+    let telemetry = meme_bus::connect(&config.nats_url, "memeos-ingestor-telemetry")
+        .await
+        .ok();
 
     let (tx, rx) = mpsc::channel(config.buffer.max(1));
     let publisher_task = tokio::spawn(async move {

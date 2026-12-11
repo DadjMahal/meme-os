@@ -27,7 +27,10 @@ pub async fn connect() -> Result<Client, String> {
     let url = std::env::var("DATABASE_URL")
         .unwrap_or_else(|_| "host=postgres port=5432 dbname=memeos".to_string());
     let config: tokio_postgres::Config = url.parse().map_err(|e| format!("DATABASE_URL: {}", e))?;
-    let (client, connection) = config.connect(tokio_postgres::NoTls).await.map_err(|e| e.to_string())?;
+    let (client, connection) = config
+        .connect(tokio_postgres::NoTls)
+        .await
+        .map_err(|e| e.to_string())?;
     // The connection object drives the socket; it must be polled for the client to work.
     tokio::spawn(async move {
         if let Err(e) = connection.await {
@@ -88,8 +91,15 @@ fn status_name(status: FillStatus) -> &'static str {
 }
 
 /// Write the run's orders and fills. Idempotent: the same run written twice leaves the same row counts.
-pub async fn write_run(client: &Client, run_id: &str, result: &RunResult) -> Result<Written, String> {
-    let mut written = Written { orders: 0, fills: 0 };
+pub async fn write_run(
+    client: &Client,
+    run_id: &str,
+    result: &RunResult,
+) -> Result<Written, String> {
+    let mut written = Written {
+        orders: 0,
+        fills: 0,
+    };
     for (n, order) in result.orders.iter().enumerate() {
         // `order_seq` is 0-based in the engine and 1-based in the table (the first order is row 1).
         written.orders += insert_order(client, run_id, n as u64 + 1, order).await?;

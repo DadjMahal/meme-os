@@ -13,7 +13,8 @@
 use std::path::Path;
 
 use meme_contracts::{
-    derive_event_id, ChainPosition, EventType, Finality, LiquiditySnapshot, MarketEvent, QualityFlag, Side,
+    derive_event_id, ChainPosition, EventType, Finality, LiquiditySnapshot, MarketEvent,
+    QualityFlag, Side,
 };
 use serde::{Deserialize, Serialize};
 
@@ -95,7 +96,8 @@ mod dec_str {
 
 impl Scenario {
     pub fn load(path: &Path) -> Result<Self, String> {
-        let raw = std::fs::read_to_string(path).map_err(|e| format!("{}: {}", path.display(), e))?;
+        let raw =
+            std::fs::read_to_string(path).map_err(|e| format!("{}: {}", path.display(), e))?;
         serde_json::from_str(&raw).map_err(|e| format!("{}: {}", path.display(), e))
     }
 
@@ -195,10 +197,21 @@ impl<'a> Builder<'a> {
             payload_ref: None,
         });
 
-        self.events.last().map(|e| e.event_id.clone()).unwrap_or_default()
+        self.events
+            .last()
+            .map(|e| e.event_id.clone())
+            .unwrap_or_default()
     }
 
-    fn swap(&mut self, pool: &PoolSpec, at_s: i64, wallet: &str, side: Side, amount_quote: u128, reserves: &mut (u128, u128)) {
+    fn swap(
+        &mut self,
+        pool: &PoolSpec,
+        at_s: i64,
+        wallet: &str,
+        side: Side,
+        amount_quote: u128,
+        reserves: &mut (u128, u128),
+    ) {
         // The quote side is what a trader spends (buy) or receives (sell); reserves move by the cpmm formula.
         let (base, quote_reserve) = *reserves;
         let (quantity, new_reserves) = match side {
@@ -261,9 +274,21 @@ pub fn generate(scenario: &Scenario) -> Vec<MarketEvent> {
 
             let trades = match pool.archetype {
                 Archetype::Organic => 2,
-                Archetype::PumpDump => if at < scenario.duration_s / 2 { 3 } else { 1 },
+                Archetype::PumpDump => {
+                    if at < scenario.duration_s / 2 {
+                        3
+                    } else {
+                        1
+                    }
+                }
                 Archetype::RugPull => 1,
-                Archetype::Sniper => if at < 5 { 6 } else { 1 },
+                Archetype::Sniper => {
+                    if at < 5 {
+                        6
+                    } else {
+                        1
+                    }
+                }
                 Archetype::WashRing => 4,
             };
 
@@ -271,27 +296,58 @@ pub fn generate(scenario: &Scenario) -> Vec<MarketEvent> {
                 builder.counter += 1;
                 let jitter = draw(seed, builder.counter, 4) as i64;
                 let trade_at = (at + t as i64 + jitter).min(scenario.duration_s);
-                let amount = 1_000_000_000u128 + draw(seed, builder.counter + 7, 5) as u128 * 500_000_000;
+                let amount =
+                    1_000_000_000u128 + draw(seed, builder.counter + 7, 5) as u128 * 500_000_000;
                 builder.counter += 1;
 
                 match pool.archetype {
                     Archetype::Organic => {
-                        let side = if draw(seed, builder.counter, 2) == 0 { Side::Buy } else { Side::Sell };
+                        let side = if draw(seed, builder.counter, 2) == 0 {
+                            Side::Buy
+                        } else {
+                            Side::Sell
+                        };
                         let wallet = format!("wallet:{}", draw(seed, builder.counter + 3, 12));
-                        let spend = if side == Side::Sell { amount.saturating_mul(400) } else { amount };
+                        let spend = if side == Side::Sell {
+                            amount.saturating_mul(400)
+                        } else {
+                            amount
+                        };
                         builder.swap(pool, trade_at, &wallet, side, spend, &mut reserves);
                     }
                     Archetype::PumpDump => {
                         if at < scenario.duration_s / 2 {
-                            builder.swap(pool, trade_at, "wallet:pump-leader", Side::Buy, amount.saturating_mul(4), &mut reserves);
+                            builder.swap(
+                                pool,
+                                trade_at,
+                                "wallet:pump-leader",
+                                Side::Buy,
+                                amount.saturating_mul(4),
+                                &mut reserves,
+                            );
                         } else {
                             let dump = reserves.0 / 3;
-                            builder.swap(pool, trade_at, "wallet:pump-leader", Side::Sell, dump, &mut reserves);
+                            builder.swap(
+                                pool,
+                                trade_at,
+                                "wallet:pump-leader",
+                                Side::Sell,
+                                dump,
+                                &mut reserves,
+                            );
                         }
                     }
                     Archetype::Sniper => {
-                        let wallet = format!("wallet:sniper-{}", draw(seed, builder.counter + 5, 4));
-                        builder.swap(pool, trade_at, &wallet, Side::Buy, amount.saturating_mul(2), &mut reserves);
+                        let wallet =
+                            format!("wallet:sniper-{}", draw(seed, builder.counter + 5, 4));
+                        builder.swap(
+                            pool,
+                            trade_at,
+                            &wallet,
+                            Side::Buy,
+                            amount.saturating_mul(2),
+                            &mut reserves,
+                        );
                     }
                     Archetype::WashRing => {
                         let wallet = format!("wallet:wash-{}", draw(seed, builder.counter + 9, 3));
@@ -330,14 +386,18 @@ pub fn generate(scenario: &Scenario) -> Vec<MarketEvent> {
     if let (Some(after), Some(len)) = (defects.gap_after_s, defects.gap_length_s) {
         let from = after * 1_000_000;
         let to = (after + len) * 1_000_000;
-        builder.events.retain(|e| !(e.observed_at_us >= from && e.observed_at_us < to));
+        builder
+            .events
+            .retain(|e| !(e.observed_at_us >= from && e.observed_at_us < to));
     }
 
     if let (Some(count), Some(delay)) = (defects.late_count, defects.late_by_s) {
         // A late event arrives with T0 in the past but T1 (observed) shifted: R-012 must flag it as delayed.
         for step in 0..count as usize {
             if let Some(index) = builder.events.len().checked_sub(step + 1) {
-                builder.events[index].quality_flags.push(QualityFlag::Delayed);
+                builder.events[index]
+                    .quality_flags
+                    .push(QualityFlag::Delayed);
                 builder.events[index].observed_at_us += delay * 1_000_000;
             }
         }

@@ -41,7 +41,11 @@ async fn replaying_the_same_dataset_answers_with_the_same_sequences() {
 
     let mut second = Vec::new();
     for event in &sample {
-        second.push(publisher::publish(&bus, event).await.expect("duplicate publish"));
+        second.push(
+            publisher::publish(&bus, event)
+                .await
+                .expect("duplicate publish"),
+        );
     }
 
     assert_eq!(
@@ -78,7 +82,10 @@ async fn a_full_dataset_passes_through_the_bounded_channel() {
 
     let (published, _stop) = publisher::run(&bus, rx, |_| {}).await.expect("publish run");
 
-    assert_eq!(published, expected, "every event reaches the broker through the channel");
+    assert_eq!(
+        published, expected,
+        "every event reaches the broker through the channel"
+    );
 }
 
 #[test]
@@ -93,6 +100,9 @@ fn the_subject_follows_the_stream_contract() {
         .find(|e| matches!(e.event_type, meme_contracts::EventType::Swap))
         .expect("the dataset has swaps");
 
-    assert_eq!(publisher::subject_for(snapshot), "market.events.v1.solana.pool_snapshot");
+    assert_eq!(
+        publisher::subject_for(snapshot),
+        "market.events.v1.solana.pool_snapshot"
+    );
     assert_eq!(publisher::subject_for(swap), "market.events.v1.solana.swap");
 }

@@ -25,7 +25,10 @@ fn the_synthetic_source_matches_the_canonical_dataset_byte_for_byte() {
         expected.len(),
         actual.len()
     );
-    assert_eq!(expected, actual, "the Rust source diverges from contracts/fixtures/market_events_sample.jsonl");
+    assert_eq!(
+        expected, actual,
+        "the Rust source diverges from contracts/fixtures/market_events_sample.jsonl"
+    );
 }
 
 #[test]
@@ -34,8 +37,16 @@ fn every_event_id_is_derived_from_the_source_fact() {
 
     assert_eq!(events.len(), 124, "the sample dataset has 124 events");
     for (index, event) in events.iter().enumerate() {
-        let expected = meme_contracts::derive_event_id("solana", "synthetic", &event.source_event_id, event.revision);
-        assert_eq!(event.event_id, expected, "event {index} has a hand-written id");
+        let expected = meme_contracts::derive_event_id(
+            "solana",
+            "synthetic",
+            &event.source_event_id,
+            event.revision,
+        );
+        assert_eq!(
+            event.event_id, expected,
+            "event {index} has a hand-written id"
+        );
     }
 }
 

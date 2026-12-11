@@ -25,7 +25,10 @@ async fn main() {
                     "../../contracts/synth/v1/synth_scenario_demo.json",
                 )),
                 cursor_path: PathBuf::from(env_or("INGESTOR_CURSOR", "/data/ingestor/cursor.json")),
-                control_path: PathBuf::from(env_or("INGESTOR_CONTROL", "/data/ingestor/control.json")),
+                control_path: PathBuf::from(env_or(
+                    "INGESTOR_CONTROL",
+                    "/data/ingestor/control.json",
+                )),
                 nats_url: env_or("NATS_URL", "nats://nats:4222"),
                 speed: env_or("INGESTOR_SPEED", "60").parse().unwrap_or(60.0),
                 buffer: env_or("INGESTOR_BUFFER", "64").parse().unwrap_or(64),
@@ -58,9 +61,10 @@ async fn main() {
         }
         // R-040 debug helper: print a scenario as JSONL, so a scenario is inspectable without NATS.
         Some("--scenario-jsonl") => {
-            let path = args.get(1).cloned().unwrap_or_else(|| {
-                "../../contracts/synth/v1/synth_scenario_demo.json".to_string()
-            });
+            let path = args
+                .get(1)
+                .cloned()
+                .unwrap_or_else(|| "../../contracts/synth/v1/synth_scenario_demo.json".to_string());
             match scenario::Scenario::load(std::path::Path::new(&path)) {
                 Ok(s) => print!("{}", synthetic::to_jsonl(&scenario::generate(&s))),
                 Err(e) => {

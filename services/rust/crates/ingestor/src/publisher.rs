@@ -46,7 +46,11 @@ pub enum Stop {
 ///
 /// Returns how many events were stored. A failed publish is returned as an error instead of being skipped:
 /// the caller decides whether to retry the whole batch (the ids make a retry idempotent).
-pub async fn run(bus: &Bus, mut rx: mpsc::Receiver<MarketEvent>, mut published: impl FnMut(&MarketEvent)) -> Result<(usize, Stop), String> {
+pub async fn run(
+    bus: &Bus,
+    mut rx: mpsc::Receiver<MarketEvent>,
+    mut published: impl FnMut(&MarketEvent),
+) -> Result<(usize, Stop), String> {
     let mut count = 0usize;
 
     loop {
@@ -54,7 +58,10 @@ pub async fn run(bus: &Bus, mut rx: mpsc::Receiver<MarketEvent>, mut published: 
             None => return Ok((count, Stop::EndOfSource)),
             Some(event) => {
                 publish(bus, &event).await.map_err(|e| {
-                    format!("publish {} ({}): {}", event.source_event_id, event.event_id, e)
+                    format!(
+                        "publish {} ({}): {}",
+                        event.source_event_id, event.event_id, e
+                    )
                 })?;
                 count += 1;
                 published(&event);

@@ -92,7 +92,9 @@ async fn g1_missing_server_fails_the_publish_but_not_the_process() {
     let bad = meme_bus::connect("nats://127.0.0.1:1", "meme-bus-it-bad").await;
     if let Ok(bad) = bad {
         let started = Instant::now();
-        let result = bad.publish("sim.evt.v1.it.probe", &unique("id"), b"{}").await;
+        let result = bad
+            .publish("sim.evt.v1.it.probe", &unique("id"), b"{}")
+            .await;
         assert!(
             result.is_err(),
             "publishing to a server that is not there must fail"

@@ -21,7 +21,9 @@ fn parsing_and_re_serializing_gives_the_recorded_line_back() {
         mismatches.is_empty(),
         "{} line(s) do not survive the round trip, first: {:?}",
         mismatches.len(),
-        mismatches.first().map(|(i, line)| (i, &line[..line.len().min(120)]))
+        mismatches
+            .first()
+            .map(|(i, line)| (i, &line[..line.len().min(120)]))
     );
     assert_eq!(source.len(), 124, "the sample dataset has 124 events");
 }
@@ -38,13 +40,20 @@ fn the_published_body_is_the_recorded_body() {
         replayed.push('\n');
     }
 
-    assert_eq!(file, replayed, "the produced stream must equal market_events_sample.jsonl");
+    assert_eq!(
+        file, replayed,
+        "the produced stream must equal market_events_sample.jsonl"
+    );
 }
 
 #[test]
 fn the_source_hands_events_out_in_file_order_and_then_stops() {
     let mut source = RecordSource::open(fixture()).expect("the record opens");
-    let expected: Vec<String> = source.all().iter().map(|r| r.event.event_id.clone()).collect();
+    let expected: Vec<String> = source
+        .all()
+        .iter()
+        .map(|r| r.event.event_id.clone())
+        .collect();
 
     let mut seen = Vec::new();
     while !source.finished() {

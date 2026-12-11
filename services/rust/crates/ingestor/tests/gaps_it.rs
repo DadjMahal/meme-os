@@ -37,13 +37,21 @@ fn the_declared_gap_is_found_and_nothing_else_is_flagged() {
         "one gap window per pool, found: {:?}",
         report.gaps
     );
-    assert!(report.gaps.values().all(|n| *n == 1), "no pool may show more than one gap: {:?}", report.gaps);
+    assert!(
+        report.gaps.values().all(|n| *n == 1),
+        "no pool may show more than one gap: {:?}",
+        report.gaps
+    );
 
     let flagged: Vec<_> = events
         .iter()
         .filter(|e| e.quality_flags.contains(&QualityFlag::ProviderGap))
         .collect();
-    assert_eq!(flagged.len(), scenario.pools.len(), "one event per pool carries the gap");
+    assert_eq!(
+        flagged.len(),
+        scenario.pools.len(),
+        "one event per pool carries the gap"
+    );
 
     let gap_from = scenario.supply_defects.gap_after_s.unwrap() * 1_000_000;
     assert!(
@@ -65,9 +73,16 @@ fn the_declared_gap_is_found_and_nothing_else_is_flagged() {
         (events, report)
     };
 
-    assert_eq!(clean_report.total_gaps(), 0, "a clean feed must not invent gaps: {:?}", clean_report.gaps);
+    assert_eq!(
+        clean_report.total_gaps(),
+        0,
+        "a clean feed must not invent gaps: {:?}",
+        clean_report.gaps
+    );
     assert!(
-        clean_events.iter().all(|e| !e.quality_flags.contains(&QualityFlag::ProviderGap)),
+        clean_events
+            .iter()
+            .all(|e| !e.quality_flags.contains(&QualityFlag::ProviderGap)),
         "no event of a clean feed may carry provider_gap"
     );
 }
@@ -86,9 +101,13 @@ fn late_and_corrected_events_are_reported() {
     );
 
     assert!(report.late > 0, "the scenario marks events as delayed");
-    assert_eq!(report.corrections, 1, "the scenario contains exactly one correction");
+    assert_eq!(
+        report.corrections, 1,
+        "the scenario contains exactly one correction"
+    );
     assert!(
-        events.iter().any(|e| e.supersedes_event_id.is_some() && e.quality_flags.contains(&QualityFlag::Corrected)),
+        events.iter().any(|e| e.supersedes_event_id.is_some()
+            && e.quality_flags.contains(&QualityFlag::Corrected)),
         "a correction must say so"
     );
 }
@@ -107,7 +126,11 @@ fn a_gap_flag_is_never_duplicated() {
     annotate(&mut events, config); // a second pass must be idempotent
 
     for event in &events {
-        let gaps = event.quality_flags.iter().filter(|f| **f == QualityFlag::ProviderGap).count();
+        let gaps = event
+            .quality_flags
+            .iter()
+            .filter(|f| **f == QualityFlag::ProviderGap)
+            .count();
         assert!(gaps <= 1, "provider_gap appears {gaps} times on one event");
     }
 }

@@ -243,7 +243,10 @@ fn run(
         if actual != expected {
             return Err((
                 "dataset_hash_mismatch",
-                format!("snapshot {} hashes to {}, the command expected {}", dataset_ref, actual, expected),
+                format!(
+                    "snapshot {} hashes to {}, the command expected {}",
+                    dataset_ref, actual, expected
+                ),
             ));
         }
     }
@@ -394,7 +397,10 @@ mod tests {
     fn garbage_is_poison_not_a_crash() {
         assert!(matches!(admit(b"not json", 0), Admit::Poison { .. }));
         assert!(matches!(admit(b"{}", 0), Admit::Poison { .. }));
-        assert!(matches!(admit(b"NATS/1.0\r\n\r\n{}", 0), Admit::Poison { .. }));
+        assert!(matches!(
+            admit(b"NATS/1.0\r\n\r\n{}", 0),
+            Admit::Poison { .. }
+        ));
     }
 
     #[test]
@@ -414,7 +420,10 @@ mod tests {
             Admit::Reject { event } => {
                 assert_eq!(event.subject, format!("sim.evt.v1.{}.failed", RUN));
                 assert_eq!(event.msg_id, format!("sim-evt:{}:failed", RUN));
-                assert_eq!(body(&event)["payload"]["error"]["code"], "deadline_exceeded");
+                assert_eq!(
+                    body(&event)["payload"]["error"]["code"],
+                    "deadline_exceeded"
+                );
             }
             other => panic!("expected Reject, got {:?}", other),
         }
@@ -446,8 +455,14 @@ mod tests {
         let first = execute(&job, "/workspace", 1);
         let second = execute(&job, "/workspace", 2);
         assert_eq!(first.subject, format!("sim.evt.v1.{}.failed", RUN));
-        assert_eq!(first.msg_id, second.msg_id, "a redelivery must reuse the idempotency key");
-        assert_eq!(body(&first)["payload"]["error"]["code"], "dataset_ref_rejected");
+        assert_eq!(
+            first.msg_id, second.msg_id,
+            "a redelivery must reuse the idempotency key"
+        );
+        assert_eq!(
+            body(&first)["payload"]["error"]["code"],
+            "dataset_ref_rejected"
+        );
         assert_eq!(body(&first)["payload"], body(&second)["payload"]);
     }
 
@@ -460,7 +475,11 @@ mod tests {
             "data/local/datasets/../../../etc/shadow",
             "",
         ] {
-            assert!(resolve_dataset("/workspace", bad).is_err(), "{:?} must be rejected", bad);
+            assert!(
+                resolve_dataset("/workspace", bad).is_err(),
+                "{:?} must be rejected",
+                bad
+            );
         }
     }
 }

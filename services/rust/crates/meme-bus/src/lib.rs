@@ -82,7 +82,12 @@ impl Bus {
     /// Same as `publish`, but returns the stream sequence the broker answered with.
     /// A duplicate (same `Nats-Msg-Id` inside the duplicate window) answers with the ORIGINAL sequence,
     /// which is how the ingestor proves that a replay does not add messages.
-    pub async fn publish_seq(&self, subject: &str, msg_id: &str, body: &[u8]) -> Result<u64, String> {
+    pub async fn publish_seq(
+        &self,
+        subject: &str,
+        msg_id: &str,
+        body: &[u8],
+    ) -> Result<u64, String> {
         let mut headers = HeaderMap::new();
         headers.insert("Nats-Msg-Id", msg_id);
         let ack = self
@@ -142,7 +147,10 @@ pub async fn ack(msg: &Delivery) -> Result<(), String> {
 /// The effect is NOT durable yet: ask for redelivery after `delay`.
 pub async fn nak(msg: &Delivery, delay: Duration) {
     if let Err(e) = msg.ack_with(AckKind::Nak(Some(delay))).await {
-        eprintln!("meme-bus: nak failed (the message returns after ack_wait anyway): {}", e);
+        eprintln!(
+            "meme-bus: nak failed (the message returns after ack_wait anyway): {}",
+            e
+        );
     }
 }
 

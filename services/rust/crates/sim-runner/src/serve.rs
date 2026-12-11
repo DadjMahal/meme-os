@@ -65,7 +65,10 @@ async fn serve() -> Result<(), String> {
             }
         };
         health.set_attached(true);
-        eprintln!("sim-runner serve: attached to {}/{} at {}", STREAM, DURABLE, url);
+        eprintln!(
+            "sim-runner serve: attached to {}/{} at {}",
+            STREAM, DURABLE, url
+        );
 
         loop {
             tokio::select! {
@@ -110,7 +113,10 @@ async fn handle(bus: &Bus, dataset_root: &str, msg: Delivery) {
             });
             let subject = format!("dlq.{}", msg.subject);
             let id = format!("dlq:{}:{}", DURABLE, seq);
-            match bus.publish(&subject, &id, record.to_string().as_bytes()).await {
+            match bus
+                .publish(&subject, &id, record.to_string().as_bytes())
+                .await
+            {
                 Ok(()) => meme_bus::term(&msg).await,
                 Err(e) => {
                     eprintln!("sim-runner: dead letter not stored ({}), will retry", e);
@@ -189,7 +195,11 @@ async fn handle(bus: &Bus, dataset_root: &str, msg: Delivery) {
                             event
                         }
                         Err(e) => {
-                            eprintln!("sim-runner: rows for run {} not stored ({}), command returns", job.run_id(), e);
+                            eprintln!(
+                                "sim-runner: rows for run {} not stored ({}), command returns",
+                                job.run_id(),
+                                e
+                            );
                             meme_bus::nak(&msg, RETRY_LATER).await;
                             return;
                         }
@@ -238,7 +248,10 @@ async fn persist(
 
 /// Publish the last event of a command and only then acknowledge the command.
 async fn finish(bus: &Bus, msg: &Delivery, event: &Outgoing) {
-    match bus.publish(&event.subject, &event.msg_id, &event.body).await {
+    match bus
+        .publish(&event.subject, &event.msg_id, &event.body)
+        .await
+    {
         Ok(()) => {
             if let Err(e) = meme_bus::ack(msg).await {
                 // The event is stored; the command will be redelivered and produce the same event
@@ -247,7 +260,10 @@ async fn finish(bus: &Bus, msg: &Delivery, event: &Outgoing) {
             }
         }
         Err(e) => {
-            eprintln!("sim-runner: {} not stored ({}), command returns", event.subject, e);
+            eprintln!(
+                "sim-runner: {} not stored ({}), command returns",
+                event.subject, e
+            );
             meme_bus::nak(msg, RETRY_LATER).await;
         }
     }

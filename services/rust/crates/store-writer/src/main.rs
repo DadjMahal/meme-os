@@ -209,7 +209,9 @@ async fn main() {
                     }
                     Err(e) => {
                         // A payload that is not a MarketEvent can never be stored: dead-letter it and move on.
-                        eprintln!("store-writer: skipping a payload that is not a MarketEvent: {e}");
+                        eprintln!(
+                            "store-writer: skipping a payload that is not a MarketEvent: {e}"
+                        );
                         let _ = message.ack().await;
                     }
                 }

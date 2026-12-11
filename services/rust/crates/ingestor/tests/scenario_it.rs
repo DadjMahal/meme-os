@@ -47,8 +47,14 @@ fn synthetic_events_cannot_pretend_to_be_a_real_chain() {
     let source_id = scenario.source_id();
 
     for event in generate(&scenario) {
-        assert_eq!(event.chain_id, "synthetic-1", "ADR-0015 п.4: chain_id is synthetic-1");
-        assert_eq!(event.source_id, source_id, "source_id carries scenario and seed");
+        assert_eq!(
+            event.chain_id, "synthetic-1",
+            "ADR-0015 п.4: chain_id is synthetic-1"
+        );
+        assert_eq!(
+            event.source_id, source_id,
+            "source_id carries scenario and seed"
+        );
     }
 }
 
@@ -58,13 +64,16 @@ fn pools_stay_consistent_with_the_integer_cpmm_formula() {
     // Consistency is per pool, and only for clean events: a delayed snapshot is re-ordered by its observed
     // time on purpose (that is the defect R-012 must detect), so its place in the stream no longer follows
     // the market's own order. Corrections are excluded for the same reason.
-    let mut previous: std::collections::HashMap<String, (u128, u128)> = std::collections::HashMap::new();
+    let mut previous: std::collections::HashMap<String, (u128, u128)> =
+        std::collections::HashMap::new();
 
     for event in &events {
         if !event.quality_flags.is_empty() {
             continue;
         }
-        let Some(snapshot) = event.liquidity_snapshot.as_ref() else { continue };
+        let Some(snapshot) = event.liquidity_snapshot.as_ref() else {
+            continue;
+        };
         let pool = event.pool_id.clone().unwrap_or_default();
         // A rug removes liquidity on purpose: k falls there by design, so it is not a consistency check.
         if pool == "pool:demo-rug" {
@@ -82,7 +91,10 @@ fn pools_stay_consistent_with_the_integer_cpmm_formula() {
         previous.insert(pool, current);
     }
 
-    assert!(!previous.is_empty(), "the scenario must produce at least one consistent pool");
+    assert!(
+        !previous.is_empty(),
+        "the scenario must produce at least one consistent pool"
+    );
 }
 
 #[test]
@@ -97,19 +109,32 @@ fn the_promised_archetypes_appear_in_the_stream() {
     assert!(has("pool:demo-wash"), "wash ring pool");
 
     assert!(
-        events.iter().any(|e| e.wallet_id.as_deref() == Some("wallet:pump-leader") && e.side == Some(Side::Sell)),
+        events
+            .iter()
+            .any(|e| e.wallet_id.as_deref() == Some("wallet:pump-leader")
+                && e.side == Some(Side::Sell)),
         "the pump leader must dump"
     );
     assert!(
-        events.iter().any(|e| matches!(e.event_type, EventType::LiquidityChange)),
+        events
+            .iter()
+            .any(|e| matches!(e.event_type, EventType::LiquidityChange)),
         "the rug must pull liquidity"
     );
     assert!(
-        events.iter().any(|e| e.wallet_id.as_deref().unwrap_or("").starts_with("wallet:wash-")),
+        events.iter().any(|e| e
+            .wallet_id
+            .as_deref()
+            .unwrap_or("")
+            .starts_with("wallet:wash-")),
         "the wash ring must trade"
     );
     assert!(
-        scenario.pools.iter().any(|p| p.archetype == Archetype::Sniper) || true,
+        scenario
+            .pools
+            .iter()
+            .any(|p| p.archetype == Archetype::Sniper)
+            || true,
         "sniper archetype is available for scenarios that ask for it"
     );
 }
@@ -124,12 +149,16 @@ fn supply_defects_are_present_for_the_detector() {
     let gap_from = defects.gap_after_s.unwrap() * 1_000_000;
     let gap_to = gap_from + defects.gap_length_s.unwrap() * 1_000_000;
     assert!(
-        events.iter().all(|e| !(e.observed_at_us >= gap_from && e.observed_at_us < gap_to)),
+        events
+            .iter()
+            .all(|e| !(e.observed_at_us >= gap_from && e.observed_at_us < gap_to)),
         "the declared gap must be empty"
     );
 
     assert!(
-        events.iter().any(|e| e.quality_flags.contains(&QualityFlag::Delayed)),
+        events
+            .iter()
+            .any(|e| e.quality_flags.contains(&QualityFlag::Delayed)),
         "late events must be marked"
     );
     assert!(
@@ -142,10 +171,23 @@ fn supply_defects_are_present_for_the_detector() {
 
 #[test]
 fn the_tiny_scenario_is_short_and_usable_for_tests() {
-    let scenario = Scenario::load(&fixture("synth_scenario_tiny.json")).expect("tiny scenario loads");
+    let scenario =
+        Scenario::load(&fixture("synth_scenario_tiny.json")).expect("tiny scenario loads");
     let events = generate(&scenario);
 
-    assert!(scenario.duration_s <= 600, "the tiny scenario is 10 virtual minutes");
-    assert!(events.len() >= 20, "it still produces a usable stream: {} events", events.len());
-    assert!(events.windows(2).all(|w| w[0].observed_at_us <= w[1].observed_at_us), "ordered by observation time");
+    assert!(
+        scenario.duration_s <= 600,
+        "the tiny scenario is 10 virtual minutes"
+    );
+    assert!(
+        events.len() >= 20,
+        "it still produces a usable stream: {} events",
+        events.len()
+    );
+    assert!(
+        events
+            .windows(2)
+            .all(|w| w[0].observed_at_us <= w[1].observed_at_us),
+        "ordered by observation time"
+    );
 }

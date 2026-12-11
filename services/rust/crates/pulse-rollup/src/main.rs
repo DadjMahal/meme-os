@@ -59,7 +59,11 @@ fn now_s() -> i64 {
         .unwrap_or(0)
 }
 
-async fn compute(client: &Client, start_s: i64, end_s: i64) -> Result<Rollup, tokio_postgres::Error> {
+async fn compute(
+    client: &Client,
+    start_s: i64,
+    end_s: i64,
+) -> Result<Rollup, tokio_postgres::Error> {
     let row = client
         .query_one(
             "with w as (select to_timestamp($1::bigint) as s, to_timestamp($2::bigint) as e),
@@ -106,7 +110,13 @@ async fn last_window(client: &Client) -> Result<Option<i64>, tokio_postgres::Err
     Ok(row.get::<_, Option<i64>>(0))
 }
 
-async fn record(client: &Client, start_s: i64, end_s: i64, rollup: &Rollup, missed: u32) -> Result<bool, tokio_postgres::Error> {
+async fn record(
+    client: &Client,
+    start_s: i64,
+    end_s: i64,
+    rollup: &Rollup,
+    missed: u32,
+) -> Result<bool, tokio_postgres::Error> {
     let metrics = serde_json::json!({
         "events": rollup.events,
         "new_tokens": rollup.new_tokens,
@@ -197,7 +207,10 @@ mod tests {
 
     #[test]
     fn the_window_is_stable_inside_the_same_minute() {
-        assert_eq!(window_bounds(1_000_141, 60, 0), window_bounds(1_000_199, 60, 0));
+        assert_eq!(
+            window_bounds(1_000_141, 60, 0),
+            window_bounds(1_000_199, 60, 0)
+        );
         assert_eq!(window_bounds(1_000_141, 60, 0), (1_000_080, 1_000_140));
     }
 
