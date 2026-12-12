@@ -1,0 +1,9 @@
+== F-201 acceptance (2026-12-12)
+   PASS  Tests\Feature\Auth\StarterLeftoversTest
+  Tests:    2 passed (5 assertions)
+
+-- vue-tsc: no error lines
+0
+
+-- snapshot: reports/sprint-04/screens/sidebar-user-menu.png (logo, product nav, user menu)
+-- exceptions: the bare word Laravel appears only in memeos/data/api.ts:1 (code comment, never rendered)
