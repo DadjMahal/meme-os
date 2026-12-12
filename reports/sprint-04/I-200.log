@@ -1,0 +1,9 @@
+== I-200 acceptance (2026-12-12)
+-- root cause: GitHub rejected the workflow (hashFiles in a job-level if) so every run failed before any job
+-- fixes: valid workflow; JetStream + stream topology in both jobs; pinned 1.94.1; redis/postgres services;
+-- contracts path; starter example test follows /
+
+-- three consecutive green runs:
+49018070208 f6a8859 https://github.com/DadjMahal/meme-os/actions/runs/49018070208
+49018463886 7cb81c4 https://github.com/DadjMahal/meme-os/actions/runs/49018463886
+49019182081 13057d3 https://github.com/DadjMahal/meme-os/actions/runs/49019182081

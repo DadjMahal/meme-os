@@ -254,7 +254,7 @@
 | F-200 | done | reports/sprint-04/F-200.log + reports/sprint-04/screens/login.png |
 | F-201 | done | reports/sprint-04/F-201.log + screens/sidebar-user-menu.png — 0 заборонених рядків, vue-tsc чисто |
 | F-202 | done | reports/sprint-04/F-202.log — внутрішній і доменний проходи з чистого профілю, негативний прогін падає |
-| I-200 | not started | - |
+| I-200 | done | reports/sprint-04/I-200.log — три останні запуски зелені (f6a8859, 7cb81c4, 13057d3) |
 | I-201 | done | reports/sprint-04/I-201.log — VERIFY_EXIT=0 на зеленому, =1 на зламаному кроці |
 | R-200 | done | reports/sprint-04/R-200.log — PASS 5/5 у кроці 7 воріт на цьому HEAD |
 | F-203 | done | reports/sprint-04/F-203.log |
