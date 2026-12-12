@@ -37,7 +37,7 @@ jobs:
       # the broker is started here on the host network; the bus stream lives on it.
       - name: NATS with JetStream
         run: |
-          docker run -d --name nats --network host nats:2.11-alpine -js
+          docker run -d --name nats --network host nats:2.11-alpine -js -m 8222
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && exit 0; sleep 1; done
           echo "nats did not become healthy" >&2; exit 1
       # I-200: the repository pins 1.94.1 in services/rust/rust-toolchain.toml. CI asks for the same
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: NATS with JetStream
         run: |
-          docker run -d --name nats --network host nats:2.11-alpine -js
+          docker run -d --name nats --network host nats:2.11-alpine -js -m 8222
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && exit 0; sleep 1; done
           echo "nats did not become healthy" >&2; exit 1
       - uses: shivammathur/setup-php@v2

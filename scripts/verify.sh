@@ -61,6 +61,12 @@ docker compose run --rm node-tools sh -c 'npx vue-tsc --noEmit && npm run build'
 docker compose run --rm node-tools sh -c '! ls public/build/assets | grep -q "^Welcome-"' \
   || fail "the starter kit Welcome page is still in the build (W-200)"
 
+# R-200: the bus proof belongs to the gate, not to a log written days ago. Five end-to-end runs,
+# one restarted consumer, one late consumer, then num_ack_pending 0 and an empty DLQ.
+step "Bus acceptance (R-034's proof, repeated on this HEAD)"
+bash scripts/bus-acceptance.sh 5 > reports/sprint-04/bus-acceptance.log 2>&1 \
+  || fail "bus acceptance (see reports/sprint-04/bus-acceptance.log)"
+
 step "Guardrails (secrets, determinism boundary, live execution flag)"
 if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|keypair.*\.json$|(^|/)id\.json$'; then
   fail "a .env or key file is tracked by git"
@@ -88,3 +94,6 @@ print('   UI registry: live %d, partial %d, mock %d of %d' % (counts['live'], co
 PY
 
 printf '\n\033[32mVERIFY OK: %d steps passed\033[0m\n' "$STEP"
+
+# I-201: the gate says what it means — success is exit 0, a failed step exits 1 via fail().
+exit 0
