@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -17,6 +18,14 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
+
+    // Sprint 04 (W-201, ADR-0029): one-click demo login exists only in local/testing and only when
+    // MEMEOS_DEMO_LOGIN=true. In any other environment the route is not registered at all.
+    if (DemoLoginController::enabled()) {
+        Route::post('demo-login', [DemoLoginController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('demo-login');
+    }
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 

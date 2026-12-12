@@ -250,7 +250,7 @@
 | Задача | Статус | Доказ |
 |---|---|---|
 | W-200 | done | reports/sprint-04/W-200.log — guest / → 302 /login, auth / → 302 /os, Welcome.vue видалено, у збірці 0 файлів Welcome-* |
-| W-201 | not started | - |
+| W-201 | done | reports/sprint-04/W-201.log — 5 тестів: усі 5 ролей входять одним запитом, невідома роль 422, audit auth.demo_login, прапорець off → 404, production → 404; MEMEOS_DEMO_LOGIN у .env.example |
 | F-200 | not started | - |
 | F-201 | not started | - |
 | F-202 | not started | - |

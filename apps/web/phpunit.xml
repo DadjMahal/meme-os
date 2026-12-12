@@ -33,6 +33,8 @@
         <env name="MEMEOS_BUS_TRANSPORT" value="log" force="true"/>
         <env name="MEMEOS_ANALYTICS_TICK" value="false" force="true"/>
         <env name="MEMEOS_DEMO_PASSWORD" value="memeos-demo-only" force="true"/>
+        <!-- Sprint 04 W-201: the one-click demo login is exercised by the suite; production tests flip the flag off. -->
+        <env name="MEMEOS_DEMO_LOGIN" value="true" force="true"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="PULSE_ENABLED" value="false" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>

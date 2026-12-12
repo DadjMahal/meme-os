@@ -22,6 +22,13 @@ return [
     'contracts_path' => env('MEMEOS_CONTRACTS_PATH', dirname(__DIR__, 3) . '/contracts'),
 
     /*
+     | Sprint 04 (W-201, ADR-0029): one-click demo login. It is a local convenience: the route is
+     | registered only when this is true AND the environment is local/testing. Off by default, so a
+     | deployment that forgets the placeholder still has no demo door.
+     */
+    'demo_login' => (bool) env('MEMEOS_DEMO_LOGIN', false),
+
+    /*
      | Task W-033: a run with no terminal event is closed as failed after this many seconds
      | (from the row's own created_at). The bus is the fast path; this is the safety net.
      */

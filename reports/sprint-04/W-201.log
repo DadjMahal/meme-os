@@ -1,0 +1,12 @@
+== W-201 acceptance (2026-12-12)
+
+   PASS  Tests\Feature\Auth\DemoLoginTest
+  ✓ every demo role enters the shell in one request                      1.19s  
+  ✓ an unknown role is rejected with 422 and nothing is signed in        0.04s  
+  ✓ every demo login writes an audit row                                 0.05s  
+  ✓ the door is closed when the flag is off                              0.05s  
+  ✓ the door is closed outside local and testing                         0.04s  
+  Tests:    5 passed (32 assertions)
+
+-- route list (local)
+  POST       demo-login .......... demo-login › Auth\DemoLoginController@store
