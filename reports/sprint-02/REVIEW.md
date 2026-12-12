@@ -84,10 +84,10 @@ core-запитом; власного сокет-коду не лишилось 
 | Що | Стан |
 |---|---|
 | `C:\Windows\System32\drivers\etc\hosts` | 3 статичні рядки `127.0.0.1 memeos.local` / `memeos.localhost` (за рішенням власника, без періодичного переписування) |
-| Hyper-V + Windows Firewall правила `WSL local docker 80/443/3000/3001/8000` | **видалені** 2026-12-08 з дозволу власника (`memeos-work/firewall-cleanup.log`); після видалення `memeos.local` → 200, `selfdev.local`/`muster.local` → 307 |
+| Hyper-V + Windows Firewall правила `WSL local docker 80/443/3000/3001/8000` | **видалені** 2026-12-08 з дозволу власника (тимчасова робоча тека агента, видалена 2026-12-12; результат нижче); після видалення `memeos.local` → 200, `selfdev.local`/`muster.local` → 307 |
 | Запланована задача «MEME OS local site health» | створена й **видалена** на прохання власника (мигало консольне вікно); schtasks: 0 |
 | `.wslconfig` (mirrored, 3 CPU, 3 GB, `vmIdleTimeout=-1`) | правка власника, не наша |
-| Робочі файли агента | `C:\Users\seria\Desktop\FreePi\memeos-work\` (поза репозиторієм) |
+| Робочі файли агента | тимчасова тека `memeos-work` поза репозиторієм; **видалена 2026-12-12**, докази перенесені в `reports/` |
 
 ---
 
