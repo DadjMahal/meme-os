@@ -31,6 +31,11 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
+    services:
+      # publish_it and the meme-bus integration tests talk to a real NATS; the rust job had none.
+      nats:
+        image: nats:2.11-alpine
+        ports: ["4222:4222"]
     steps:
       - uses: actions/checkout@v4
       # I-200: the repository pins 1.94.1 in services/rust/rust-toolchain.toml. CI asks for the same
@@ -40,6 +45,8 @@ jobs:
           toolchain: "1.94.1"
           components: rustfmt, clippy
       - working-directory: services/rust
+        env:
+          NATS_URL: nats://127.0.0.1:4222
         run: |
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets -- -D warnings
@@ -88,6 +95,8 @@ jobs:
           DB_PASSWORD: memeos_dev_only
           REDIS_HOST: 127.0.0.1
           NATS_URL: nats://127.0.0.1:4222
+          # .env.example points at the docker mount /contracts, which does not exist on a runner.
+          MEMEOS_CONTRACTS_PATH: ../contracts
         run: |
           composer install --no-interaction --prefer-dist
           if [ -f package.json ]; then npm ci && npm run build; fi   # Inertia pages need the Vite manifest (task F-001 adds vue-tsc)
