@@ -111,7 +111,7 @@ final class ResourceContractTest extends TestCase
         $meta = $body['meta'];
         $this->assertSame(
             // W-032/ADR-0016: meta.origin tells the reader whether the numbers are real, generated or both.
-            ['resource', 'widget', 'source', 'kind', 'as_of', 'confidence', 'notes', 'origin'],
+            ['resource', 'widget', 'source', 'kind', 'as_of', 'stale', 'confidence', 'notes', 'origin'],
             array_keys($meta),
             "{$key}: meta keys must match the schema (additionalProperties: false)"
         );
@@ -122,6 +122,12 @@ final class ResourceContractTest extends TestCase
         $this->assertTrue($meta['as_of'] === null || is_string($meta['as_of']), "{$key}: as_of must be a string or null");
         $this->assertTrue($meta['confidence'] === null || (is_numeric($meta['confidence']) && $meta['confidence'] >= 0 && $meta['confidence'] <= 1));
         $this->assertTrue($meta['notes'] === null || is_string($meta['notes']));
+
+        // W-210: freshness is part of the contract, and mock data can never be fresh.
+        $this->assertIsBool($meta['stale'], "{$key}: stale must be boolean");
+        if ($meta['source'] === 'mock') {
+            $this->assertTrue($meta['stale'], "{$key}: mock data cannot be fresh");
+        }
 
         // Widget shape from WIDGETS.md.
         $data = $body['data'];

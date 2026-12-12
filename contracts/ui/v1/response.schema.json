@@ -24,7 +24,8 @@
         "as_of",
         "confidence",
         "notes",
-        "origin"
+        "origin",
+        "stale"
       ],
       "properties": {
         "resource": {
@@ -88,6 +89,10 @@
             "mixed"
           ],
           "description": "ADR-0016: real market data, generated data, or both in one payload."
+        },
+        "stale": {
+          "type": "boolean",
+          "description": "Sprint 04 W-210: true when the data is older than the resource threshold or there is no as_of"
         }
       }
     }

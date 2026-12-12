@@ -1,0 +1,9 @@
+== W-210 acceptance (2026-12-12)
+-- contract: every resource now carries meta.stale (schema + 40 resource cases)
+   PASS  Tests\Feature\Ui\ResourceContractTest
+  Tests:    40 passed (802 assertions)
+-- thresholds: market/system 60 s, other 120 s, no as_of = stale
+  ✓ a market panel is fresh within a minute and stale after              1.46s  
+  ✓ analytical output is allowed more age                                0.02s  
+  ✓ no as of is stale                                                    0.02s  
+  Tests:    3 passed (5 assertions)

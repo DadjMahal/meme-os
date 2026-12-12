@@ -28,11 +28,34 @@ final class ResourceResponse
                 'source' => $res['status'],
                 'kind' => $res['kind'],
                 'as_of' => $asOf?->format('Y-m-d\TH:i:s\Z'),
+                // Sprint 04 (W-210): every response says whether its data is fresh. A mock, or a live
+                // resource whose last observation is older than its threshold, is stale - the screen
+                // shows an amber mark instead of pretending the number is current.
+                'stale' => self::stale($key, $asOf),
                 'confidence' => $confidence,
                 'notes' => $notes,
                 'origin' => $origin ?? self::origin($data, (string) $res['status']),
             ],
         ]);
+    }
+
+    /**
+     * Per-resource freshness threshold in seconds. Market and system panels move in seconds; analytical
+     * output is computed on a schedule, so it is allowed to be a few minutes old.
+     */
+    private const STALE_AFTER_S = 120;
+    private const STALE_AFTER_S_FAST = 60;
+
+    private static function stale(string $key, ?DateTimeInterface $asOf): bool
+    {
+        if ($asOf === null) {
+            return true;
+        }
+
+        $fast = str_starts_with($key, 'market.') || str_starts_with($key, 'system.') || str_starts_with($key, 'ops.');
+        $limit = $fast ? self::STALE_AFTER_S_FAST : self::STALE_AFTER_S;
+
+        return (time() - $asOf->getTimestamp()) > $limit;
     }
 
     /**

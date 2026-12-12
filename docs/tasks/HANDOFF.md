@@ -260,13 +260,13 @@
 | F-203 | done | reports/sprint-04/F-203.log |
 | F-204 | done | reports/sprint-04/F-204.log + reports/sprint-04/gallery.html |
 | I-202 | not started | - |
-| I-203 | not started | - |
+| I-203 | done | tag sprint-03/done -> 7cb81c4, перший коміт з зеленим CI (run 49018463886); старі теги не рухалися |
 | R-210 | not started | - |
 | R-211 | not started | - |
 | R-212 | not started | - |
 | D-200 | not started | - |
 | D-201 | not started | - |
-| W-210 | not started | - |
+| W-210 | done | reports/sprint-04/W-210.log — meta.stale у схемі й кожній відповіді, пороги 60/120 с, null as_of = stale |
 | W-211 | not started | - |
 | F-210 | not started | - |
 | AN-200 | not started | - |
