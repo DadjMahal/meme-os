@@ -244,3 +244,63 @@
 | F-034 | superseded | → F-110 |
 
 **Оновлення 2026-12-12 (перед здачею).** Ворота знову зелені після правки Rust-воріт (`4c655c0`): пін тулчейну 1.94.1 зробив `make verify` чутливим до нових лінтів, і один із них викрив `scenario_it` із `|| true` — тест, що не міг упасти. 16 знімків і `reports/sprint-03/gallery.html` переснято після блоку C (`30e1542`). Повний вивід воріт — `reports/sprint-03/verify-report.log`, фінальний звіт — `reports/sprint-03/REVIEW.md`.
+
+## [ПОМІЧНИК] Sprint 04 — 2026-12-12
+
+| Задача | Статус | Доказ |
+|---|---|---|
+| W-200 | not started | - |
+| W-201 | not started | - |
+| F-200 | not started | - |
+| F-201 | not started | - |
+| F-202 | not started | - |
+| I-200 | not started | - |
+| I-201 | not started | - |
+| R-200 | not started | - |
+| F-203 | not started | - |
+| F-204 | not started | - |
+| I-202 | not started | - |
+| I-203 | not started | - |
+| R-210 | not started | - |
+| R-211 | not started | - |
+| R-212 | not started | - |
+| D-200 | not started | - |
+| D-201 | not started | - |
+| W-210 | not started | - |
+| W-211 | not started | - |
+| F-210 | not started | - |
+| AN-200 | not started | - |
+| AN-201 | not started | - |
+| AN-202 | not started | - |
+| AN-203 | not started | - |
+| S-200 | not started | - |
+| S-201 | not started | - |
+| W-230 | not started | - |
+| F-230 | not started | - |
+| F-231 | not started | - |
+| F-232 | not started | - |
+| P-200 | not started | - |
+| F-240 | not started | - |
+| F-241 | not started | - |
+| F-242 | not started | - |
+| F-243 | not started | - |
+| F-244 | not started | - |
+| F-245 | not started | - |
+| F-246 | not started | - |
+| F-247 | not started | - |
+| F-248 | not started | - |
+| D-210 | not started | - |
+| W-220 | not started | - |
+| F-220 | not started | - |
+| F-221 | not started | - |
+| R-220 | not started | - |
+| R-221 | not started | - |
+| R-222 | not started | - |
+| R-223 | not started | - |
+| R-224 | not started | - |
+| A-200 | not started | - |
+| A-201 | not started | - |
+| A-202 | not started | - |
+| I-210 | not started | - |
+| I-211 | not started | - |
+| F-250 | not started | - |

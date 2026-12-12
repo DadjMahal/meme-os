@@ -1,0 +1,527 @@
+{
+ "_comment": "Source registry (ADR-0031, ADR-0032). Static contract: what each data source can give, what it needs from the owner, and which event types every UI resource needs. Runtime state (active / error / last event) is computed by the server, never stored here. Limits are the lead's planning budgets from public provider pages read on 2026-12-12 - task R-220 verifies them against the provider's own documentation before any request is sent.",
+ "version": 1,
+ "universes": {
+  "synthetic": {
+   "title": "Synthetic market",
+   "chain_ids": [
+    "synthetic-1"
+   ],
+   "badge": "LIVE · SYNTH"
+  },
+  "real": {
+   "title": "Solana mainnet",
+   "chain_ids": [
+    "solana-mainnet"
+   ],
+   "badge": "LIVE"
+  }
+ },
+ "event_types": [
+  "swap",
+  "pool_snapshot",
+  "pool_created",
+  "token_created",
+  "transfer",
+  "liquidity_change",
+  "migration"
+ ],
+ "sources": [
+  {
+   "id": "synthetic",
+   "title": "Synthetic market generator",
+   "universe": "synthetic",
+   "auth": "none",
+   "secret_env": null,
+   "forbidden_env": [],
+   "implemented": true,
+   "provides": [
+    "token_created",
+    "pool_created",
+    "swap",
+    "liquidity_change",
+    "pool_snapshot",
+    "transfer"
+   ],
+   "provides_wallets": true,
+   "source_metrics": [],
+   "budget": {},
+   "terms_doc": null,
+   "owner_action": null,
+   "task": "R-210"
+  },
+  {
+   "id": "dexscreener",
+   "title": "DexScreener public API (no key)",
+   "universe": "real",
+   "auth": "none",
+   "secret_env": null,
+   "forbidden_env": [],
+   "implemented": false,
+   "provides": [
+    "pool_created",
+    "pool_snapshot"
+   ],
+   "provides_wallets": false,
+   "source_metrics": [
+    "volume_window",
+    "trade_count_window",
+    "price_change_window"
+   ],
+   "budget": {
+    "requests_per_minute": 30
+   },
+   "terms_doc": "docs/sources/dexscreener.md",
+   "owner_action": null,
+   "task": "R-221"
+  },
+  {
+   "id": "helius",
+   "title": "Helius Solana RPC (API key)",
+   "universe": "real",
+   "auth": "api_key",
+   "secret_env": "HELIUS_API_KEY",
+   "forbidden_env": [],
+   "implemented": false,
+   "provides": [
+    "swap",
+    "transfer",
+    "liquidity_change",
+    "token_created"
+   ],
+   "provides_wallets": true,
+   "source_metrics": [],
+   "budget": {
+    "requests_per_second": 5,
+    "credits_per_day": 30000
+   },
+   "terms_doc": "docs/sources/helius.md",
+   "owner_action": "OA-2",
+   "task": "R-223"
+  },
+  {
+   "id": "gmgn",
+   "title": "GMGN Agent API (read only)",
+   "universe": "real",
+   "auth": "api_key",
+   "secret_env": "GMGN_API_KEY",
+   "forbidden_env": [
+    "GMGN_PRIVATE_KEY"
+   ],
+   "implemented": false,
+   "provides": [],
+   "provides_wallets": false,
+   "source_metrics": [
+    "holders",
+    "wallet_pnl",
+    "smart_money",
+    "contract_checks"
+   ],
+   "budget": {},
+   "terms_doc": "docs/sources/gmgn.md",
+   "owner_action": "OA-3",
+   "task": null
+  }
+ ],
+ "owner_actions": [
+  {
+   "id": "OA-1",
+   "kind": "decision",
+   "env": "MEMEOS_NETWORK",
+   "expected": "solana",
+   "title": "Confirm the MVP network: Solana",
+   "unlocks": "closes ADR-0013; real adapters stop being an assumption"
+  },
+  {
+   "id": "OA-2",
+   "kind": "key",
+   "env": "HELIUS_API_KEY",
+   "expected": null,
+   "title": "Helius API key (a free plan is enough to start)",
+   "unlocks": "real trades and wallets: Wallet Intelligence, Fraud Explorer, tape, paper runs on real pools"
+  },
+  {
+   "id": "OA-3",
+   "kind": "key",
+   "env": "GMGN_API_KEY",
+   "expected": null,
+   "title": "GMGN API key, read only - never the trading private key",
+   "unlocks": "holders, wallet P&L, smart money, contract checks (next sprint)"
+  },
+  {
+   "id": "OA-4",
+   "kind": "key",
+   "env": "DEEPSEEK_KEY",
+   "expected": null,
+   "title": "AI provider key and a daily money limit",
+   "unlocks": "agent texts from a real model instead of STUB"
+  }
+ ],
+ "resource_needs": {
+  "system.pulse": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "system.services": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "ops.audit_log": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "ops.kill_switch": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "analytics.jobs": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "analytics.runs": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "analytics.budgets": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "ai.models": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "ai.task_routes": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "ai.usage": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "projects.list": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "projects.launch_checklist": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "strategies.list": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "budget.ladder": {
+   "universe_scoped": false,
+   "all": [],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "market.pulse": {
+   "universe_scoped": true,
+   "all": [],
+   "any": [
+    "swap",
+    "pool_snapshot"
+   ],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "market.tokens": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "market.new_pools": {
+   "universe_scoped": true,
+   "all": [
+    "pool_created"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "market.liquidity_changes": {
+   "universe_scoped": true,
+   "all": [],
+   "any": [
+    "pool_snapshot",
+    "liquidity_change"
+   ],
+   "wallets": false,
+   "better_with": []
+  },
+  "market.tape": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": []
+  },
+  "candidates.new": {
+   "universe_scoped": true,
+   "all": [
+    "pool_created",
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "candidates.pipeline": {
+   "universe_scoped": true,
+   "all": [
+    "pool_created",
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "risk.alerts": {
+   "universe_scoped": true,
+   "all": [],
+   "any": [
+    "pool_snapshot",
+    "swap"
+   ],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "tokens.dossier": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "tokens.subscores": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "tokens.timeline": {
+   "universe_scoped": true,
+   "all": [],
+   "any": [
+    "pool_snapshot",
+    "swap"
+   ],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "wallets.ranking": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": true,
+   "better_with": []
+  },
+  "wallets.profile": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": true,
+   "better_with": []
+  },
+  "wallets.equity_curve": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": true,
+   "better_with": []
+  },
+  "wallets.hold_time_hist": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": true,
+   "better_with": []
+  },
+  "fraud.clusters": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": true,
+   "better_with": [
+    "transfer"
+   ]
+  },
+  "fraud.cases": {
+   "universe_scoped": true,
+   "all": [
+    "swap"
+   ],
+   "any": [],
+   "wallets": true,
+   "better_with": [
+    "transfer"
+   ]
+  },
+  "simulations.runs": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "simulations.latency_curve": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "simulations.comparison": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "performance.summary": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "budget.return_chart": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "budget.cost_breakdown": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "strategies.experiments": {
+   "universe_scoped": true,
+   "all": [
+    "pool_snapshot"
+   ],
+   "any": [],
+   "wallets": false,
+   "better_with": [
+    "swap"
+   ]
+  },
+  "analytics.insights": {
+   "universe_scoped": true,
+   "all": [],
+   "any": [
+    "pool_snapshot",
+    "swap",
+    "pool_created"
+   ],
+   "wallets": false,
+   "better_with": []
+  }
+ }
+}

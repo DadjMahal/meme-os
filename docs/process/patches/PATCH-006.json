@@ -1,0 +1,63 @@
+{
+ "patch": "006",
+ "created": "20261212",
+ "base": "meme-os-base-for-006.zip",
+ "files": [
+  {
+   "path": "contracts/sources/v1/sources.json",
+   "sha256": "e339ae359ab7f184043e87d9d5b18c0eabc3bfb78c9dfeda5469fb866fcd8077",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/architecture/DECISIONS-S04.md",
+   "sha256": "4d2bb30b62d30255f537fde6b7cadaff8f0037310ea7baba9412c53799f40a56",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/review/SPRINT-03-FINAL-LEAD-REVIEW.md",
+   "sha256": "f82208a07f1cf3857caceb3e306c94fb6c923931cd6a2f31ab472fd47cf1c9cf",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/BACKLOG-S04.md",
+   "sha256": "6bc713c5269cb1accd16970c68cc5a9f5f05a41a6deac728f5d9a8213fa13ccf",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/HANDOFF-S04-SECTION.md",
+   "sha256": "7c3252e570d501bb4fe0c3b672b39de94a31fa8b7d8d8d6f5dcf6e9a5c8dc19c",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/QUEUE-S04.txt",
+   "sha256": "1e1f4f7fb862c6f01637122a092e3d6a467a8e4e577ca994bc8793f9950ddd9b",
+   "base_sha256": null
+  },
+  {
+   "path": "docs/tasks/SPRINT-04.md",
+   "sha256": "6989c04657a4e6b99f53797a1ce7d709fc9c330fcd849895039dd13ecdcf059a",
+   "base_sha256": null
+  },
+  {
+   "path": "scripts/q4",
+   "sha256": "663473c28ab25c0dd4e50c90a87fd3844db3fd94af17786b144bc09b2f9b87dc",
+   "base_sha256": null
+  },
+  {
+   "path": "scripts/s04_setup.py",
+   "sha256": "64b2e0f7f1b4ac760b271db9557a44d424f73ffaa2272a85b40709cedb2ab488",
+   "base_sha256": null
+  },
+  {
+   "path": "services/research/memeos_research/sources_ref.py",
+   "sha256": "31dbfd4f9ca4d5ca6c250326f7ce19baa1e35ab94322882abc929e53ffe58f56",
+   "base_sha256": null
+  },
+  {
+   "path": "services/research/tests/test_sources_registry.py",
+   "sha256": "5b94e49beb487bc93d182cf18d0248559bd16f97a3523ddc26d63741ade99f25",
+   "base_sha256": null
+  }
+ ],
+ "deleted": []
+}

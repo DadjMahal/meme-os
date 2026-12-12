@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Sprint 04 queue: the same tool, another order file.
+exec python3 "$(dirname "$0")/queue.py" --queue docs/tasks/QUEUE-S04.txt "$@"
