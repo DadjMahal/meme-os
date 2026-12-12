@@ -31,6 +31,8 @@ pub struct Envelope {
 #[derive(Debug, Clone, Deserialize)]
 pub struct StartCommand {
     pub run_id: String,
+    // Part of the wire contract (`sim_start.schema.json`); the engine itself only reads the config.
+    #[allow(dead_code)]
     pub mode: String,
     pub config: serde_json::Value,
 }
@@ -126,6 +128,7 @@ pub fn admit(raw: &[u8], now_us: i64) -> Admit {
 /// Run the replay. Blocking and deterministic: the same job gives the same `result_hash` and the same
 /// `msg_id`, so a redelivered command repeats the work without duplicating the effect.
 /// Always returns exactly one terminal event: `completed` or `failed`.
+#[cfg_attr(not(test), allow(dead_code))] // used by the unit tests; serve.rs calls `execute_full`
 pub fn execute(job: &Job, dataset_root: &str, now_us: i64) -> Outgoing {
     execute_full(job, dataset_root, now_us, &mut |_| {}).0
 }

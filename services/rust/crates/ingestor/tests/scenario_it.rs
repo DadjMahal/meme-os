@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use ingestor::scenario::{generate, Archetype, Scenario};
+use ingestor::scenario::{generate, Archetype, PoolSpec, Scenario};
 use meme_contracts::{EventType, QualityFlag, Side};
 
 fn fixture(name: &str) -> PathBuf {
@@ -129,13 +129,35 @@ fn the_promised_archetypes_appear_in_the_stream() {
             .starts_with("wallet:wash-")),
         "the wash ring must trade"
     );
+}
+
+#[test]
+fn a_sniper_pool_is_front_loaded() {
+    let mut scenario = demo();
+    scenario.pools.push(PoolSpec {
+        token: "token:demo-sniper".to_string(),
+        archetype: Archetype::Sniper,
+        reserve_base: 500_000_000_000_000,
+        reserve_quote: 300_000_000_000,
+        dev_wallet: None,
+    });
+
+    let events = generate(&scenario);
+    let early_buys = events
+        .iter()
+        .filter(|e| e.pool_id.as_deref() == Some("pool:demo-sniper"))
+        .filter(|e| e.event_type == EventType::Swap && e.side == Some(Side::Buy))
+        .filter(|e| {
+            e.wallet_id
+                .as_deref()
+                .is_some_and(|w| w.starts_with("wallet:sniper-"))
+        })
+        .filter(|e| e.event_time_us < 10_000_000)
+        .count();
+
     assert!(
-        scenario
-            .pools
-            .iter()
-            .any(|p| p.archetype == Archetype::Sniper)
-            || true,
-        "sniper archetype is available for scenarios that ask for it"
+        early_buys >= 6,
+        "a sniper pool buys in its first window (10 s), got {early_buys}"
     );
 }
 

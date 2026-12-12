@@ -140,6 +140,8 @@ impl<'a> Builder<'a> {
         }
     }
 
+    // A scenario row genuinely carries this many fields; splitting it would only move the count.
+    #[allow(clippy::too_many_arguments)]
     fn push(
         &mut self,
         pool: &PoolSpec,

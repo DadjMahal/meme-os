@@ -157,7 +157,7 @@ pub async fn serve(config: RunConfig) -> Result<u64, String> {
         cursor.published += 1;
         write_json(&config.cursor_path, &cursor)?;
 
-        if index % 50 == 0 {
+        if index.is_multiple_of(50) {
             heartbeat(&telemetry, cursor.published, index, false).await;
         }
     }

@@ -173,7 +173,6 @@ async fn handle(bus: &Bus, dataset_root: &str, msg: Delivery) {
             // Drain a `progress` that raced with the engine finishing.
             if total.is_none() {
                 if let Ok(events_total) = loaded_rx.try_recv() {
-                    total = Some(events_total);
                     let ev = command::progress(&job, 0, events_total, meme_bus::now_us());
                     let _ = bus.publish(&ev.subject, &ev.msg_id, &ev.body).await;
                 }
