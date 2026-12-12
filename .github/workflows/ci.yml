@@ -38,8 +38,10 @@ jobs:
       - name: NATS with JetStream
         run: |
           docker run -d --name nats --network host nats:2.11-alpine -js -m 8222
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && exit 0; sleep 1; done
-          echo "nats did not become healthy" >&2; exit 1
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8222/healthz >/dev/null || { echo "nats did not become healthy" >&2; exit 1; }
+          # The tests publish into MARKET_EVENTS, so the stream topology from contracts/nats must exist.
+          docker run --rm --network host -v "${{ github.workspace }}/contracts:/contracts:ro" -v "${{ github.workspace }}/scripts/nats-init.sh:/nats-init.sh:ro" natsio/nats-box:0.16.0 sh /nats-init.sh /contracts/nats/streams.json /contracts/nats/consumers.json nats://127.0.0.1:4222
       # I-200: the repository pins 1.94.1 in services/rust/rust-toolchain.toml. CI asks for the same
       # version explicitly, so a green local gate and a green CI job run on the same compiler.
       - uses: dtolnay/rust-toolchain@master
@@ -84,8 +86,10 @@ jobs:
       - name: NATS with JetStream
         run: |
           docker run -d --name nats --network host nats:2.11-alpine -js -m 8222
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && exit 0; sleep 1; done
-          echo "nats did not become healthy" >&2; exit 1
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8222/healthz >/dev/null || { echo "nats did not become healthy" >&2; exit 1; }
+          # The tests publish into MARKET_EVENTS, so the stream topology from contracts/nats must exist.
+          docker run --rm --network host -v "${{ github.workspace }}/contracts:/contracts:ro" -v "${{ github.workspace }}/scripts/nats-init.sh:/nats-init.sh:ro" natsio/nats-box:0.16.0 sh /nats-init.sh /contracts/nats/streams.json /contracts/nats/consumers.json nats://127.0.0.1:4222
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"

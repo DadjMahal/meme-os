@@ -1,0 +1,2274 @@
+
+[1m== 1. Python reference model (tests/test_*.py)[0m
+..................................................................................................................
+----------------------------------------------------------------------
+Ran 114 tests in 3.929s
+
+OK
+PAGE  http://127.0.0.1:40405/boom  status=500
+  WARN  no element with id="app" in the page (not an Inertia page?)
+  -> no-js-entry: the page references no script: nothing can render the app
+  -> page-status: the page itself does not answer 200
+RESULT: 2 problem(s): no-js-entry, page-status
+PAGE  http://127.0.0.1:1/nothing  status=None
+  -> page-unreachable: the page cannot be fetched (DNS, TLS, proxy or the app is down)
+RESULT: 1 problem(s): page-unreachable
+PAGE  http://127.0.0.1:40405/good  status=200
+  EXT   style  https://fonts.bunny.net/css?family=x  external, not fetched
+  OK    script http://127.0.0.1:40405/build/assets/app-1.js  200 application/javascript 14 B
+  OK    style  http://127.0.0.1:40405/build/assets/app-1.css  200 text/css 6 B
+  OK    script http://127.0.0.1:40405/build/assets/app-1.js  200 application/javascript 14 B
+RESULT: OK
+/tmp/tmppec2lo1k/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmppec2lo1k/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+patch 002: {'same': 3}
+/tmp/tmp590sc08s/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp590sc08s/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+DRY RUN patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+/tmp/tmpuekw81dp/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpuekw81dp/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+CONFLICT         a.txt
+updated          b.txt
+added            new.txt
+CONFLICT-delete  gone.txt
+patch 002: {'CONFLICT': 1, 'CONFLICT-delete': 1, 'added': 1, 'updated': 1}
+2 conflict(s): merge each <file>.incoming-002 by hand, delete it, and list the merge in docs/tasks/HANDOFF.md
+unresolved patch conflicts, merge them first:
+  a.txt.incoming-002
+/tmp/tmpaqi_azjj/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpaqi_azjj/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp5ivotfa6/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp5ivotfa6/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp5ivotfa6/asst/meme-os-return-001-D.zip: 5 files (vendor/, node_modules/, target/, storage/, .env and key material are never included)
+
+[1m== 2. Fixtures are deterministic and committed[0m
+
+[1m== 3. Rust: fmt, clippy -D warnings, tests[0m
+info: syncing channel updates for 1.94.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-03-26 for version 1.94.1 (e408947bf 2026-03-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.94.1-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+    Checking cfg-if v1.0.5
+   Compiling libc v0.2.191
+    Checking typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.10
+   Compiling serde v1.0.229
+   Compiling version_check v0.9.5
+   Compiling generic-array v0.14.7
+    Checking memchr v2.8.4
+    Checking zeroize v1.9.2
+    Checking stable_deref_trait v1.2.1
+    Checking block-buffer v0.10.4
+    Checking crypto-common v0.1.7
+    Checking getrandom v0.2.17
+    Checking pin-project-lite v0.2.19
+    Checking digest v0.10.7
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+    Checking errno v0.3.15
+    Checking futures-sink v0.3.34
+    Checking smallvec v1.16.6
+   Compiling cc v1.13.0
+    Checking futures-core v0.3.34
+    Checking signal-hook-registry v1.4.9
+    Checking rustls-pki-types v1.16.0
+    Checking socket2 v0.6.5
+    Checking mio v1.2.5
+   Compiling synstructure v0.14.0
+   Compiling syn v2.0.119
+   Compiling ring v0.17.14
+   Compiling zerocopy v0.8.66
+    Checking cpufeatures v0.2.17
+    Checking itoa v1.0.19
+   Compiling zmij v1.0.23
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+    Checking zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+    Checking yoke v0.8.4
+   Compiling zerovec-derive v0.11.7
+    Checking bytes v1.12.2
+    Checking zerovec v0.11.9
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+    Checking tinystr v0.8.5
+    Checking tokio v1.54.1
+    Checking litemap v0.8.3
+    Checking writeable v0.6.4
+    Checking utf_types v1.0.0
+   Compiling serde_json v1.0.156
+    Checking utf8_iter v1.1.0
+    Checking icu_locale_core v2.4.0
+    Checking zerotrie v0.2.5
+    Checking potential_utf v0.1.6
+   Compiling futures-macro v0.3.34
+    Checking sha2 v0.10.9
+    Checking futures-channel v0.3.34
+    Checking rand_core v0.6.4
+   Compiling semver v1.0.28
+    Checking futures-io v0.3.34
+   Compiling icu_properties_data v2.4.0
+    Checking futures-task v0.3.34
+    Checking untrusted v0.9.0
+    Checking base64ct v1.8.3
+    Checking slab v0.4.12
+   Compiling icu_normalizer_data v2.4.0
+    Checking subtle v2.6.1
+    Checking pem-rfc7468 v0.7.0
+    Checking futures-util v0.3.34
+    Checking ppv-lite86 v0.2.21
+   Compiling rustc_version v0.4.1
+    Checking icu_collections v2.4.0
+    Checking icu_provider v2.4.0
+    Checking const-oid v0.9.6
+    Checking percent-encoding v2.3.2
+    Checking once_cell v1.21.4
+    Checking der v0.7.10
+   Compiling curve25519-dalek v4.1.3
+    Checking rand_chacha v0.3.1
+    Checking tokio-util v0.7.20
+    Checking signature v2.2.0
+    Checking log v0.4.35
+   Compiling rustls v0.23.48
+    Checking rand v0.8.8
+    Checking icu_normalizer v2.4.0
+    Checking spki v0.7.3
+    Checking icu_properties v2.4.0
+    Checking rustls-webpki v0.103.17
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling httparse v1.10.1
+    Checking idna_adapter v1.2.2
+    Checking pkcs8 v0.10.2
+    Checking ed25519 v2.2.3
+    Checking aho-corasick v1.1.5
+   Compiling portable-atomic v1.15.0
+    Checking openssl-probe v0.2.2
+    Checking regex-syntax v0.8.12
+   Compiling thiserror v1.0.69
+    Checking rustls-native-certs v0.8.5
+    Checking ed25519-dalek v2.2.0
+    Checking signatory v0.27.1
+    Checking idna v1.1.0
+    Checking regex-automata v0.4.19
+    Checking futures-executor v0.3.34
+    Checking tracing-core v0.1.36
+    Checking tokio-rustls v0.26.6
+    Checking form_urlencoded v1.2.3
+   Compiling tracing-attributes v0.1.31
+   Compiling thiserror-impl v1.0.69
+    Checking http v1.6.0
+   Compiling pin-project-internal v1.2.0
+    Checking rustls-pemfile v2.2.0
+    Checking deranged v0.5.9
+    Checking base64 v0.22.1
+    Checking powerfmt v0.2.1
+    Checking time-core v0.1.9
+    Checking data-encoding v2.11.1
+    Checking num-conv v0.2.2
+    Checking openssl-probe v0.1.6
+    Checking time v0.3.55
+    Checking rustls-native-certs v0.7.3
+    Checking tokio-websockets v0.10.1
+    Checking nkeys v0.4.5
+    Checking pin-project v1.2.0
+    Checking regex v1.13.2
+    Checking tracing v0.1.44
+    Checking url v2.5.9
+    Checking futures v0.3.34
+    Checking nuid v0.5.0
+    Checking rustls-webpki v0.102.8
+    Checking tryhard v0.5.2
+    Checking serde_nanos v0.1.4
+   Compiling serde_repr v0.1.21
+    Checking meme-contracts v0.1.0 (/workspace/services/rust/crates/meme-contracts)
+    Checking hybrid-array v0.4.15
+    Checking async-nats v0.38.0
+    Checking cmov v0.5.4
+    Checking block-buffer v0.12.2
+    Checking ctutils v0.4.9
+    Checking crypto-common v0.2.2
+    Checking const-oid v0.10.3
+   Compiling getrandom v0.4.4
+    Checking cpufeatures v0.3.1
+    Checking rand_core v0.10.1
+    Checking sim-core v0.1.0 (/workspace/services/rust/crates/sim-core)
+    Checking digest v0.11.3
+    Checking tinyvec v1.13.3
+    Checking unicode-normalization v0.1.26
+    Checking chacha20 v0.10.2
+    Checking unicode-properties v0.1.5
+    Checking unicode-bidi v0.3.18
+   Compiling parking_lot_core v0.9.12
+    Checking rand v0.10.5
+    Checking stringprep v0.1.5
+    Checking md-5 v0.11.0
+    Checking hmac v0.13.0
+    Checking sha2 v0.11.3
+    Checking byteorder v1.5.1
+    Checking fallible-iterator v0.2.0
+    Checking siphasher v1.0.4
+    Checking base64 v0.23.1
+    Checking scopeguard v1.2.0
+    Checking lock_api v0.4.14
+    Checking postgres-protocol v0.6.13
+    Checking phf_shared v0.13.1
+    Checking postgres-types v0.2.15
+    Checking parking_lot v0.12.5
+    Checking phf v0.13.1
+   Compiling async-trait v0.1.92
+    Checking whoami v2.1.3
+    Checking hex v0.4.3
+    Checking meme-bus v0.1.0 (/workspace/services/rust/crates/meme-bus)
+    Checking tokio-postgres v0.7.19
+    Checking ingestor v0.1.0 (/workspace/services/rust/crates/ingestor)
+    Checking store-writer v0.1.0 (/workspace/services/rust/crates/store-writer)
+    Checking pulse-rollup v0.1.0 (/workspace/services/rust/crates/pulse-rollup)
+    Checking sim-runner v0.1.0 (/workspace/services/rust/crates/sim-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 39.00s
+   Compiling cfg-if v1.0.5
+   Compiling typenum v1.20.1
+   Compiling libc v0.2.191
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling memchr v2.8.4
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling zeroize v1.9.2
+   Compiling zerofrom v0.1.8
+   Compiling digest v0.10.7
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.4
+   Compiling getrandom v0.2.17
+   Compiling serde v1.0.229
+   Compiling pin-project-lite v0.2.19
+   Compiling zerovec v0.11.9
+   Compiling cpufeatures v0.2.17
+   Compiling itoa v1.0.19
+   Compiling sha2 v0.10.9
+   Compiling bytes v1.12.2
+   Compiling rustls-pki-types v1.16.0
+   Compiling errno v0.3.15
+   Compiling futures-sink v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling smallvec v1.16.6
+   Compiling signal-hook-registry v1.4.9
+   Compiling tinystr v0.8.5
+   Compiling zmij v1.0.23
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling icu_locale_core v2.4.0
+   Compiling utf8_iter v1.1.0
+   Compiling tokio v1.54.1
+   Compiling serde_json v1.0.156
+   Compiling zerocopy v0.8.66
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling rand_core v0.6.4
+   Compiling subtle v2.6.1
+   Compiling base64ct v1.8.3
+   Compiling untrusted v0.9.0
+   Compiling ring v0.17.14
+   Compiling ppv-lite86 v0.2.21
+   Compiling pem-rfc7468 v0.7.0
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling futures-channel v0.3.34
+   Compiling once_cell v1.21.4
+   Compiling const-oid v0.9.6
+   Compiling futures-task v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling slab v0.4.12
+   Compiling der v0.7.10
+   Compiling futures-util v0.3.34
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling rand_chacha v0.3.1
+   Compiling signature v2.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling rand v0.8.8
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling spki v0.7.3
+   Compiling tokio-util v0.7.20
+   Compiling rustls-webpki v0.103.17
+   Compiling log v0.4.35
+   Compiling curve25519-dalek v4.1.3
+   Compiling rustls v0.23.48
+   Compiling idna_adapter v1.2.2
+   Compiling pkcs8 v0.10.2
+   Compiling ed25519 v2.2.3
+   Compiling aho-corasick v1.1.5
+   Compiling openssl-probe v0.2.2
+   Compiling regex-syntax v0.8.12
+   Compiling tokio-rustls v0.26.6
+   Compiling regex-automata v0.4.19
+   Compiling rustls-native-certs v0.8.5
+   Compiling ed25519-dalek v2.2.0
+   Compiling signatory v0.27.1
+   Compiling idna v1.1.0
+   Compiling httparse v1.10.1
+   Compiling futures-executor v0.3.34
+   Compiling form_urlencoded v1.2.3
+   Compiling tracing-core v0.1.36
+   Compiling http v1.6.0
+   Compiling rustls-pemfile v2.2.0
+   Compiling deranged v0.5.9
+   Compiling num-conv v0.2.2
+   Compiling powerfmt v0.2.1
+   Compiling time-core v0.1.9
+   Compiling data-encoding v2.11.1
+   Compiling base64 v0.22.1
+   Compiling openssl-probe v0.1.6
+   Compiling tokio-websockets v0.10.1
+   Compiling rustls-native-certs v0.7.3
+   Compiling time v0.3.55
+   Compiling nkeys v0.4.5
+   Compiling pin-project v1.2.0
+   Compiling tracing v0.1.44
+   Compiling thiserror v1.0.69
+   Compiling url v2.5.9
+   Compiling futures v0.3.34
+   Compiling regex v1.13.2
+   Compiling portable-atomic v1.15.0
+   Compiling nuid v0.5.0
+   Compiling tryhard v0.5.2
+   Compiling rustls-webpki v0.102.8
+   Compiling serde_nanos v0.1.4
+   Compiling meme-contracts v0.1.0 (/workspace/services/rust/crates/meme-contracts)
+   Compiling async-nats v0.38.0
+   Compiling sim-core v0.1.0 (/workspace/services/rust/crates/sim-core)
+   Compiling hybrid-array v0.4.15
+   Compiling cmov v0.5.4
+   Compiling ctutils v0.4.9
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling const-oid v0.10.3
+   Compiling digest v0.11.3
+   Compiling cpufeatures v0.3.1
+   Compiling rand_core v0.10.1
+   Compiling tinyvec v1.13.3
+   Compiling getrandom v0.4.4
+   Compiling chacha20 v0.10.2
+   Compiling unicode-normalization v0.1.26
+   Compiling unicode-bidi v0.3.18
+   Compiling unicode-properties v0.1.5
+   Compiling stringprep v0.1.5
+   Compiling rand v0.10.5
+   Compiling sha2 v0.11.3
+   Compiling md-5 v0.11.0
+   Compiling hmac v0.13.0
+   Compiling fallible-iterator v0.2.0
+   Compiling byteorder v1.5.1
+   Compiling siphasher v1.0.4
+   Compiling base64 v0.23.1
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling postgres-protocol v0.6.13
+   Compiling phf_shared v0.13.1
+   Compiling meme-bus v0.1.0 (/workspace/services/rust/crates/meme-bus)
+   Compiling parking_lot_core v0.9.12
+   Compiling ingestor v0.1.0 (/workspace/services/rust/crates/ingestor)
+   Compiling parking_lot v0.12.5
+   Compiling postgres-types v0.2.15
+   Compiling phf v0.13.1
+   Compiling whoami v2.1.3
+   Compiling hex v0.4.3
+   Compiling tokio-postgres v0.7.19
+   Compiling store-writer v0.1.0 (/workspace/services/rust/crates/store-writer)
+   Compiling pulse-rollup v0.1.0 (/workspace/services/rust/crates/pulse-rollup)
+   Compiling sim-runner v0.1.0 (/workspace/services/rust/crates/sim-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 01s
+     Running unittests src/lib.rs (target/debug/deps/ingestor-f32f03c512cbc8ba)
+     Running unittests src/main.rs (target/debug/deps/ingestor-5589a5c1860e78da)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gaps_it.rs (target/debug/deps/gaps_it-17c20c7d70af1232)
+
+running 3 tests
+test late_and_corrected_events_are_reported ... ok
+test a_gap_flag_is_never_duplicated ... ok
+test the_declared_gap_is_found_and_nothing_else_is_flagged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/golden.rs (target/debug/deps/golden-7ac934d32b2e7eb4)
+
+running 3 tests
+test the_dataset_is_ordered_by_observation_time ... ok
+test every_event_id_is_derived_from_the_source_fact ... ok
+test the_synthetic_source_matches_the_canonical_dataset_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/publish_it.rs (target/debug/deps/publish_it-34696d447d09eab3)
+
+running 3 tests
+test the_subject_follows_the_stream_contract ... ok
+test replaying_the_same_dataset_answers_with_the_same_sequences ... ok
+test a_full_dataset_passes_through_the_bounded_channel ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/record_it.rs (target/debug/deps/record_it-426a5b0020fae7e8)
+
+running 3 tests
+test the_published_body_is_the_recorded_body ... ok
+test the_source_hands_events_out_in_file_order_and_then_stops ... ok
+test parsing_and_re_serializing_gives_the_recorded_line_back ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/scenario_it.rs (target/debug/deps/scenario_it-a3c2c4a5084ea0b4)
+
+running 8 tests
+test pools_stay_consistent_with_the_integer_cpmm_formula ... ok
+test a_sniper_pool_is_front_loaded ... ok
+test supply_defects_are_present_for_the_detector ... ok
+test synthetic_events_cannot_pretend_to_be_a_real_chain ... ok
+test the_promised_archetypes_appear_in_the_stream ... ok
+test the_tiny_scenario_is_short_and_usable_for_tests ... ok
+test a_different_seed_produces_a_different_market ... ok
+test the_generator_is_a_pure_function_of_scenario_and_seed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+     Running unittests src/lib.rs (target/debug/deps/meme_bus-cf2ecb6aeb9a7669)
+
+running 2 tests
+test tests::health_is_degraded_until_the_consumer_is_attached ... ok
+test tests::instance_id_is_a_single_subject_token ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nats_it.rs (target/debug/deps/nats_it-880de5ba73051ac6)
+
+running 3 tests
+test g1_publish_is_acknowledged_and_deduplicated ... ok
+test g1_publish_without_a_stream_fails_quickly ... ok
+test g1_missing_server_fails_the_publish_but_not_the_process ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.53s
+
+     Running unittests src/lib.rs (target/debug/deps/meme_contracts-4d10bc403cde1a1b)
+
+running 2 tests
+test tests::sample_events_roundtrip ... ok
+test tests::event_id_is_stable_and_matches_python_fixture_generator ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/pulse_rollup-129acba5fe51d0a3)
+
+running 5 tests
+test tests::a_repeated_window_is_not_a_gap ... ok
+test tests::the_window_is_the_last_closed_one ... ok
+test tests::the_window_is_stable_inside_the_same_minute ... ok
+test tests::three_skipped_windows_are_counted_as_three ... ok
+test tests::a_first_run_has_no_missed_windows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/sim_core-b5d90d02d598aec6)
+
+running 7 tests
+test fill::tests::splitmix_known_value ... ok
+test fill::tests::matches_reference_vectors ... ok
+test replay::tests::added_delay_changes_the_fill_in_a_rising_market ... ok
+test replay::tests::budget_below_order_size_is_rejected_not_silently_resized ... ok
+test replay::tests::quote_is_taken_at_arrival_not_at_signal ... ok
+test replay::tests::same_dataset_and_config_give_identical_result ... ok
+test replay::tests::orphaned_snapshot_is_not_market_truth ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/debug/deps/sim_runner-f0a63665e518b817)
+
+running 11 tests
+test command::tests::dataset_ref_outside_the_allowed_roots_is_rejected ... ok
+test command::tests::a_command_past_its_deadline_is_rejected_with_a_failed_event ... ok
+test command::tests::garbage_is_poison_not_a_crash ... ok
+test command::tests::run_id_must_be_one_subject_token ... ok
+test command::tests::a_valid_command_is_accepted_and_keeps_the_correlation ... ok
+test store::tests::a_known_instant_matches_the_calendar ... ok
+test store::tests::a_leap_day_exists ... ok
+test store::tests::microseconds_survive_the_conversion ... ok
+test store::tests::statuses_match_the_table_comment ... ok
+test command::tests::execute_always_returns_one_terminal_event_with_a_stable_idempotency_key ... ok
+test store::tests::epoch_is_1970 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/store_writer-200e04123bd328b1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ingestor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meme_bus
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meme_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests sim_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+[1m== 4. Sample replay is reproducible (two runs, byte-identical)[0m
+info: syncing channel updates for 1.94.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-03-26 for version 1.94.1 (e408947bf 2026-03-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.94.1-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+info: syncing channel updates for 1.94.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-03-26 for version 1.94.1 (e408947bf 2026-03-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.94.1-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+   result_hash sample-replay: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+
+[1m== 5. Laravel: php artisan test (PostgreSQL)[0m
+ Container memeos-postgres-1  Running
+ Container memeos-nats-1  Running
+ Container memeos-redis-1  Running
+time="2026-12-12T19:21:33Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+#0 building with "default" instance using docker driver
+
+#1 [web-tools internal] load build definition from Dockerfile
+#1 transferring dockerfile: 512B done
+#1 DONE 0.1s
+
+#2 [web-tools internal] load metadata for docker.io/library/composer:2
+#2 DONE 2.4s
+
+#3 [web-tools internal] load metadata for docker.io/library/php:8.4-cli
+#3 DONE 2.5s
+
+#4 [web-tools internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.1s
+
+#5 [web-tools stage-0 1/4] FROM docker.io/library/php:8.4-cli@sha256:150f2510d8d74a01a9dffa2fcaf1ec59050b9b8d6cf5c29ffa32b668f4fa0f01
+#5 resolve docker.io/library/php:8.4-cli@sha256:150f2510d8d74a01a9dffa2fcaf1ec59050b9b8d6cf5c29ffa32b668f4fa0f01 0.1s done
+#5 DONE 0.9s
+
+#6 [web-tools] FROM docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+#6 resolve docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f 0.1s done
+#6 DONE 1.1s
+
+#7 [web-tools stage-0 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev     && docker-php-ext-install pdo_pgsql pcntl sockets zip bcmath     && pecl install redis     && docker-php-ext-enable redis     && rm -rf /var/lib/apt/lists/*
+#7 0.761 Hit:1 http://deb.debian.org/debian trixie InRelease
+#7 0.842 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#7 1.040 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#7 1.289 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+#7 ...
+
+#6 [web-tools] FROM docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+#6 sha256:aa636968f382ee8ae664319a831937eaaa426e06b684fa99d31ef70e0bd13e31 93B / 93B 0.3s done
+#6 sha256:38e2b1869b7d170eb450aba81ddc7fdc3915d1ff109257c8679eb3053dfd3a20 419B / 419B 0.5s done
+#6 sha256:e4263ef379a65deddb3fdb4d97c819c0b6d7288543108d299377bb579dc33d03 254B / 254B 1.1s done
+#6 sha256:15a6814c6efab017bd5f2fd6bbd14a7c1dc1faeaa32d4aaa0cf2d9e909ead373 1.10MB / 1.10MB 3.3s done
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 1.05MB / 32.66MB 4.7s
+#6 sha256:7477a75809008ee0e5b6f3c2ea4efa8057ee4b36ac876d400fba7e028ab2a66b 22.36kB / 22.36kB 0.8s done
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 1.05MB / 22.94MB 3.8s
+#6 sha256:31f20a86d41d82abb719f832f91ddfb8db7d2836c3a796d453841983183b2ccf 2.45kB / 2.45kB 0.5s done
+#6 sha256:cafbb0c23aa63479c8a1d6f80dc603ec70d58865c34148ec7059d24201a9a7e7 489B / 489B 1.0s done
+#6 sha256:8b8ed5394f69de609f6724362a4f8e2f0848e4665c8e6456ef328cb461bd8f41 215B / 215B 0.2s done
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 2.10MB / 14.62MB 2.0s
+#6 sha256:2dce0980ab737c9c9861438524c125ddf6072d5452178700ee081fdfb61ad166 946B / 946B 0.3s done
+#6 sha256:67b5f11f599ddc12c49f932a8ca41e8352fced62374367aaf3ff1934a4959fa3 0B / 3.47MB 1.4s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 3.15MB / 14.62MB 3.0s
+#6 sha256:67b5f11f599ddc12c49f932a8ca41e8352fced62374367aaf3ff1934a4959fa3 1.05MB / 3.47MB 2.9s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 4.19MB / 14.62MB 3.6s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 3.15MB / 22.94MB 6.2s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 5.24MB / 14.62MB 4.4s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 6.29MB / 14.62MB 5.4s
+#6 sha256:67b5f11f599ddc12c49f932a8ca41e8352fced62374367aaf3ff1934a4959fa3 2.10MB / 3.47MB 4.8s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 7.34MB / 14.62MB 6.6s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 3.15MB / 32.66MB 9.5s
+#6 sha256:67b5f11f599ddc12c49f932a8ca41e8352fced62374367aaf3ff1934a4959fa3 3.15MB / 3.47MB 7.2s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 5.24MB / 22.94MB 9.8s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 8.39MB / 14.62MB 8.0s
+#6 sha256:67b5f11f599ddc12c49f932a8ca41e8352fced62374367aaf3ff1934a4959fa3 3.47MB / 3.47MB 9.3s done
+#6 extracting sha256:67b5f11f599ddc12c49f932a8ca41e8352fced62374367aaf3ff1934a4959fa3 0.1s done
+#6 extracting sha256:2dce0980ab737c9c9861438524c125ddf6072d5452178700ee081fdfb61ad166
+#6 extracting sha256:2dce0980ab737c9c9861438524c125ddf6072d5452178700ee081fdfb61ad166 0.0s done
+#6 extracting sha256:8b8ed5394f69de609f6724362a4f8e2f0848e4665c8e6456ef328cb461bd8f41 0.0s done
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 9.44MB / 14.62MB 10.2s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 10.49MB / 14.62MB 11.6s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 4.19MB / 32.66MB 14.6s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 7.34MB / 22.94MB 14.6s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 11.53MB / 14.62MB 12.9s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 12.58MB / 14.62MB 14.9s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 13.63MB / 14.62MB 16.5s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 5.24MB / 32.66MB 19.7s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 9.44MB / 22.94MB 19.1s
+#6 ...
+
+#7 [web-tools stage-0 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev     && docker-php-ext-install pdo_pgsql pcntl sockets zip bcmath     && pecl install redis     && docker-php-ext-enable redis     && rm -rf /var/lib/apt/lists/*
+#7 20.73 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+#7 20.78 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [329 kB]
+#7 21.44 Fetched 10.1 MB in 21s (481 kB/s)
+#7 21.44 Reading package lists...
+#7 22.07 Reading package lists...
+#7 22.61 Building dependency tree...
+#7 22.76 Reading state information...
+#7 22.97 The following additional packages will be installed:
+#7 22.97   git-man libcurl3t64-gnutls liberror-perl libexpat1 libngtcp2-16
+#7 22.97   libngtcp2-crypto-gnutls8 libpq5 libssl-dev libssl3t64 libzip5 openssl
+#7 22.97   openssl-provider-legacy zipcmp zipmerge ziptool zlib1g-dev
+#7 22.97 Suggested packages:
+#7 22.97   gettext-base git-doc git-email git-gui gitk gitweb git-cvs git-mediawiki
+#7 22.97   git-svn postgresql-doc-17 libssl-doc zip
+#7 22.97 Recommended packages:
+#7 22.97   less ssh-client
+#7 23.08 The following NEW packages will be installed:
+#7 23.08   git git-man libcurl3t64-gnutls liberror-perl libexpat1 libngtcp2-16
+#7 23.08   libngtcp2-crypto-gnutls8 libpq-dev libpq5 libssl-dev libzip-dev libzip5
+#7 23.08   unzip zipcmp zipmerge ziptool zlib1g-dev
+#7 23.08 The following packages will be upgraded:
+#7 23.08   libssl3t64 openssl openssl-provider-legacy
+#7 23.87 3 upgraded, 17 newly installed, 0 to remove and 8 not upgraded.
+#7 23.87 Need to get 20.9 MB of archives.
+#7 23.87 After this operation, 75.2 MB of additional disk space will be used.
+#7 23.87 Get:1 http://deb.debian.org/debian trixie/main amd64 libexpat1 amd64 2.9.0-1~deb13u1 [126 kB]
+#7 24.57 Get:2 http://deb.debian.org/debian-security trixie-security/main amd64 openssl-provider-legacy amd64 3.5.10-1~deb13u1 [326 kB]
+#7 25.21 Get:3 http://deb.debian.org/debian-security trixie-security/main amd64 libssl3t64 amd64 3.5.10-1~deb13u1 [2472 kB]
+#7 26.62 Get:4 http://deb.debian.org/debian trixie/main amd64 libngtcp2-16 amd64 1.11.0-1+deb13u1 [132 kB]
+#7 26.68 Get:5 http://deb.debian.org/debian trixie/main amd64 libngtcp2-crypto-gnutls8 amd64 1.11.0-1+deb13u1 [29.5 kB]
+#7 26.68 Get:6 http://deb.debian.org/debian trixie/main amd64 libcurl3t64-gnutls amd64 8.14.1-2+deb13u7 [385 kB]
+#7 26.91 Get:7 http://deb.debian.org/debian trixie/main amd64 liberror-perl all 0.17030-1 [26.9 kB]
+#7 26.93 Get:8 http://deb.debian.org/debian trixie/main amd64 git-man all 1:2.47.3-0+deb13u1 [2205 kB]
+#7 ...
+
+#6 [web-tools] FROM docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 8.39MB / 32.66MB 26.6s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 13.63MB / 22.94MB 25.8s
+#6 sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 14.62MB / 14.62MB 17.5s done
+#6 extracting sha256:c08622f2f1574a93ea7d9f58ecb2bea89fba7f871ce4a76cff124078f4e445b2 0.1s done
+#6 extracting sha256:cafbb0c23aa63479c8a1d6f80dc603ec70d58865c34148ec7059d24201a9a7e7 0.1s done
+#6 ...
+
+#7 [web-tools stage-0 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev     && docker-php-ext-install pdo_pgsql pcntl sockets zip bcmath     && pecl install redis     && docker-php-ext-enable redis     && rm -rf /var/lib/apt/lists/*
+#7 27.81 Get:9 http://deb.debian.org/debian trixie/main amd64 git amd64 1:2.47.3-0+deb13u1 [8862 kB]
+#7 ...
+
+#6 [web-tools] FROM docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 10.49MB / 32.66MB 32.3s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 17.83MB / 22.94MB 31.5s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 19.92MB / 22.94MB 33.5s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 12.58MB / 32.66MB 34.8s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 22.02MB / 22.94MB 35.0s
+#6 sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 22.94MB / 22.94MB 35.5s done
+#6 extracting sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 14.68MB / 32.66MB 36.9s
+#6 extracting sha256:e3655feb6ff9bf04328a9b8f4d3d60c8ae0d9246f9d3d08ab2717250ebb298b0 0.8s done
+#6 extracting sha256:31f20a86d41d82abb719f832f91ddfb8db7d2836c3a796d453841983183b2ccf 0.0s done
+#6 extracting sha256:7477a75809008ee0e5b6f3c2ea4efa8057ee4b36ac876d400fba7e028ab2a66b 0.0s done
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 16.78MB / 32.66MB 38.4s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 18.87MB / 32.66MB 39.6s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 20.97MB / 32.66MB 40.5s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 23.07MB / 32.66MB 41.1s
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 25.17MB / 32.66MB 41.6s
+#6 ...
+
+#7 [web-tools stage-0 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev     && docker-php-ext-install pdo_pgsql pcntl sockets zip bcmath     && pecl install redis     && docker-php-ext-enable redis     && rm -rf /var/lib/apt/lists/*
+#7 33.28 Get:10 http://deb.debian.org/debian trixie/main amd64 libpq5 amd64 17.12-0+deb13u1 [236 kB]
+#7 33.74 Get:11 http://deb.debian.org/debian-security trixie-security/main amd64 libssl-dev amd64 3.5.10-1~deb13u1 [2982 kB]
+#7 35.45 Get:12 http://deb.debian.org/debian trixie/main amd64 libpq-dev amd64 17.12-0+deb13u1 [159 kB]
+#7 35.55 Get:13 http://deb.debian.org/debian trixie/main amd64 libzip5 amd64 1.11.3-2 [62.6 kB]
+#7 35.59 Get:14 http://deb.debian.org/debian trixie/main amd64 zipcmp amd64 1.11.3-2 [19.8 kB]
+#7 35.61 Get:15 http://deb.debian.org/debian trixie/main amd64 zipmerge amd64 1.11.3-2 [14.5 kB]
+#7 35.61 Get:16 http://deb.debian.org/debian trixie/main amd64 ziptool amd64 1.11.3-2 [22.6 kB]
+#7 35.62 Get:17 http://deb.debian.org/debian trixie/main amd64 zlib1g-dev amd64 1:1.3.dfsg+really1.3.1-1+deb13u1 [920 kB]
+#7 36.08 Get:18 http://deb.debian.org/debian trixie/main amd64 libzip-dev amd64 1.11.3-2 [181 kB]
+#7 36.12 Get:19 http://deb.debian.org/debian-security trixie-security/main amd64 openssl amd64 3.5.10-1~deb13u1 [1524 kB]
+#7 36.84 Get:20 http://deb.debian.org/debian trixie/main amd64 unzip amd64 6.0-29+deb13u1 [173 kB]
+#7 37.12 debconf: unable to initialize frontend: Dialog
+#7 37.12 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#7 37.12 debconf: falling back to frontend: Readline
+#7 37.12 debconf: unable to initialize frontend: Readline
+#7 37.12 debconf: (This frontend requires a controlling tty.)
+#7 37.12 debconf: falling back to frontend: Teletype
+#7 37.13 debconf: unable to initialize frontend: Teletype
+#7 37.13 debconf: (This frontend requires a controlling tty.)
+#7 37.13 debconf: falling back to frontend: Noninteractive
+#7 37.77 Fetched 20.9 MB in 14s (1510 kB/s)
+#7 37.83 Selecting previously unselected package libexpat1:amd64.
+#7 37.83 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14656 files and directories currently installed.)
+#7 37.87 Preparing to unpack .../libexpat1_2.9.0-1~deb13u1_amd64.deb ...
+#7 37.89 Unpacking libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#7 37.95 Preparing to unpack .../openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb ...
+#7 37.99 Unpacking openssl-provider-legacy (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#7 38.11 Setting up openssl-provider-legacy (3.5.10-1~deb13u1) ...
+#7 38.22 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14665 files and directories currently installed.)
+#7 38.24 Preparing to unpack .../libssl3t64_3.5.10-1~deb13u1_amd64.deb ...
+#7 38.28 Unpacking libssl3t64:amd64 (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#7 38.90 Setting up libssl3t64:amd64 (3.5.10-1~deb13u1) ...
+#7 39.01 Selecting previously unselected package libngtcp2-16:amd64.
+#7 39.01 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 14665 files and directories currently installed.)
+#7 39.02 Preparing to unpack .../00-libngtcp2-16_1.11.0-1+deb13u1_amd64.deb ...
+#7 39.03 Unpacking libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#7 39.13 Selecting previously unselected package libngtcp2-crypto-gnutls8:amd64.
+#7 39.13 Preparing to unpack .../01-libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb ...
+#7 39.14 Unpacking libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#7 39.23 Selecting previously unselected package libcurl3t64-gnutls:amd64.
+#7 39.23 Preparing to unpack .../02-libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb ...
+#7 39.25 Unpacking libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#7 39.33 Selecting previously unselected package liberror-perl.
+#7 39.33 Preparing to unpack .../03-liberror-perl_0.17030-1_all.deb ...
+#7 39.34 Unpacking liberror-perl (0.17030-1) ...
+#7 39.41 Selecting previously unselected package git-man.
+#7 39.41 Preparing to unpack .../04-git-man_1%3a2.47.3-0+deb13u1_all.deb ...
+#7 39.42 Unpacking git-man (1:2.47.3-0+deb13u1) ...
+#7 39.55 Selecting previously unselected package git.
+#7 39.55 Preparing to unpack .../05-git_1%3a2.47.3-0+deb13u1_amd64.deb ...
+#7 39.57 Unpacking git (1:2.47.3-0+deb13u1) ...
+#7 39.97 Selecting previously unselected package libpq5:amd64.
+#7 39.97 Preparing to unpack .../06-libpq5_17.12-0+deb13u1_amd64.deb ...
+#7 39.98 Unpacking libpq5:amd64 (17.12-0+deb13u1) ...
+#7 40.05 Selecting previously unselected package libssl-dev:amd64.
+#7 40.06 Preparing to unpack .../07-libssl-dev_3.5.10-1~deb13u1_amd64.deb ...
+#7 40.07 Unpacking libssl-dev:amd64 (3.5.10-1~deb13u1) ...
+#7 40.32 Selecting previously unselected package libpq-dev.
+#7 40.32 Preparing to unpack .../08-libpq-dev_17.12-0+deb13u1_amd64.deb ...
+#7 40.33 Unpacking libpq-dev (17.12-0+deb13u1) ...
+#7 40.43 Selecting previously unselected package libzip5:amd64.
+#7 40.44 Preparing to unpack .../09-libzip5_1.11.3-2_amd64.deb ...
+#7 40.45 Unpacking libzip5:amd64 (1.11.3-2) ...
+#7 40.51 Selecting previously unselected package zipcmp.
+#7 40.51 Preparing to unpack .../10-zipcmp_1.11.3-2_amd64.deb ...
+#7 40.53 Unpacking zipcmp (1.11.3-2) ...
+#7 40.61 Selecting previously unselected package zipmerge.
+#7 40.61 Preparing to unpack .../11-zipmerge_1.11.3-2_amd64.deb ...
+#7 40.62 Unpacking zipmerge (1.11.3-2) ...
+#7 40.68 Selecting previously unselected package ziptool.
+#7 40.68 Preparing to unpack .../12-ziptool_1.11.3-2_amd64.deb ...
+#7 40.71 Unpacking ziptool (1.11.3-2) ...
+#7 40.93 Selecting previously unselected package zlib1g-dev:amd64.
+#7 40.93 Preparing to unpack .../13-zlib1g-dev_1%3a1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb ...
+#7 40.94 Unpacking zlib1g-dev:amd64 (1:1.3.dfsg+really1.3.1-1+deb13u1) ...
+#7 41.03 Selecting previously unselected package libzip-dev:amd64.
+#7 41.03 Preparing to unpack .../14-libzip-dev_1.11.3-2_amd64.deb ...
+#7 41.05 Unpacking libzip-dev:amd64 (1.11.3-2) ...
+#7 41.31 Preparing to unpack .../15-openssl_3.5.10-1~deb13u1_amd64.deb ...
+#7 41.38 Unpacking openssl (3.5.10-1~deb13u1) over (3.5.9-1~deb13u1) ...
+#7 41.58 Selecting previously unselected package unzip.
+#7 41.58 Preparing to unpack .../16-unzip_6.0-29+deb13u1_amd64.deb ...
+#7 41.59 Unpacking unzip (6.0-29+deb13u1) ...
+#7 41.73 Setting up libexpat1:amd64 (2.9.0-1~deb13u1) ...
+#7 41.78 Setting up libzip5:amd64 (1.11.3-2) ...
+#7 41.83 Setting up unzip (6.0-29+deb13u1) ...
+#7 41.93 Setting up libpq5:amd64 (17.12-0+deb13u1) ...
+#7 41.98 Setting up zipmerge (1.11.3-2) ...
+#7 42.02 Setting up liberror-perl (0.17030-1) ...
+#7 42.06 Setting up libssl-dev:amd64 (3.5.10-1~deb13u1) ...
+#7 42.10 Setting up zlib1g-dev:amd64 (1:1.3.dfsg+really1.3.1-1+deb13u1) ...
+#7 42.13 Setting up zipcmp (1.11.3-2) ...
+#7 42.17 Setting up git-man (1:2.47.3-0+deb13u1) ...
+#7 42.21 Setting up libngtcp2-16:amd64 (1.11.0-1+deb13u1) ...
+#7 42.25 Setting up ziptool (1.11.3-2) ...
+#7 42.28 Setting up openssl (3.5.10-1~deb13u1) ...
+#7 42.33 Setting up libngtcp2-crypto-gnutls8:amd64 (1.11.0-1+deb13u1) ...
+#7 42.37 Setting up libzip-dev:amd64 (1.11.3-2) ...
+#7 42.40 Setting up libcurl3t64-gnutls:amd64 (8.14.1-2+deb13u7) ...
+#7 42.44 Setting up libpq-dev (17.12-0+deb13u1) ...
+#7 42.47 Setting up git (1:2.47.3-0+deb13u1) ...
+#7 42.52 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#7 45.04 Configuring for:
+#7 45.04 PHP Version:             8.4
+#7 45.04 PHP Api Version:         20240924
+#7 45.04 Zend Module Api No:      20240924
+#7 45.04 Zend Extension Api No:   420240924
+#7 45.82 checking for grep that handles long lines and -e... /usr/bin/grep
+#7 45.82 checking for egrep... /usr/bin/grep -E
+#7 45.82 checking for a sed that does not truncate output... /usr/bin/sed
+#7 45.85 checking build system type... x86_64-pc-linux-gnu
+#7 45.86 checking host system type... x86_64-pc-linux-gnu
+#7 45.86 checking target system type... x86_64-pc-linux-gnu
+#7 45.92 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 45.98 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 46.02 checking for gawk... no
+#7 46.02 checking for nawk... nawk
+#7 46.02 checking if nawk is broken... no
+#7 46.03 checking for pkg-config... /usr/bin/pkg-config
+#7 46.03 checking pkg-config is at least version 0.9.0... yes
+#7 46.04 checking for cc... cc
+#7 46.10 checking whether the C compiler works... yes
+#7 46.22 checking for C compiler default output file name... a.out
+#7 46.22 checking for suffix of executables... 
+#7 46.25 checking whether we are cross compiling... no
+#7 46.31 checking for suffix of object files... o
+#7 46.33 checking whether the compiler supports GNU C... yes
+#7 46.35 checking whether cc accepts -g... yes
+#7 46.38 checking for cc option to enable C11 features... none needed
+#7 46.46 checking how to run the C preprocessor... cc -E
+#7 46.52 checking for egrep -e... (cached) /usr/bin/grep -E
+#7 46.52 checking for icc... no
+#7 46.53 checking for suncc... no
+#7 46.54 checking for system library directory... lib
+#7 46.54 checking if compiler supports -Wl,-rpath,... yes
+#7 46.60 checking for PHP prefix... /usr/local
+#7 46.60 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#7 46.60 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 46.60 checking for PHP installed headers prefix... /usr/local/include/php
+#7 46.60 checking if debugging is enabled... no
+#7 46.62 checking if PHP is built with thread safety (ZTS)... no
+#7 46.64 
+#7 46.64 Configuring extension
+#7 46.64 checking for PostgreSQL support for PDO... yes, shared
+#7 46.64 checking for libpq >= 10.0... yes
+#7 46.67 checking for PQencryptPasswordConn in -lpq... yes
+#7 46.75 checking for PQresultMemorySize in -lpq... yes
+#7 46.81 checking for PQclosePrepared in -lpq... yes
+#7 46.87 checking for PQclosePortal in -lpq... yes
+#7 46.93 checking for PDO includes... /usr/local/include/php/ext
+#7 46.94 
+#7 46.94 Configuring libtool
+#7 46.94 checking for a sed that does not truncate output... /usr/bin/sed
+#7 46.94 checking for ld used by cc... /usr/bin/ld
+#7 46.94 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#7 46.95 checking for /usr/bin/ld option to reload object files... -r
+#7 46.95 checking for BSD-compatible nm... /usr/bin/nm -B
+#7 46.95 checking whether ln -s works... yes
+#7 46.95 checking how to recognize dependent libraries... pass_all
+#7 46.97 checking for stdio.h... yes
+#7 47.00 checking for stdlib.h... yes
+#7 47.02 checking for string.h... yes
+#7 47.05 checking for inttypes.h... yes
+#7 47.09 checking for stdint.h... yes
+#7 47.12 checking for strings.h... yes
+#7 47.14 checking for sys/stat.h... yes
+#7 47.16 checking for sys/types.h... yes
+#7 47.18 checking for unistd.h... yes
+#7 47.21 checking for dlfcn.h... yes
+#7 47.24 checking the maximum length of command line arguments... 1572864
+#7 47.25 checking command to parse /usr/bin/nm -B output from cc object... ok
+#7 47.31 checking for objdir... .libs
+#7 47.32 checking for ar... ar
+#7 47.32 checking for ranlib... ranlib
+#7 47.32 checking for strip... strip
+#7 47.37 checking if cc supports -fno-rtti -fno-exceptions... no
+#7 47.39 checking for cc option to produce PIC... -fPIC
+#7 47.39 checking if cc PIC flag -fPIC works... yes
+#7 47.41 checking if cc static flag -static works... yes
+#7 47.55 checking if cc supports -c -o file.o... yes
+#7 47.58 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#7 47.59 checking whether -lc should be explicitly linked in... no
+#7 47.62 checking dynamic linker characteristics... GNU/Linux ld.so
+#7 47.65 checking how to hardcode library paths into programs... immediate
+#7 47.65 checking whether stripping libraries is possible... yes
+#7 47.65 checking if libtool supports shared libraries... yes
+#7 47.65 checking whether to build shared libraries... yes
+#7 47.65 checking whether to build static libraries... no
+#7 47.91 
+#7 47.91 creating libtool
+#7 47.94 appending configuration tag "CXX" to libtool
+#7 47.95 
+#7 47.95 Generating files
+#7 48.03 configure: creating build directories
+#7 48.06 configure: creating Makefile
+#7 48.06 configure: patching config.h.in
+#7 48.20 configure: creating ./config.status
+#7 48.27 config.status: creating config.h
+#7 48.33 /bin/bash /usr/src/php/ext/pdo_pgsql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pdo_pgsql.c -o pdo_pgsql.lo  -MMD -MF pdo_pgsql.dep -MT pdo_pgsql.lo
+#7 48.46 mkdir .libs
+#7 48.47  cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pdo_pgsql.c -MMD -MF pdo_pgsql.dep -MT pdo_pgsql.lo  -fPIC -DPIC -o .libs/pdo_pgsql.o
+#7 48.93 /bin/bash /usr/src/php/ext/pdo_pgsql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pgsql_driver.c -o pgsql_driver.lo  -MMD -MF pgsql_driver.dep -MT pgsql_driver.lo
+#7 49.08  cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pgsql_driver.c -MMD -MF pgsql_driver.dep -MT pgsql_driver.lo  -fPIC -DPIC -o .libs/pgsql_driver.o
+#7 49.69 /bin/bash /usr/src/php/ext/pdo_pgsql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pgsql_statement.c -o pgsql_statement.lo  -MMD -MF pgsql_statement.dep -MT pgsql_statement.lo
+#7 49.80  cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pgsql_statement.c -MMD -MF pgsql_statement.dep -MT pgsql_statement.lo  -fPIC -DPIC -o .libs/pgsql_statement.o
+#7 50.10 /bin/bash /usr/src/php/ext/pdo_pgsql/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pgsql_sql_parser.c -o pgsql_sql_parser.lo  -MMD -MF pgsql_sql_parser.dep -MT pgsql_sql_parser.lo
+#7 50.20  cc -I. -I/usr/src/php/ext/pdo_pgsql -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pdo_pgsql/pgsql_sql_parser.c -MMD -MF pgsql_sql_parser.dep -MT pgsql_sql_parser.lo  -fPIC -DPIC -o .libs/pgsql_sql_parser.o
+#7 50.40 /bin/bash /usr/src/php/ext/pdo_pgsql/libtool --tag=CC --mode=link cc -shared -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/include/postgresql  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o pdo_pgsql.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/pdo_pgsql/modules  pdo_pgsql.lo pgsql_driver.lo pgsql_statement.lo pgsql_sql_parser.lo -lpq
+#7 50.52 cc -shared  .libs/pdo_pgsql.o .libs/pgsql_driver.o .libs/pgsql_statement.o .libs/pgsql_sql_parser.o  -lpq  -Wl,-O1 -Wl,-soname -Wl,pdo_pgsql.so -o .libs/pdo_pgsql.so
+#7 50.54 creating pdo_pgsql.la
+#7 50.55 (cd .libs && rm -f pdo_pgsql.la && ln -s ../pdo_pgsql.la pdo_pgsql.la)
+#7 50.55 /bin/bash /usr/src/php/ext/pdo_pgsql/libtool --tag=CC --mode=install cp ./pdo_pgsql.la /usr/src/php/ext/pdo_pgsql/modules
+#7 50.58 cp ./.libs/pdo_pgsql.so /usr/src/php/ext/pdo_pgsql/modules/pdo_pgsql.so
+#7 50.59 cp ./.libs/pdo_pgsql.lai /usr/src/php/ext/pdo_pgsql/modules/pdo_pgsql.la
+#7 50.62 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/pdo_pgsql/modules
+#7 50.65 ----------------------------------------------------------------------
+#7 50.65 Libraries have been installed in:
+#7 50.65    /usr/src/php/ext/pdo_pgsql/modules
+#7 50.65 
+#7 50.65 If you ever happen to want to link against installed libraries
+#7 50.65 in a given directory, LIBDIR, you must either use libtool, and
+#7 50.65 specify the full pathname of the library, or use the `-LLIBDIR'
+#7 50.65 flag during linking and do at least one of the following:
+#7 50.65    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#7 50.65      during execution
+#7 50.65    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#7 50.65      during linking
+#7 50.65    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#7 50.65    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#7 50.65 
+#7 50.65 See any operating system documentation about shared libraries for
+#7 50.65 more information, such as the ld(1) and ld.so(8) manual pages.
+#7 50.65 ----------------------------------------------------------------------
+#7 50.66 
+#7 50.66 Build complete.
+#7 50.66 Don't forget to run 'make test'.
+#7 50.66 
+#7 50.69 + strip --strip-all modules/pdo_pgsql.so
+#7 50.75 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20240924/
+#7 ...
+
+#6 [web-tools] FROM docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+#6 sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 32.66MB / 32.66MB 47.9s done
+#6 extracting sha256:3dfbaaf09726b78f0a84efae05c29e07182ebb374b8e32847871d9dd71cb0101 2.0s done
+#6 extracting sha256:e4263ef379a65deddb3fdb4d97c819c0b6d7288543108d299377bb579dc33d03 0.2s done
+#6 extracting sha256:15a6814c6efab017bd5f2fd6bbd14a7c1dc1faeaa32d4aaa0cf2d9e909ead373 0.1s done
+#6 extracting sha256:38e2b1869b7d170eb450aba81ddc7fdc3915d1ff109257c8679eb3053dfd3a20 0.1s done
+#6 DONE 51.7s
+
+#6 [web-tools] FROM docker.io/library/composer:2@sha256:7300b1d7254fa3d1db0d6b30f006f7898fc768f28db6720607cb66e59566032f
+#6 extracting sha256:aa636968f382ee8ae664319a831937eaaa426e06b684fa99d31ef70e0bd13e31 0.1s done
+#6 DONE 51.8s
+
+#7 [web-tools stage-0 2/4] RUN apt-get update     && apt-get install -y --no-install-recommends git unzip libpq-dev libzip-dev     && docker-php-ext-install pdo_pgsql pcntl sockets zip bcmath     && pecl install redis     && docker-php-ext-enable redis     && rm -rf /var/lib/apt/lists/*
+#7 50.86 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#7 50.87 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#7 50.87 find . -name \*.la -o -name \*.a | xargs rm -f
+#7 50.87 find . -name \*.so | xargs rm -f
+#7 50.88 find . -name .libs -a -type d|xargs rm -rf
+#7 50.88 rm -f libphp.la      modules/* libs/*
+#7 50.88 rm -f ext/opcache/jit/ir/gen_ir_fold_hash
+#7 50.89 rm -f ext/opcache/jit/ir/minilua
+#7 50.89 rm -f ext/opcache/jit/ir/ir_fold_hash.h
+#7 50.89 rm -f ext/opcache/jit/ir/ir_emit_x86.h
+#7 50.89 rm -f ext/opcache/jit/ir/ir_emit_aarch64.h
+#7 50.93 Configuring for:
+#7 50.93 PHP Version:             8.4
+#7 50.93 PHP Api Version:         20240924
+#7 50.93 Zend Module Api No:      20240924
+#7 50.93 Zend Extension Api No:   420240924
+#7 51.69 checking for grep that handles long lines and -e... /usr/bin/grep
+#7 51.69 checking for egrep... /usr/bin/grep -E
+#7 51.69 checking for a sed that does not truncate output... /usr/bin/sed
+#7 51.73 checking build system type... x86_64-pc-linux-gnu
+#7 51.73 checking host system type... x86_64-pc-linux-gnu
+#7 51.73 checking target system type... x86_64-pc-linux-gnu
+#7 51.76 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 51.79 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 51.80 checking for gawk... no
+#7 51.80 checking for nawk... nawk
+#7 51.80 checking if nawk is broken... no
+#7 51.81 checking for pkg-config... /usr/bin/pkg-config
+#7 51.81 checking pkg-config is at least version 0.9.0... yes
+#7 51.81 checking for cc... cc
+#7 51.83 checking whether the C compiler works... yes
+#7 51.87 checking for C compiler default output file name... a.out
+#7 51.87 checking for suffix of executables... 
+#7 51.90 checking whether we are cross compiling... no
+#7 51.95 checking for suffix of object files... o
+#7 51.97 checking whether the compiler supports GNU C... yes
+#7 51.99 checking whether cc accepts -g... yes
+#7 52.01 checking for cc option to enable C11 features... none needed
+#7 52.06 checking how to run the C preprocessor... cc -E
+#7 52.12 checking for egrep -e... (cached) /usr/bin/grep -E
+#7 52.12 checking for icc... no
+#7 52.13 checking for suncc... no
+#7 52.14 checking for system library directory... lib
+#7 52.14 checking if compiler supports -Wl,-rpath,... yes
+#7 52.18 checking for PHP prefix... /usr/local
+#7 52.18 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#7 52.18 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 52.18 checking for PHP installed headers prefix... /usr/local/include/php
+#7 52.18 checking if debugging is enabled... no
+#7 52.20 checking if PHP is built with thread safety (ZTS)... no
+#7 52.22 
+#7 52.22 Configuring extension
+#7 52.22 checking whether to enable pcntl support... yes, shared
+#7 52.22 checking for fork... yes
+#7 52.27 checking for sigaction... yes
+#7 52.31 checking for waitpid... yes
+#7 52.41 checking for forkx... no
+#7 52.48 checking for getcpuid... no
+#7 52.61 checking for getpriority... yes
+#7 52.74 checking for pidfd_open... yes
+#7 52.78 checking for pset_bind... no
+#7 52.82 checking for pthread_set_qos_class_self_np... no
+#7 52.86 checking for rfork... no
+#7 52.91 checking for sched_setaffinity... yes
+#7 52.96 checking for setpriority... yes
+#7 53.00 checking for sigwaitinfo... yes
+#7 53.04 checking for sigtimedwait... yes
+#7 53.08 checking for unshare... yes
+#7 53.11 checking for wait3... yes
+#7 53.14 checking for wait4... yes
+#7 53.18 checking for waitid... yes
+#7 53.22 checking for cc options needed to detect all undeclared functions... none needed
+#7 53.28 checking for WIFCONTINUED... no
+#7 53.32 checking whether WIFCONTINUED is declared... yes
+#7 53.36 checking whether WCONTINUED is declared... yes
+#7 53.39 checking whether WEXITED is declared... yes
+#7 53.42 checking whether WSTOPPED is declared... yes
+#7 53.45 checking whether WNOWAIT is declared... yes
+#7 53.49 checking whether P_ALL is declared... yes
+#7 53.52 checking whether P_PIDFD is declared... yes
+#7 53.58 checking whether P_UID is declared... no
+#7 53.67 checking whether P_JAILID is declared... no
+#7 53.70 checking if sched_getcpu is supported... no
+#7 53.75 checking for siginfo_t... yes
+#7 53.83 
+#7 53.83 Configuring libtool
+#7 53.83 checking for a sed that does not truncate output... /usr/bin/sed
+#7 53.83 checking for ld used by cc... /usr/bin/ld
+#7 53.84 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#7 53.84 checking for /usr/bin/ld option to reload object files... -r
+#7 53.84 checking for BSD-compatible nm... /usr/bin/nm -B
+#7 53.85 checking whether ln -s works... yes
+#7 53.85 checking how to recognize dependent libraries... pass_all
+#7 53.86 checking for stdio.h... yes
+#7 53.88 checking for stdlib.h... yes
+#7 53.90 checking for string.h... yes
+#7 53.92 checking for inttypes.h... yes
+#7 53.94 checking for stdint.h... yes
+#7 53.96 checking for strings.h... yes
+#7 53.98 checking for sys/stat.h... yes
+#7 54.00 checking for sys/types.h... yes
+#7 54.02 checking for unistd.h... yes
+#7 54.04 checking for dlfcn.h... yes
+#7 54.06 checking the maximum length of command line arguments... 1572864
+#7 54.07 checking command to parse /usr/bin/nm -B output from cc object... ok
+#7 54.14 checking for objdir... .libs
+#7 54.15 checking for ar... ar
+#7 54.15 checking for ranlib... ranlib
+#7 54.15 checking for strip... strip
+#7 54.21 checking if cc supports -fno-rtti -fno-exceptions... no
+#7 54.23 checking for cc option to produce PIC... -fPIC
+#7 54.23 checking if cc PIC flag -fPIC works... yes
+#7 54.24 checking if cc static flag -static works... yes
+#7 54.29 checking if cc supports -c -o file.o... yes
+#7 54.32 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#7 54.33 checking whether -lc should be explicitly linked in... no
+#7 54.36 checking dynamic linker characteristics... GNU/Linux ld.so
+#7 54.38 checking how to hardcode library paths into programs... immediate
+#7 54.38 checking whether stripping libraries is possible... yes
+#7 54.38 checking if libtool supports shared libraries... yes
+#7 54.38 checking whether to build shared libraries... yes
+#7 54.38 checking whether to build static libraries... no
+#7 54.55 
+#7 54.55 creating libtool
+#7 54.58 appending configuration tag "CXX" to libtool
+#7 54.58 
+#7 54.58 Generating files
+#7 54.60 configure: creating build directories
+#7 54.62 configure: creating Makefile
+#7 54.63 configure: patching config.h.in
+#7 54.63 configure: creating ./config.status
+#7 54.69 config.status: creating config.h
+#7 54.72 /bin/bash /usr/src/php/ext/pcntl/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pcntl -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DHAVE_STRUCT_SIGINFO_T -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pcntl/pcntl.c -o pcntl.lo  -MMD -MF pcntl.dep -MT pcntl.lo
+#7 54.82 mkdir .libs
+#7 54.82  cc -I. -I/usr/src/php/ext/pcntl -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DHAVE_STRUCT_SIGINFO_T -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pcntl/pcntl.c -MMD -MF pcntl.dep -MT pcntl.lo  -fPIC -DPIC -o .libs/pcntl.o
+#7 55.51 /bin/bash /usr/src/php/ext/pcntl/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/pcntl -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DHAVE_STRUCT_SIGINFO_T -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pcntl/php_signal.c -o php_signal.lo  -MMD -MF php_signal.dep -MT php_signal.lo
+#7 55.63  cc -I. -I/usr/src/php/ext/pcntl -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DHAVE_STRUCT_SIGINFO_T -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/pcntl/php_signal.c -MMD -MF php_signal.dep -MT php_signal.lo  -fPIC -DPIC -o .libs/php_signal.o
+#7 55.72 /bin/bash /usr/src/php/ext/pcntl/libtool --tag=CC --mode=link cc -shared -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o pcntl.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/pcntl/modules  pcntl.lo php_signal.lo 
+#7 55.82 cc -shared  .libs/pcntl.o .libs/php_signal.o   -Wl,-O1 -Wl,-soname -Wl,pcntl.so -o .libs/pcntl.so
+#7 55.84 creating pcntl.la
+#7 55.86 (cd .libs && rm -f pcntl.la && ln -s ../pcntl.la pcntl.la)
+#7 55.86 /bin/bash /usr/src/php/ext/pcntl/libtool --tag=CC --mode=install cp ./pcntl.la /usr/src/php/ext/pcntl/modules
+#7 55.91 cp ./.libs/pcntl.so /usr/src/php/ext/pcntl/modules/pcntl.so
+#7 55.93 cp ./.libs/pcntl.lai /usr/src/php/ext/pcntl/modules/pcntl.la
+#7 55.96 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/pcntl/modules
+#7 55.96 ----------------------------------------------------------------------
+#7 55.96 Libraries have been installed in:
+#7 55.96    /usr/src/php/ext/pcntl/modules
+#7 55.96 
+#7 55.96 If you ever happen to want to link against installed libraries
+#7 55.96 in a given directory, LIBDIR, you must either use libtool, and
+#7 55.96 specify the full pathname of the library, or use the `-LLIBDIR'
+#7 55.96 flag during linking and do at least one of the following:
+#7 55.96    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#7 55.96      during execution
+#7 55.96    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#7 55.96      during linking
+#7 55.96    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#7 55.96    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#7 55.96 
+#7 55.96 See any operating system documentation about shared libraries for
+#7 55.96 more information, such as the ld(1) and ld.so(8) manual pages.
+#7 55.97 ----------------------------------------------------------------------
+#7 55.97 
+#7 55.97 Build complete.
+#7 55.97 Don't forget to run 'make test'.
+#7 55.97 
+#7 56.02 + strip --strip-all modules/pcntl.so
+#7 56.06 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20240924/
+#7 56.16 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#7 56.16 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#7 56.17 find . -name \*.la -o -name \*.a | xargs rm -f
+#7 56.18 find . -name \*.so | xargs rm -f
+#7 56.19 find . -name .libs -a -type d|xargs rm -rf
+#7 56.19 rm -f libphp.la      modules/* libs/*
+#7 56.20 rm -f ext/opcache/jit/ir/gen_ir_fold_hash
+#7 56.20 rm -f ext/opcache/jit/ir/minilua
+#7 56.20 rm -f ext/opcache/jit/ir/ir_fold_hash.h
+#7 56.20 rm -f ext/opcache/jit/ir/ir_emit_x86.h
+#7 56.20 rm -f ext/opcache/jit/ir/ir_emit_aarch64.h
+#7 56.23 Configuring for:
+#7 56.23 PHP Version:             8.4
+#7 56.23 PHP Api Version:         20240924
+#7 56.23 Zend Module Api No:      20240924
+#7 56.23 Zend Extension Api No:   420240924
+#7 56.86 checking for grep that handles long lines and -e... /usr/bin/grep
+#7 56.86 checking for egrep... /usr/bin/grep -E
+#7 56.87 checking for a sed that does not truncate output... /usr/bin/sed
+#7 56.89 checking build system type... x86_64-pc-linux-gnu
+#7 56.90 checking host system type... x86_64-pc-linux-gnu
+#7 56.90 checking target system type... x86_64-pc-linux-gnu
+#7 56.92 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 56.97 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 56.99 checking for gawk... no
+#7 56.99 checking for nawk... nawk
+#7 56.99 checking if nawk is broken... no
+#7 56.99 checking for pkg-config... /usr/bin/pkg-config
+#7 56.99 checking pkg-config is at least version 0.9.0... yes
+#7 56.99 checking for cc... cc
+#7 57.02 checking whether the C compiler works... yes
+#7 57.06 checking for C compiler default output file name... a.out
+#7 57.06 checking for suffix of executables... 
+#7 57.10 checking whether we are cross compiling... no
+#7 57.15 checking for suffix of object files... o
+#7 57.16 checking whether the compiler supports GNU C... yes
+#7 57.18 checking whether cc accepts -g... yes
+#7 57.21 checking for cc option to enable C11 features... none needed
+#7 57.25 checking how to run the C preprocessor... cc -E
+#7 57.30 checking for egrep -e... (cached) /usr/bin/grep -E
+#7 57.30 checking for icc... no
+#7 57.31 checking for suncc... no
+#7 57.33 checking for system library directory... lib
+#7 57.33 checking if compiler supports -Wl,-rpath,... yes
+#7 57.39 checking for PHP prefix... /usr/local
+#7 57.39 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#7 57.39 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 57.39 checking for PHP installed headers prefix... /usr/local/include/php
+#7 57.39 checking if debugging is enabled... no
+#7 57.40 checking if PHP is built with thread safety (ZTS)... no
+#7 57.42 
+#7 57.42 Configuring extension
+#7 57.42 checking whether to enable sockets support... yes, shared
+#7 57.42 checking for hstrerror... yes
+#7 57.45 checking for if_nametoindex... yes
+#7 57.49 checking for if_indextoname... yes
+#7 57.53 checking for sockatmark... yes
+#7 57.57 checking for stdio.h... yes
+#7 57.59 checking for stdlib.h... yes
+#7 57.61 checking for string.h... yes
+#7 57.63 checking for inttypes.h... yes
+#7 57.65 checking for stdint.h... yes
+#7 57.68 checking for strings.h... yes
+#7 57.70 checking for sys/stat.h... yes
+#7 57.72 checking for sys/types.h... yes
+#7 57.74 checking for unistd.h... yes
+#7 57.79 checking for sys/sockio.h... no
+#7 57.83 checking for linux/filter.h... yes
+#7 57.87 checking for struct sockaddr_storage.ss_family... yes
+#7 57.89 checking for struct ucred... yes
+#7 57.94 checking for struct cmsgcred... no
+#7 57.97 
+#7 57.97 Configuring libtool
+#7 57.97 checking for a sed that does not truncate output... /usr/bin/sed
+#7 57.97 checking for ld used by cc... /usr/bin/ld
+#7 57.98 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#7 57.98 checking for /usr/bin/ld option to reload object files... -r
+#7 57.98 checking for BSD-compatible nm... /usr/bin/nm -B
+#7 57.98 checking whether ln -s works... yes
+#7 57.98 checking how to recognize dependent libraries... pass_all
+#7 57.99 checking for dlfcn.h... yes
+#7 58.01 checking the maximum length of command line arguments... 1572864
+#7 58.02 checking command to parse /usr/bin/nm -B output from cc object... ok
+#7 58.08 checking for objdir... .libs
+#7 58.09 checking for ar... ar
+#7 58.09 checking for ranlib... ranlib
+#7 58.09 checking for strip... strip
+#7 58.14 checking if cc supports -fno-rtti -fno-exceptions... no
+#7 58.17 checking for cc option to produce PIC... -fPIC
+#7 58.17 checking if cc PIC flag -fPIC works... yes
+#7 58.19 checking if cc static flag -static works... yes
+#7 58.26 checking if cc supports -c -o file.o... yes
+#7 58.29 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#7 58.30 checking whether -lc should be explicitly linked in... no
+#7 58.33 checking dynamic linker characteristics... GNU/Linux ld.so
+#7 58.35 checking how to hardcode library paths into programs... immediate
+#7 58.35 checking whether stripping libraries is possible... yes
+#7 58.35 checking if libtool supports shared libraries... yes
+#7 58.35 checking whether to build shared libraries... yes
+#7 58.35 checking whether to build static libraries... no
+#7 58.50 
+#7 58.50 creating libtool
+#7 58.53 appending configuration tag "CXX" to libtool
+#7 58.54 
+#7 58.54 Generating files
+#7 58.58 configure: creating build directories
+#7 58.62 configure: creating Makefile
+#7 58.64 configure: patching config.h.in
+#7 58.64 configure: creating ./config.status
+#7 58.81 config.status: creating config.h
+#7 58.93 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/sockets.c -o sockets.lo  -MMD -MF sockets.dep -MT sockets.lo
+#7 59.05 mkdir .libs
+#7 59.05  cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/sockets.c -MMD -MF sockets.dep -MT sockets.lo  -fPIC -DPIC -o .libs/sockets.o
+#7 60.02 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/multicast.c -o multicast.lo  -MMD -MF multicast.dep -MT multicast.lo
+#7 60.10  cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/multicast.c -MMD -MF multicast.dep -MT multicast.lo  -fPIC -DPIC -o .libs/multicast.o
+#7 60.28 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/conversions.c -o conversions.lo  -MMD -MF conversions.dep -MT conversions.lo
+#7 60.37  cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/conversions.c -MMD -MF conversions.dep -MT conversions.lo  -fPIC -DPIC -o .libs/conversions.o
+#7 60.90 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/sockaddr_conv.c -o sockaddr_conv.lo  -MMD -MF sockaddr_conv.dep -MT sockaddr_conv.lo
+#7 61.01  cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/sockaddr_conv.c -MMD -MF sockaddr_conv.dep -MT sockaddr_conv.lo  -fPIC -DPIC -o .libs/sockaddr_conv.o
+#7 61.19 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/sendrecvmsg.c -o sendrecvmsg.lo  -MMD -MF sendrecvmsg.dep -MT sendrecvmsg.lo
+#7 61.29  cc -I. -I/usr/src/php/ext/sockets -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/sockets/sendrecvmsg.c -MMD -MF sendrecvmsg.dep -MT sendrecvmsg.lo  -fPIC -DPIC -o .libs/sendrecvmsg.o
+#7 61.50 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=link cc -shared -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o sockets.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/sockets/modules  sockets.lo multicast.lo conversions.lo sockaddr_conv.lo sendrecvmsg.lo 
+#7 61.69 cc -shared  .libs/sockets.o .libs/multicast.o .libs/conversions.o .libs/sockaddr_conv.o .libs/sendrecvmsg.o   -Wl,-O1 -Wl,-soname -Wl,sockets.so -o .libs/sockets.so
+#7 61.71 creating sockets.la
+#7 61.72 (cd .libs && rm -f sockets.la && ln -s ../sockets.la sockets.la)
+#7 61.72 /bin/bash /usr/src/php/ext/sockets/libtool --tag=CC --mode=install cp ./sockets.la /usr/src/php/ext/sockets/modules
+#7 61.75 cp ./.libs/sockets.so /usr/src/php/ext/sockets/modules/sockets.so
+#7 61.75 cp ./.libs/sockets.lai /usr/src/php/ext/sockets/modules/sockets.la
+#7 61.77 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/sockets/modules
+#7 61.78 ----------------------------------------------------------------------
+#7 61.78 Libraries have been installed in:
+#7 61.78    /usr/src/php/ext/sockets/modules
+#7 61.78 
+#7 61.78 If you ever happen to want to link against installed libraries
+#7 61.78 in a given directory, LIBDIR, you must either use libtool, and
+#7 61.78 specify the full pathname of the library, or use the `-LLIBDIR'
+#7 61.78 flag during linking and do at least one of the following:
+#7 61.78    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#7 61.78      during execution
+#7 61.78    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#7 61.78      during linking
+#7 61.78    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#7 61.78    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#7 61.78 
+#7 61.78 See any operating system documentation about shared libraries for
+#7 61.78 more information, such as the ld(1) and ld.so(8) manual pages.
+#7 61.78 ----------------------------------------------------------------------
+#7 61.78 
+#7 61.78 Build complete.
+#7 61.78 Don't forget to run 'make test'.
+#7 61.79 
+#7 61.80 + strip --strip-all modules/sockets.so
+#7 61.84 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20240924/
+#7 61.94 Installing header files:          /usr/local/include/php/
+#7 62.00 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#7 62.00 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#7 62.00 find . -name \*.la -o -name \*.a | xargs rm -f
+#7 62.01 find . -name \*.so | xargs rm -f
+#7 62.01 find . -name .libs -a -type d|xargs rm -rf
+#7 62.01 rm -f libphp.la      modules/* libs/*
+#7 62.01 rm -f ext/opcache/jit/ir/gen_ir_fold_hash
+#7 62.02 rm -f ext/opcache/jit/ir/minilua
+#7 62.02 rm -f ext/opcache/jit/ir/ir_fold_hash.h
+#7 62.02 rm -f ext/opcache/jit/ir/ir_emit_x86.h
+#7 62.02 rm -f ext/opcache/jit/ir/ir_emit_aarch64.h
+#7 62.07 Configuring for:
+#7 62.07 PHP Version:             8.4
+#7 62.07 PHP Api Version:         20240924
+#7 62.07 Zend Module Api No:      20240924
+#7 62.07 Zend Extension Api No:   420240924
+#7 62.71 checking for grep that handles long lines and -e... /usr/bin/grep
+#7 62.71 checking for egrep... /usr/bin/grep -E
+#7 62.72 checking for a sed that does not truncate output... /usr/bin/sed
+#7 62.74 checking build system type... x86_64-pc-linux-gnu
+#7 62.74 checking host system type... x86_64-pc-linux-gnu
+#7 62.74 checking target system type... x86_64-pc-linux-gnu
+#7 62.77 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 62.81 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 62.82 checking for gawk... no
+#7 62.82 checking for nawk... nawk
+#7 62.82 checking if nawk is broken... no
+#7 62.83 checking for pkg-config... /usr/bin/pkg-config
+#7 62.83 checking pkg-config is at least version 0.9.0... yes
+#7 62.83 checking for cc... cc
+#7 62.86 checking whether the C compiler works... yes
+#7 62.89 checking for C compiler default output file name... a.out
+#7 62.89 checking for suffix of executables... 
+#7 62.92 checking whether we are cross compiling... no
+#7 62.96 checking for suffix of object files... o
+#7 62.98 checking whether the compiler supports GNU C... yes
+#7 63.00 checking whether cc accepts -g... yes
+#7 63.02 checking for cc option to enable C11 features... none needed
+#7 63.06 checking how to run the C preprocessor... cc -E
+#7 63.12 checking for egrep -e... (cached) /usr/bin/grep -E
+#7 63.12 checking for icc... no
+#7 63.13 checking for suncc... no
+#7 63.14 checking for system library directory... lib
+#7 63.14 checking if compiler supports -Wl,-rpath,... yes
+#7 63.19 checking for PHP prefix... /usr/local
+#7 63.19 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#7 63.19 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 63.19 checking for PHP installed headers prefix... /usr/local/include/php
+#7 63.19 checking if debugging is enabled... no
+#7 63.21 checking if PHP is built with thread safety (ZTS)... no
+#7 63.22 
+#7 63.22 Configuring extension
+#7 63.22 checking for zip archive read/write support... yes, shared
+#7 63.23 checking for libzip >= 0.11 libzip != 1.3.1 libzip != 1.7.0 libzip != 1.12 libzip != 1.12.0... yes
+#7 63.24 checking for zip_file_set_mtime in -lzip... yes
+#7 63.29 checking for zip_file_set_encryption in -lzip... yes
+#7 63.35 checking for zip_libzip_version in -lzip... yes
+#7 63.42 checking for zip_register_progress_callback_with_state in -lzip... yes
+#7 63.47 checking for zip_register_cancel_callback_with_state in -lzip... yes
+#7 63.53 checking for zip_compression_method_supported in -lzip... yes
+#7 63.60 
+#7 63.60 Configuring libtool
+#7 63.60 checking for a sed that does not truncate output... /usr/bin/sed
+#7 63.61 checking for ld used by cc... /usr/bin/ld
+#7 63.62 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#7 63.62 checking for /usr/bin/ld option to reload object files... -r
+#7 63.62 checking for BSD-compatible nm... /usr/bin/nm -B
+#7 63.63 checking whether ln -s works... yes
+#7 63.63 checking how to recognize dependent libraries... pass_all
+#7 63.64 checking for stdio.h... yes
+#7 63.67 checking for stdlib.h... yes
+#7 63.70 checking for string.h... yes
+#7 63.72 checking for inttypes.h... yes
+#7 63.74 checking for stdint.h... yes
+#7 63.76 checking for strings.h... yes
+#7 63.79 checking for sys/stat.h... yes
+#7 63.81 checking for sys/types.h... yes
+#7 63.91 checking for unistd.h... yes
+#7 63.93 checking for dlfcn.h... yes
+#7 63.95 checking the maximum length of command line arguments... 1572864
+#7 63.96 checking command to parse /usr/bin/nm -B output from cc object... ok
+#7 64.02 checking for objdir... .libs
+#7 64.03 checking for ar... ar
+#7 64.03 checking for ranlib... ranlib
+#7 64.03 checking for strip... strip
+#7 64.08 checking if cc supports -fno-rtti -fno-exceptions... no
+#7 64.13 checking for cc option to produce PIC... -fPIC
+#7 64.13 checking if cc PIC flag -fPIC works... yes
+#7 64.17 checking if cc static flag -static works... yes
+#7 64.28 checking if cc supports -c -o file.o... yes
+#7 64.36 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#7 64.39 checking whether -lc should be explicitly linked in... no
+#7 64.41 checking dynamic linker characteristics... GNU/Linux ld.so
+#7 64.43 checking how to hardcode library paths into programs... immediate
+#7 64.43 checking whether stripping libraries is possible... yes
+#7 64.44 checking if libtool supports shared libraries... yes
+#7 64.44 checking whether to build shared libraries... yes
+#7 64.44 checking whether to build static libraries... no
+#7 64.62 
+#7 64.62 creating libtool
+#7 64.64 appending configuration tag "CXX" to libtool
+#7 64.65 
+#7 64.65 Generating files
+#7 64.67 configure: creating build directories
+#7 64.70 configure: creating Makefile
+#7 64.70 configure: patching config.h.in
+#7 64.70 configure: creating ./config.status
+#7 64.75 config.status: creating config.h
+#7 64.78 /bin/bash /usr/src/php/ext/zip/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/zip -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/zip/php_zip.c -o php_zip.lo  -MMD -MF php_zip.dep -MT php_zip.lo
+#7 64.87 mkdir .libs
+#7 64.87  cc -I. -I/usr/src/php/ext/zip -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/zip/php_zip.c -MMD -MF php_zip.dep -MT php_zip.lo  -fPIC -DPIC -o .libs/php_zip.o
+#7 66.41 /bin/bash /usr/src/php/ext/zip/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/zip -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/zip/zip_stream.c -o zip_stream.lo  -MMD -MF zip_stream.dep -MT zip_stream.lo
+#7 66.50  cc -I. -I/usr/src/php/ext/zip -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/zip/zip_stream.c -MMD -MF zip_stream.dep -MT zip_stream.lo  -fPIC -DPIC -o .libs/zip_stream.o
+#7 66.66 /bin/bash /usr/src/php/ext/zip/libtool --tag=CC --mode=link cc -shared -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o zip.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/zip/modules  php_zip.lo zip_stream.lo -lzip
+#7 66.74 cc -shared  .libs/php_zip.o .libs/zip_stream.o  -lzip  -Wl,-O1 -Wl,-soname -Wl,zip.so -o .libs/zip.so
+#7 66.76 creating zip.la
+#7 66.77 (cd .libs && rm -f zip.la && ln -s ../zip.la zip.la)
+#7 66.77 /bin/bash /usr/src/php/ext/zip/libtool --tag=CC --mode=install cp ./zip.la /usr/src/php/ext/zip/modules
+#7 66.80 cp ./.libs/zip.so /usr/src/php/ext/zip/modules/zip.so
+#7 66.80 cp ./.libs/zip.lai /usr/src/php/ext/zip/modules/zip.la
+#7 66.82 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/zip/modules
+#7 66.82 ----------------------------------------------------------------------
+#7 66.82 Libraries have been installed in:
+#7 66.82    /usr/src/php/ext/zip/modules
+#7 66.82 
+#7 66.82 If you ever happen to want to link against installed libraries
+#7 66.82 in a given directory, LIBDIR, you must either use libtool, and
+#7 66.82 specify the full pathname of the library, or use the `-LLIBDIR'
+#7 66.82 flag during linking and do at least one of the following:
+#7 66.82    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#7 66.82      during execution
+#7 66.82    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#7 66.82      during linking
+#7 66.82    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#7 66.82    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#7 66.82 
+#7 66.82 See any operating system documentation about shared libraries for
+#7 66.82 more information, such as the ld(1) and ld.so(8) manual pages.
+#7 66.83 ----------------------------------------------------------------------
+#7 66.83 
+#7 66.83 Build complete.
+#7 66.83 Don't forget to run 'make test'.
+#7 66.83 
+#7 66.86 + strip --strip-all modules/zip.so
+#7 66.88 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20240924/
+#7 66.96 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#7 66.96 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#7 66.96 find . -name \*.la -o -name \*.a | xargs rm -f
+#7 66.97 find . -name \*.so | xargs rm -f
+#7 66.97 find . -name .libs -a -type d|xargs rm -rf
+#7 66.97 rm -f libphp.la      modules/* libs/*
+#7 66.98 rm -f ext/opcache/jit/ir/gen_ir_fold_hash
+#7 66.98 rm -f ext/opcache/jit/ir/minilua
+#7 66.98 rm -f ext/opcache/jit/ir/ir_fold_hash.h
+#7 66.98 rm -f ext/opcache/jit/ir/ir_emit_x86.h
+#7 66.98 rm -f ext/opcache/jit/ir/ir_emit_aarch64.h
+#7 67.02 Configuring for:
+#7 67.02 PHP Version:             8.4
+#7 67.02 PHP Api Version:         20240924
+#7 67.02 Zend Module Api No:      20240924
+#7 67.02 Zend Extension Api No:   420240924
+#7 67.74 checking for grep that handles long lines and -e... /usr/bin/grep
+#7 67.75 checking for egrep... /usr/bin/grep -E
+#7 67.75 checking for a sed that does not truncate output... /usr/bin/sed
+#7 67.78 checking build system type... x86_64-pc-linux-gnu
+#7 67.79 checking host system type... x86_64-pc-linux-gnu
+#7 67.79 checking target system type... x86_64-pc-linux-gnu
+#7 67.82 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 67.88 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 67.89 checking for gawk... no
+#7 67.89 checking for nawk... nawk
+#7 67.89 checking if nawk is broken... no
+#7 67.89 checking for pkg-config... /usr/bin/pkg-config
+#7 67.89 checking pkg-config is at least version 0.9.0... yes
+#7 67.89 checking for cc... cc
+#7 67.92 checking whether the C compiler works... yes
+#7 67.96 checking for C compiler default output file name... a.out
+#7 67.96 checking for suffix of executables... 
+#7 68.00 checking whether we are cross compiling... no
+#7 68.04 checking for suffix of object files... o
+#7 68.06 checking whether the compiler supports GNU C... yes
+#7 68.08 checking whether cc accepts -g... yes
+#7 68.10 checking for cc option to enable C11 features... none needed
+#7 68.15 checking how to run the C preprocessor... cc -E
+#7 68.20 checking for egrep -e... (cached) /usr/bin/grep -E
+#7 68.20 checking for icc... no
+#7 68.21 checking for suncc... no
+#7 68.22 checking for system library directory... lib
+#7 68.22 checking if compiler supports -Wl,-rpath,... yes
+#7 68.27 checking for PHP prefix... /usr/local
+#7 68.27 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#7 68.27 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 68.27 checking for PHP installed headers prefix... /usr/local/include/php
+#7 68.27 checking if debugging is enabled... no
+#7 68.29 checking if PHP is built with thread safety (ZTS)... no
+#7 68.30 
+#7 68.30 Configuring extension
+#7 68.30 checking whether to enable bc style precision math functions... yes, shared
+#7 68.32 
+#7 68.32 Configuring libtool
+#7 68.33 checking for a sed that does not truncate output... /usr/bin/sed
+#7 68.33 checking for ld used by cc... /usr/bin/ld
+#7 68.33 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#7 68.34 checking for /usr/bin/ld option to reload object files... -r
+#7 68.34 checking for BSD-compatible nm... /usr/bin/nm -B
+#7 68.34 checking whether ln -s works... yes
+#7 68.34 checking how to recognize dependent libraries... pass_all
+#7 68.35 checking for stdio.h... yes
+#7 68.37 checking for stdlib.h... yes
+#7 68.39 checking for string.h... yes
+#7 68.41 checking for inttypes.h... yes
+#7 68.44 checking for stdint.h... yes
+#7 68.46 checking for strings.h... yes
+#7 68.48 checking for sys/stat.h... yes
+#7 68.50 checking for sys/types.h... yes
+#7 68.53 checking for unistd.h... yes
+#7 68.55 checking for dlfcn.h... yes
+#7 68.58 checking the maximum length of command line arguments... 1572864
+#7 68.58 checking command to parse /usr/bin/nm -B output from cc object... ok
+#7 68.65 checking for objdir... .libs
+#7 68.65 checking for ar... ar
+#7 68.65 checking for ranlib... ranlib
+#7 68.65 checking for strip... strip
+#7 68.70 checking if cc supports -fno-rtti -fno-exceptions... no
+#7 68.72 checking for cc option to produce PIC... -fPIC
+#7 68.72 checking if cc PIC flag -fPIC works... yes
+#7 68.74 checking if cc static flag -static works... yes
+#7 68.80 checking if cc supports -c -o file.o... yes
+#7 68.84 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#7 68.86 checking whether -lc should be explicitly linked in... no
+#7 68.90 checking dynamic linker characteristics... GNU/Linux ld.so
+#7 68.95 checking how to hardcode library paths into programs... immediate
+#7 68.95 checking whether stripping libraries is possible... yes
+#7 68.96 checking if libtool supports shared libraries... yes
+#7 68.96 checking whether to build shared libraries... yes
+#7 68.96 checking whether to build static libraries... no
+#7 69.40 
+#7 69.40 creating libtool
+#7 69.41 appending configuration tag "CXX" to libtool
+#7 69.42 
+#7 69.42 Generating files
+#7 69.45 configure: creating build directories
+#7 69.50 configure: creating Makefile
+#7 69.50 configure: patching config.h.in
+#7 69.50 configure: creating ./config.status
+#7 69.61 config.status: creating config.h
+#7 69.72 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/bcmath.c -o bcmath.lo  -MMD -MF bcmath.dep -MT bcmath.lo
+#7 69.96 mkdir .libs
+#7 69.97  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/bcmath.c -MMD -MF bcmath.dep -MT bcmath.lo  -fPIC -DPIC -o .libs/bcmath.o
+#7 71.19 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/add.c -o libbcmath/src/add.lo  -MMD -MF libbcmath/src/add.dep -MT libbcmath/src/add.lo
+#7 71.42 mkdir libbcmath/src/.libs
+#7 71.42  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/add.c -MMD -MF libbcmath/src/add.dep -MT libbcmath/src/add.lo  -fPIC -DPIC -o libbcmath/src/.libs/add.o
+#7 71.60 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/compare.c -o libbcmath/src/compare.lo  -MMD -MF libbcmath/src/compare.dep -MT libbcmath/src/compare.lo
+#7 71.72  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/compare.c -MMD -MF libbcmath/src/compare.dep -MT libbcmath/src/compare.lo  -fPIC -DPIC -o libbcmath/src/.libs/compare.o
+#7 71.90 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/convert.c -o libbcmath/src/convert.lo  -MMD -MF libbcmath/src/convert.dep -MT libbcmath/src/convert.lo
+#7 72.03  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/convert.c -MMD -MF libbcmath/src/convert.dep -MT libbcmath/src/convert.lo  -fPIC -DPIC -o libbcmath/src/.libs/convert.o
+#7 72.24 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/div.c -o libbcmath/src/div.lo  -MMD -MF libbcmath/src/div.dep -MT libbcmath/src/div.lo
+#7 72.37  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/div.c -MMD -MF libbcmath/src/div.dep -MT libbcmath/src/div.lo  -fPIC -DPIC -o libbcmath/src/.libs/div.o
+#7 72.61 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/divmod.c -o libbcmath/src/divmod.lo  -MMD -MF libbcmath/src/divmod.dep -MT libbcmath/src/divmod.lo
+#7 72.78  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/divmod.c -MMD -MF libbcmath/src/divmod.dep -MT libbcmath/src/divmod.lo  -fPIC -DPIC -o libbcmath/src/.libs/divmod.o
+#7 72.98 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/doaddsub.c -o libbcmath/src/doaddsub.lo  -MMD -MF libbcmath/src/doaddsub.dep -MT libbcmath/src/doaddsub.lo
+#7 73.12  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/doaddsub.c -MMD -MF libbcmath/src/doaddsub.dep -MT libbcmath/src/doaddsub.lo  -fPIC -DPIC -o libbcmath/src/.libs/doaddsub.o
+#7 73.32 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/floor_or_ceil.c -o libbcmath/src/floor_or_ceil.lo  -MMD -MF libbcmath/src/floor_or_ceil.dep -MT libbcmath/src/floor_or_ceil.lo
+#7 73.45  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/floor_or_ceil.c -MMD -MF libbcmath/src/floor_or_ceil.dep -MT libbcmath/src/floor_or_ceil.lo  -fPIC -DPIC -o libbcmath/src/.libs/floor_or_ceil.o
+#7 73.67 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/long2num.c -o libbcmath/src/long2num.lo  -MMD -MF libbcmath/src/long2num.dep -MT libbcmath/src/long2num.lo
+#7 73.91  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/long2num.c -MMD -MF libbcmath/src/long2num.dep -MT libbcmath/src/long2num.lo  -fPIC -DPIC -o libbcmath/src/.libs/long2num.o
+#7 74.05 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/init.c -o libbcmath/src/init.lo  -MMD -MF libbcmath/src/init.dep -MT libbcmath/src/init.lo
+#7 74.31  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/init.c -MMD -MF libbcmath/src/init.dep -MT libbcmath/src/init.lo  -fPIC -DPIC -o libbcmath/src/.libs/init.o
+#7 74.51 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/int2num.c -o libbcmath/src/int2num.lo  -MMD -MF libbcmath/src/int2num.dep -MT libbcmath/src/int2num.lo
+#7 74.63  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/int2num.c -MMD -MF libbcmath/src/int2num.dep -MT libbcmath/src/int2num.lo  -fPIC -DPIC -o libbcmath/src/.libs/int2num.o
+#7 74.80 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/nearzero.c -o libbcmath/src/nearzero.lo  -MMD -MF libbcmath/src/nearzero.dep -MT libbcmath/src/nearzero.lo
+#7 74.91  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/nearzero.c -MMD -MF libbcmath/src/nearzero.dep -MT libbcmath/src/nearzero.lo  -fPIC -DPIC -o libbcmath/src/.libs/nearzero.o
+#7 75.04 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/neg.c -o libbcmath/src/neg.lo  -MMD -MF libbcmath/src/neg.dep -MT libbcmath/src/neg.lo
+#7 75.13  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/neg.c -MMD -MF libbcmath/src/neg.dep -MT libbcmath/src/neg.lo  -fPIC -DPIC -o libbcmath/src/.libs/neg.o
+#7 75.26 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/num2long.c -o libbcmath/src/num2long.lo  -MMD -MF libbcmath/src/num2long.dep -MT libbcmath/src/num2long.lo
+#7 75.35  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/num2long.c -MMD -MF libbcmath/src/num2long.dep -MT libbcmath/src/num2long.lo  -fPIC -DPIC -o libbcmath/src/.libs/num2long.o
+#7 75.48 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/num2str.c -o libbcmath/src/num2str.lo  -MMD -MF libbcmath/src/num2str.dep -MT libbcmath/src/num2str.lo
+#7 75.57  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/num2str.c -MMD -MF libbcmath/src/num2str.dep -MT libbcmath/src/num2str.lo  -fPIC -DPIC -o libbcmath/src/.libs/num2str.o
+#7 75.69 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/raise.c -o libbcmath/src/raise.lo  -MMD -MF libbcmath/src/raise.dep -MT libbcmath/src/raise.lo
+#7 75.83  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/raise.c -MMD -MF libbcmath/src/raise.dep -MT libbcmath/src/raise.lo  -fPIC -DPIC -o libbcmath/src/.libs/raise.o
+#7 75.98 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/raisemod.c -o libbcmath/src/raisemod.lo  -MMD -MF libbcmath/src/raisemod.dep -MT libbcmath/src/raisemod.lo
+#7 76.18  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/raisemod.c -MMD -MF libbcmath/src/raisemod.dep -MT libbcmath/src/raisemod.lo  -fPIC -DPIC -o libbcmath/src/.libs/raisemod.o
+#7 76.36 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/recmul.c -o libbcmath/src/recmul.lo  -MMD -MF libbcmath/src/recmul.dep -MT libbcmath/src/recmul.lo
+#7 76.52  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/recmul.c -MMD -MF libbcmath/src/recmul.dep -MT libbcmath/src/recmul.lo  -fPIC -DPIC -o libbcmath/src/.libs/recmul.o
+#7 76.76 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/rmzero.c -o libbcmath/src/rmzero.lo  -MMD -MF libbcmath/src/rmzero.dep -MT libbcmath/src/rmzero.lo
+#7 76.90  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/rmzero.c -MMD -MF libbcmath/src/rmzero.dep -MT libbcmath/src/rmzero.lo  -fPIC -DPIC -o libbcmath/src/.libs/rmzero.o
+#7 77.03 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/round.c -o libbcmath/src/round.lo  -MMD -MF libbcmath/src/round.dep -MT libbcmath/src/round.lo
+#7 77.15  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/round.c -MMD -MF libbcmath/src/round.dep -MT libbcmath/src/round.lo  -fPIC -DPIC -o libbcmath/src/.libs/round.o
+#7 77.31 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/sqrt.c -o libbcmath/src/sqrt.lo  -MMD -MF libbcmath/src/sqrt.dep -MT libbcmath/src/sqrt.lo
+#7 77.43  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/sqrt.c -MMD -MF libbcmath/src/sqrt.dep -MT libbcmath/src/sqrt.lo  -fPIC -DPIC -o libbcmath/src/.libs/sqrt.o
+#7 77.55 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/str2num.c -o libbcmath/src/str2num.lo  -MMD -MF libbcmath/src/str2num.dep -MT libbcmath/src/str2num.lo
+#7 77.65  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/str2num.c -MMD -MF libbcmath/src/str2num.dep -MT libbcmath/src/str2num.lo  -fPIC -DPIC -o libbcmath/src/.libs/str2num.o
+#7 77.83 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/sub.c -o libbcmath/src/sub.lo  -MMD -MF libbcmath/src/sub.dep -MT libbcmath/src/sub.lo
+#7 78.01  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/sub.c -MMD -MF libbcmath/src/sub.dep -MT libbcmath/src/sub.lo  -fPIC -DPIC -o libbcmath/src/.libs/sub.o
+#7 78.18 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=compile cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE   -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/zero.c -o libbcmath/src/zero.lo  -MMD -MF libbcmath/src/zero.dep -MT libbcmath/src/zero.lo
+#7 78.28  cc -I. -I/usr/src/php/ext/bcmath -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1 -DZEND_COMPILE_DL_EXT=1 -c /usr/src/php/ext/bcmath/libbcmath/src/zero.c -MMD -MF libbcmath/src/zero.dep -MT libbcmath/src/zero.lo  -fPIC -DPIC -o libbcmath/src/.libs/zero.o
+#7 78.44 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=link cc -shared -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -DHAVE_CONFIG_H  -fstack-protector-strong -fpic -fpie -O2 -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE  -Wl,-O1 -pie  -o bcmath.la -export-dynamic -avoid-version -prefer-pic -module -rpath /usr/src/php/ext/bcmath/modules  bcmath.lo libbcmath/src/add.lo libbcmath/src/compare.lo libbcmath/src/convert.lo libbcmath/src/div.lo libbcmath/src/divmod.lo libbcmath/src/doaddsub.lo libbcmath/src/floor_or_ceil.lo libbcmath/src/long2num.lo libbcmath/src/init.lo libbcmath/src/int2num.lo libbcmath/src/nearzero.lo libbcmath/src/neg.lo libbcmath/src/num2long.lo libbcmath/src/num2str.lo libbcmath/src/raise.lo libbcmath/src/raisemod.lo libbcmath/src/recmul.lo libbcmath/src/rmzero.lo libbcmath/src/round.lo libbcmath/src/sqrt.lo libbcmath/src/str2num.lo libbcmath/src/sub.lo libbcmath/src/zero.lo 
+#7 78.72 cc -shared  .libs/bcmath.o libbcmath/src/.libs/add.o libbcmath/src/.libs/compare.o libbcmath/src/.libs/convert.o libbcmath/src/.libs/div.o libbcmath/src/.libs/divmod.o libbcmath/src/.libs/doaddsub.o libbcmath/src/.libs/floor_or_ceil.o libbcmath/src/.libs/long2num.o libbcmath/src/.libs/init.o libbcmath/src/.libs/int2num.o libbcmath/src/.libs/nearzero.o libbcmath/src/.libs/neg.o libbcmath/src/.libs/num2long.o libbcmath/src/.libs/num2str.o libbcmath/src/.libs/raise.o libbcmath/src/.libs/raisemod.o libbcmath/src/.libs/recmul.o libbcmath/src/.libs/rmzero.o libbcmath/src/.libs/round.o libbcmath/src/.libs/sqrt.o libbcmath/src/.libs/str2num.o libbcmath/src/.libs/sub.o libbcmath/src/.libs/zero.o   -Wl,-O1 -Wl,-soname -Wl,bcmath.so -o .libs/bcmath.so
+#7 78.74 creating bcmath.la
+#7 78.75 (cd .libs && rm -f bcmath.la && ln -s ../bcmath.la bcmath.la)
+#7 78.75 /bin/bash /usr/src/php/ext/bcmath/libtool --tag=CC --mode=install cp ./bcmath.la /usr/src/php/ext/bcmath/modules
+#7 78.78 cp ./.libs/bcmath.so /usr/src/php/ext/bcmath/modules/bcmath.so
+#7 78.78 cp ./.libs/bcmath.lai /usr/src/php/ext/bcmath/modules/bcmath.la
+#7 78.80 PATH="$PATH:/sbin" ldconfig -n /usr/src/php/ext/bcmath/modules
+#7 78.81 ----------------------------------------------------------------------
+#7 78.81 Libraries have been installed in:
+#7 78.81    /usr/src/php/ext/bcmath/modules
+#7 78.81 
+#7 78.81 If you ever happen to want to link against installed libraries
+#7 78.81 in a given directory, LIBDIR, you must either use libtool, and
+#7 78.81 specify the full pathname of the library, or use the `-LLIBDIR'
+#7 78.81 flag during linking and do at least one of the following:
+#7 78.81    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#7 78.81      during execution
+#7 78.81    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#7 78.81      during linking
+#7 78.81    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#7 78.81    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#7 78.81 
+#7 78.81 See any operating system documentation about shared libraries for
+#7 78.81 more information, such as the ld(1) and ld.so(8) manual pages.
+#7 78.81 ----------------------------------------------------------------------
+#7 78.81 
+#7 78.81 Build complete.
+#7 78.81 Don't forget to run 'make test'.
+#7 78.82 
+#7 78.84 + strip --strip-all modules/bcmath.so
+#7 78.86 Installing shared extensions:     /usr/local/lib/php/extensions/no-debug-non-zts-20240924/
+#7 78.93 find . -name \*.gcno -o -name \*.gcda | xargs rm -f
+#7 78.93 find . -name \*.lo -o -name \*.o -o -name \*.dep | xargs rm -f
+#7 78.94 find . -name \*.la -o -name \*.a | xargs rm -f
+#7 78.94 find . -name \*.so | xargs rm -f
+#7 78.94 find . -name .libs -a -type d|xargs rm -rf
+#7 78.95 rm -f libphp.la      modules/* libs/*
+#7 78.95 rm -f ext/opcache/jit/ir/gen_ir_fold_hash
+#7 78.95 rm -f ext/opcache/jit/ir/minilua
+#7 78.95 rm -f ext/opcache/jit/ir/ir_fold_hash.h
+#7 78.95 rm -f ext/opcache/jit/ir/ir_emit_x86.h
+#7 78.95 rm -f ext/opcache/jit/ir/ir_emit_aarch64.h
+#7 80.81 downloading redis-6.3.0.tgz ...
+#7 80.81 Starting to download redis-6.3.0.tgz (399,284 bytes)
+#7 80.85 ......done: 399,284 bytes
+#7 81.05 43 source files, building
+#7 81.05 running: phpize
+#7 81.06 Configuring for:
+#7 81.06 PHP Version:             8.4
+#7 81.06 PHP Api Version:         20240924
+#7 81.06 Zend Module Api No:      20240924
+#7 81.06 Zend Extension Api No:   420240924
+#7 81.85 enable igbinary serializer support? [no] : enable lzf compression support? [no] : enable zstd compression support? [no] : enable msgpack serializer support? [no] : enable lz4 compression? [no] : use system liblz4? [yes] : building in /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0
+#7 81.85 running: /tmp/pear/temp/redis/configure --with-php-config=/usr/local/bin/php-config --enable-redis-igbinary=no --enable-redis-lzf=no --enable-redis-zstd=no --enable-redis-msgpack=no --enable-redis-lz4=no --with-liblz4
+#7 81.97 checking for grep that handles long lines and -e... /usr/bin/grep
+#7 81.98 checking for egrep... /usr/bin/grep -E
+#7 81.98 checking for a sed that does not truncate output... /usr/bin/sed
+#7 82.07 checking build system type... x86_64-pc-linux-gnu
+#7 82.07 checking host system type... x86_64-pc-linux-gnu
+#7 82.07 checking target system type... x86_64-pc-linux-gnu
+#7 82.10 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 82.15 shtool:echo:Warning: unable to determine terminal sequence for bold mode
+#7 82.16 checking for gawk... no
+#7 82.16 checking for nawk... nawk
+#7 82.16 checking if nawk is broken... no
+#7 82.16 checking for pkg-config... /usr/bin/pkg-config
+#7 82.16 checking pkg-config is at least version 0.9.0... yes
+#7 82.16 checking for cc... cc
+#7 82.21 checking whether the C compiler works... yes
+#7 82.21 checking for C compiler default output file name... a.out
+#7 82.24 checking for suffix of executables...
+#7 82.27 checking whether we are cross compiling... no
+#7 82.29 checking for suffix of object files... o
+#7 82.31 checking whether the compiler supports GNU C... yes
+#7 82.32 checking whether cc accepts -g... yes
+#7 82.36 checking for cc option to enable C11 features... none needed
+#7 82.38 checking how to run the C preprocessor... cc -E
+#7 82.41 checking for egrep -e... (cached) /usr/bin/grep -E
+#7 82.43 checking for icc... no
+#7 82.44 checking for suncc... no
+#7 82.45 checking for system library directory... lib
+#7 82.49 checking if compiler supports -Wl,-rpath,... yes
+#7 82.51 checking for PHP prefix... /usr/local
+#7 82.51 checking for PHP includes... -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib
+#7 82.51 checking for PHP extension directory... /usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 82.51 checking for PHP installed headers prefix... /usr/local/include/php
+#7 82.53 checking if debugging is enabled... no
+#7 82.54 checking if PHP is built with thread safety (ZTS)... no
+#7 82.54 
+#7 82.54 Configuring extension
+#7 82.54 checking whether to enable redis support... yes, shared
+#7 82.54 checking whether to enable sessions... yes
+#7 82.54 checking whether to enable json serializer support... yes
+#7 82.54 checking whether to enable igbinary serializer support... no
+#7 82.54 checking whether to enable msgpack serializer support... no
+#7 82.54 checking whether to enable lzf compression... no
+#7 82.54 checking use system liblzf... no
+#7 82.54 checking whether to enable Zstd compression... no
+#7 82.54 checking use system libzstd... yes
+#7 82.54 checking whether to enable lz4 compression... no
+#7 82.54 checking use system liblz4... yes
+#7 82.54 checking for hash includes... /usr/local/include/php
+#7 82.55 checking for json includes... /usr/local/include/php
+#7 82.55 checking for redis json support... enabled
+#7 82.55 checking for redis igbinary support... disabled
+#7 82.55 checking for pkg-config... /usr/bin/pkg-config
+#7 82.55 checking for git... yes
+#7 82.57 
+#7 82.57 Configuring libtool
+#7 82.57 checking for a sed that does not truncate output... /usr/bin/sed
+#7 82.58 checking for ld used by cc... /usr/bin/ld
+#7 82.58 checking if the linker (/usr/bin/ld) is GNU ld... yes
+#7 82.58 checking for /usr/bin/ld option to reload object files... -r
+#7 82.58 checking for BSD-compatible nm... /usr/bin/nm -B
+#7 82.58 checking whether ln -s works... yes
+#7 82.58 checking how to recognize dependent libraries... pass_all
+#7 82.63 checking for stdio.h... yes
+#7 82.66 checking for stdlib.h... yes
+#7 82.70 checking for string.h... yes
+#7 82.73 checking for inttypes.h... yes
+#7 82.79 checking for stdint.h... yes
+#7 82.82 checking for strings.h... yes
+#7 82.87 checking for sys/stat.h... yes
+#7 82.92 checking for sys/types.h... yes
+#7 82.98 checking for unistd.h... yes
+#7 83.05 checking for dlfcn.h... yes
+#7 83.06 checking the maximum length of command line arguments... 1572864
+#7 83.15 checking command to parse /usr/bin/nm -B output from cc object... ok
+#7 83.16 checking for objdir... .libs
+#7 83.16 checking for ar... ar
+#7 83.16 checking for ranlib... ranlib
+#7 83.17 checking for strip... strip
+#7 83.31 checking if cc supports -fno-rtti -fno-exceptions... no
+#7 83.31 checking for cc option to produce PIC... -fPIC
+#7 83.36 checking if cc PIC flag -fPIC works... yes
+#7 83.48 checking if cc static flag -static works... yes
+#7 83.53 checking if cc supports -c -o file.o... yes
+#7 83.55 checking whether the cc linker (/usr/bin/ld -m elf_x86_64) supports shared libraries... yes
+#7 83.58 checking whether -lc should be explicitly linked in... no
+#7 83.60 checking dynamic linker characteristics... GNU/Linux ld.so
+#7 83.61 checking how to hardcode library paths into programs... immediate
+#7 83.61 checking whether stripping libraries is possible... yes
+#7 83.61 checking if libtool supports shared libraries... yes
+#7 83.61 checking whether to build shared libraries... yes
+#7 83.61 checking whether to build static libraries... no
+#7 84.04 
+#7 84.04 creating libtool
+#7 84.08 appending configuration tag "CXX" to libtool
+#7 84.09 
+#7 84.09 Generating files
+#7 84.15 configure: creating build directories
+#7 84.18 configure: creating Makefile
+#7 84.18 configure: patching config.h.in
+#7 84.18 configure: creating ./config.status
+#7 84.25 config.status: creating config.h
+#7 84.30 running: make
+#7 84.30 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis.c -o redis.lo  -MMD -MF redis.dep -MT redis.lo
+#7 84.41 mkdir .libs
+#7 84.41  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis.c -MMD -MF redis.dep -MT redis.lo  -fPIC -DPIC -o .libs/redis.o
+#7 85.80 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_commands.c -o redis_commands.lo  -MMD -MF redis_commands.dep -MT redis_commands.lo
+#7 85.90  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_commands.c -MMD -MF redis_commands.dep -MT redis_commands.lo  -fPIC -DPIC -o .libs/redis_commands.o
+#7 89.52 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/library.c -o library.lo  -MMD -MF library.dep -MT library.lo
+#7 89.67  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/library.c -MMD -MF library.dep -MT library.lo  -fPIC -DPIC -o .libs/library.o
+#7 91.40 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_session.c -o redis_session.lo  -MMD -MF redis_session.dep -MT redis_session.lo
+#7 91.48  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_session.c -MMD -MF redis_session.dep -MT redis_session.lo  -fPIC -DPIC -o .libs/redis_session.o
+#7 91.98 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_array.c -o redis_array.lo  -MMD -MF redis_array.dep -MT redis_array.lo
+#7 92.12  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_array.c -MMD -MF redis_array.dep -MT redis_array.lo  -fPIC -DPIC -o .libs/redis_array.o
+#7 93.02 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_array_impl.c -o redis_array_impl.lo  -MMD -MF redis_array_impl.dep -MT redis_array_impl.lo
+#7 93.08  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_array_impl.c -MMD -MF redis_array_impl.dep -MT redis_array_impl.lo  -fPIC -DPIC -o .libs/redis_array_impl.o
+#7 94.24 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_cluster.c -o redis_cluster.lo  -MMD -MF redis_cluster.dep -MT redis_cluster.lo
+#7 94.33  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_cluster.c -MMD -MF redis_cluster.dep -MT redis_cluster.lo  -fPIC -DPIC -o .libs/redis_cluster.o
+#7 95.78 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/cluster_library.c -o cluster_library.lo  -MMD -MF cluster_library.dep -MT cluster_library.lo
+#7 95.89  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/cluster_library.c -MMD -MF cluster_library.dep -MT cluster_library.lo  -fPIC -DPIC -o .libs/cluster_library.o
+#7 97.17 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_sentinel.c -o redis_sentinel.lo  -MMD -MF redis_sentinel.dep -MT redis_sentinel.lo
+#7 97.26  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/redis_sentinel.c -MMD -MF redis_sentinel.dep -MT redis_sentinel.lo  -fPIC -DPIC -o .libs/redis_sentinel.o
+#7 97.41 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/sentinel_library.c -o sentinel_library.lo  -MMD -MF sentinel_library.dep -MT sentinel_library.lo
+#7 97.47  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/sentinel_library.c -MMD -MF sentinel_library.dep -MT sentinel_library.lo  -fPIC -DPIC -o .libs/sentinel_library.o
+#7 97.61 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=compile cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/backoff.c -o backoff.lo  -MMD -MF backoff.dep -MT backoff.lo
+#7 97.71  cc -I. -I/tmp/pear/temp/redis -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext -DHAVE_CONFIG_H -g -O2 -D_GNU_SOURCE -DZEND_COMPILE_DL_EXT=1 -c /tmp/pear/temp/redis/backoff.c -MMD -MF backoff.dep -MT backoff.lo  -fPIC -DPIC -o .libs/backoff.o
+#7 97.88 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=link cc -shared -I/usr/local/include/php -I/usr/local/include/php/main -I/usr/local/include/php/TSRM -I/usr/local/include/php/Zend -I/usr/local/include/php/ext -I/usr/local/include/php/ext/date/lib -I/usr/local/include/php/ext  -DHAVE_CONFIG_H  -g -O2 -D_GNU_SOURCE    -o redis.la -export-dynamic -avoid-version -prefer-pic -module -rpath /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/modules  redis.lo redis_commands.lo library.lo redis_session.lo redis_array.lo redis_array_impl.lo redis_cluster.lo cluster_library.lo redis_sentinel.lo sentinel_library.lo backoff.lo
+#7 98.13 cc -shared  .libs/redis.o .libs/redis_commands.o .libs/library.o .libs/redis_session.o .libs/redis_array.o .libs/redis_array_impl.o .libs/redis_cluster.o .libs/cluster_library.o .libs/redis_sentinel.o .libs/sentinel_library.o .libs/backoff.o   -Wl,-soname -Wl,redis.so -o .libs/redis.so
+#7 98.20 creating redis.la
+#7 98.21 (cd .libs && rm -f redis.la && ln -s ../redis.la redis.la)
+#7 98.22 /bin/bash /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/libtool --tag=CC --mode=install cp ./redis.la /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/modules
+#7 98.26 cp ./.libs/redis.so /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/modules/redis.so
+#7 98.27 cp ./.libs/redis.lai /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/modules/redis.la
+#7 98.29 PATH="$PATH:/sbin" ldconfig -n /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/modules
+#7 98.29 ----------------------------------------------------------------------
+#7 98.29 Libraries have been installed in:
+#7 98.29    /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/redis-6.3.0/modules
+#7 98.29 
+#7 98.29 If you ever happen to want to link against installed libraries
+#7 98.29 in a given directory, LIBDIR, you must either use libtool, and
+#7 98.29 specify the full pathname of the library, or use the `-LLIBDIR'
+#7 98.29 flag during linking and do at least one of the following:
+#7 98.29    - add LIBDIR to the `LD_LIBRARY_PATH' environment variable
+#7 98.29      during execution
+#7 98.29    - add LIBDIR to the `LD_RUN_PATH' environment variable
+#7 98.29      during linking
+#7 98.29    - use the `-Wl,--rpath -Wl,LIBDIR' linker flag
+#7 98.29    - have your system administrator add LIBDIR to `/etc/ld.so.conf'
+#7 98.29 
+#7 98.29 See any operating system documentation about shared libraries for
+#7 98.29 more information, such as the ld(1) and ld.so(8) manual pages.
+#7 98.30 ----------------------------------------------------------------------
+#7 98.30 
+#7 98.30 Build complete.
+#7 98.30 Don't forget to run 'make test'.
+#7 98.30 
+#7 98.30 running: make INSTALL_ROOT="/tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0" install
+#7 98.37 Installing shared extensions:     /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local/lib/php/extensions/no-debug-non-zts-20240924/
+#7 98.42 running: find "/tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0" | xargs ls -dils
+#7 98.43 181334    4 drwxr-xr-x 3 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0
+#7 98.43 181503    4 drwxr-xr-x 3 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr
+#7 98.43 181504    4 drwxr-xr-x 3 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local
+#7 98.43 181505    4 drwxr-xr-x 3 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local/lib
+#7 98.43 181506    4 drwxr-xr-x 3 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local/lib/php
+#7 98.43 181507    4 drwxr-xr-x 3 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local/lib/php/extensions
+#7 98.43 181508    4 drwxr-xr-x 2 root root    4096 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local/lib/php/extensions/no-debug-non-zts-20240924
+#7 98.43 181502 2540 -rwxr-xr-x 1 root root 2598752 Dec 12 19:23 /tmp/pear/temp/pear-build-defaultuserou3iccceuq099YTVRkx/install-redis-6.3.0/usr/local/lib/php/extensions/no-debug-non-zts-20240924/redis.so
+#7 98.44 
+#7 98.44 Build process completed successfully
+#7 98.44 Installing '/usr/local/lib/php/extensions/no-debug-non-zts-20240924/redis.so'
+#7 98.45 install ok: channel://pecl.php.net/redis-6.3.0
+#7 98.45 configuration option "php_ini" is not set to php.ini location
+#7 98.45 You should add "extension=redis.so" to php.ini
+#7 DONE 98.6s
+
+#8 [web-tools stage-0 3/4] COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+#8 DONE 0.2s
+
+#9 [web-tools stage-0 4/4] WORKDIR /app
+#9 DONE 0.1s
+
+#10 [web-tools] exporting to image
+#10 exporting layers
+#10 exporting layers 4.2s done
+#10 exporting manifest sha256:4f271ffbe3ea16b0c0e6f60ba65cded9c35498a228f288628b94acf138facd46 0.1s done
+#10 exporting config sha256:c4695596984399f920a87ea73ae3a3deff632eb9ff5ee6a4e2ba4d9869f6fce1
+#10 exporting config sha256:c4695596984399f920a87ea73ae3a3deff632eb9ff5ee6a4e2ba4d9869f6fce1 0.1s done
+#10 exporting attestation manifest sha256:a4251e6afae8395ba3260fbe2690e8aca277143c9b0517173233d14ae92a8667
+#10 exporting attestation manifest sha256:a4251e6afae8395ba3260fbe2690e8aca277143c9b0517173233d14ae92a8667 0.1s done
+#10 exporting manifest list sha256:4adb82f3d9043e16776469fb7d58a1a0517e60a81b6c8370c11b0502739eb864 0.0s done
+#10 naming to docker.io/library/memeos-web-tools:latest
+#10 naming to docker.io/library/memeos-web-tools:latest done
+#10 unpacking to docker.io/library/memeos-web-tools:latest
+#10 unpacking to docker.io/library/memeos-web-tools:latest 0.8s done
+#10 DONE 5.5s
+
+#11 [web-tools] resolving provenance for metadata file
+#11 DONE 0.0s
+
+   PASS  Tests\Unit\AI\TaskRouterTest
+  ✓ primary success                                                      0.01s  
+  ✓ rate limit falls back and both attempts are recorded
+  ✓ classification policy skips a provider without calling it
+  ✓ secret data is never sent anywhere
+  ✓ unknown task and total outage raise ai exception only
+
+   PASS  Tests\Unit\Analytics\NumericGroundingTest
+  ✓ text using only fact numbers is grounded                             0.02s  
+  ✓ invented rounded or recomputed numbers are reported
+  ✓ canonical forms
+  ✓ no numbers is grounded
+
+   PASS  Tests\Unit\Analytics\RunPlannerVectorsTest
+  ✓ matches reference with data set "disabled job never runs"            0.01s  
+  ✓ matches reference with data set "operator pause wins over a due schedule"
+  ✓ matches reference with data set "first run: last closed window"
+  ✓ matches reference with data set "already ran this window"
+  ✓ matches reference with data set "next window becomes due exactly at the boundary"
+  ✓ matches reference with data set "catchup=latest skips missed windows and counts them"
+  ✓ matches reference with data set "catchup=all replays oldest first"
+  ✓ matches reference with data set "overlap: previous run still active"
+  ✓ matches reference with data set "max concurrency 2 allows a second run"
+  ✓ matches reference with data set "offset schedule: before today's offset the newest closed window is yesterday's"
+  ✓ matches reference with data set "offset schedule: at the offset the window that just closed is due"
+  ✓ matches reference with data set "circuit open after 3 failures (60 s)"
+  ✓ matches reference with data set "circuit half-open after backoff"
+  ✓ matches reference with data set "backoff doubles per extra failure"
+  ✓ matches reference with data set "backoff is capped at backoff max s"
+  ✓ matches reference with data set "manual run bypasses the circuit"
+  ✓ matches reference with data set "manual run does not bypass pause"
+  ✓ matches reference with data set "manual run does not bypass overlap"
+  ✓ matches reference with data set "agent loop: first run"
+  ✓ matches reference with data set "agent loop: waits min interval after the previous finish"
+  ✓ matches reference with data set "agent loop: due again"
+  ✓ matches reference with data set "agent loop not due but the daily schedule of the same job is"
+  ✓ matches reference with data set " a i kill switch stops agents"
+  ✓ matches reference with data set " a i kill switch does not stop deterministic jobs"
+  ✓ matches reference with data set "budget: run cap reached"
+  ✓ matches reference with data set "budget: cost cap reached"
+  ✓ matches reference with data set "budget is checked only when something is due"
+  ✓ matches reference with data set "manual run is still budget-gated"
+  ✓ matches reference with data set "event trigger: coalesced into a debounce bucket"
+  ✓ matches reference with data set "event trigger: sub-subject matches"
+  ✓ matches reference with data set "event trigger: prefix without a dot does not match"
+  ✓ matches reference with data set "event for a job without event triggers"
+  ✓ matches reference with data set "tick ignores event triggers"
+  ✓ vector file is not empty
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    2.12s  
+
+   PASS  Tests\Unit\Risk\ExecutionGateTest
+  ✓ healthy paper order is allowed
+  ✓ each failed check blocks with data set "critical flag"
+  ✓ each failed check blocks with data set "unknown risk is not safe"
+  ✓ each failed check blocks with data set "route missing"
+  ✓ each failed check blocks with data set "stale quote"
+  ✓ each failed check blocks with data set "quote from future"
+  ✓ each failed check blocks with data set "below minimum"
+  ✓ each failed check blocks with data set "big numbers compare as integers"
+  ✓ each failed check blocks with data set "impact above limit"
+  ✓ each failed check blocks with data set "daily loss reached"
+  ✓ each failed check blocks with data set "exposure unknown"
+  ✓ each failed check blocks with data set "feed gap"
+  ✓ each failed check blocks with data set "clock drift"
+  ✓ each failed check blocks with data set "risk service down"
+  ✓ loss limit does not block reducing a position
+  ✓ live is blocked while the flag is off even with role and approval
+  ✓ live needs role and manual approval even when flag is on
+
+   PASS  Tests\Feature\Ai\AiControlTest
+  ✓ the stub is deterministic and opens no socket                        0.08s  
+  ✓ the router records a metadata only usage row                         0.05s  
+  ✓ models are listed without a secret reference                         0.20s  
+  ✓ a route can be changed by an administrator and is audited            0.08s  
+  ✓ an analyst may not change a route                                    0.07s  
+  ✓ testing a provider marks it healthy and audits the result            0.09s  
+  ✓ testing an unknown provider is a 404                                 0.05s  
+  ✓ usage is zero counters with a null cost before any call              0.04s  
+  ✓ usage counts after a call                                            0.07s  
+  ✓ the stub is the only seeded provider                                 0.05s  
+  ✓ the factory refuses an unknown provider instead of falling back to…  0.05s  
+
+   PASS  Tests\Feature\Analytics\AgentJobTest
+  ✓ a wallet agent run writes a grounded insight naming the stub         0.07s  
+  ✓ the fact sheet for a wallet agent holds no foreign facts             0.07s  
+  ✓ an agent job without a route fails the run instead of crashing       0.06s  
+  ✓ the agent jobs are enabled in the catalog                            0.04s  
+
+   PASS  Tests\Feature\Analytics\AnalyticsLiveResourcesTest
+  ✓ the budget tiles count the same ledger the planner reads             0.09s  
+  ✓ the agent cap is the sum of the enabled agents only                  0.04s  
+  ✓ an insight from the stub is badged as a stub                         0.05s  
+  ✓ a deterministic insight names no model and carries no badge          0.03s  
+  ✓ a fraud case references a cluster that exists                        0.04s  
+  ✓ a case whose cluster was recomputed away is not shown                0.04s  
+  ✓ the three resources are live in the registry                         0.02s  
+  ✓ a guest gets nothing                                                 0.03s  
+
+   PASS  Tests\Feature\Analytics\AnalyticsTickTest
+  ✓ one run per window the second tick adds nothing and the run succeed… 0.24s  
+  ✓ dry run writes nothing                                               0.06s  
+  ✓ live approve is denied even to the administrator                     0.03s  
+
+   PASS  Tests\Feature\Analytics\CatalogEnabledTest
+  ✓ twelve of thirteen jobs are enabled                                  0.02s  
+  ✓ the disabled job says why it is disabled                             0.02s  
+  ✓ every enabled job has a trigger and an executor                      0.03s  
+  ✓ each agent job names an ai task key                                  0.02s  
+  ✓ the jobs endpoint shows the reason instead of a bare state           0.03s  
+  ✓ one job can be read on its own                                       0.03s  
+  ✓ a guest cannot read the catalog                                      0.02s  
+  ✓ the catalog is the only source of job keys                           0.02s  
+
+   PASS  Tests\Feature\Analytics\EventTriggerTest
+  ✓ a hundred events in one window start exactly one run                 2.69s  
+  ✓ the next bucket starts the next run                                  0.09s  
+  ✓ a subject no job listens to starts nothing                           0.05s  
+  ✓ a sim completion carries its run id and still starts the listener    0.10s  
+  ✓ a burst of sim completions in one bucket is still one run            0.61s  
+  ✓ a disabled job is not started by an event                            0.11s  
+
+   PASS  Tests\Feature\Analytics\IntelligenceLiveTest
+  ✓ the wallet ranking reads the metrics and sorts by pnl                0.05s  
+  ✓ the wallet profile answers unknown instead of zero                   0.05s  
+  ✓ the token subscores explain a missing component                      0.04s  
+  ✓ the alerts come from the alert table                                 0.04s  
+  ✓ the clusters table reports the members count and the signal          0.04s  
+  ✓ a candidate must clear every threshold                               0.04s  
+  ✓ the timeline is indexed to 100                                       0.04s  
+  ✓ a deep token reports its hold time buckets                           0.04s  
+  ✓ every analytics resource is live in the registry                     0.03s  
+  ✓ a guest gets nothing                                                 0.03s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.08s  
+  ✓ users can authenticate using the login screen                        0.05s  
+  ✓ users can not authenticate with invalid password                     0.24s  
+  ✓ users can logout                                                     0.04s  
+
+   PASS  Tests\Feature\Auth\DemoAccountsTest
+  ✓ seeder creates exactly one account per role                          0.05s  
+  ✓ seeder is idempotent                                                 0.06s  
+  ✓ every role can log in and reaches the os shell                       0.12s  
+  ✓ guest is redirected to login                                         0.04s  
+  ✓ seeder refuses to run outside local and testing                      0.05s  
+
+   PASS  Tests\Feature\Auth\DemoLoginTest
+  ✓ every demo role enters the shell in one request                      0.11s  
+  ✓ an unknown role is rejected with 422 and nothing is signed in        0.05s  
+  ✓ every demo login writes an audit row                                 0.05s  
+  ✓ the door is closed when the flag is off                              0.06s  
+  ✓ the door is closed outside local and testing                         0.04s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                            0.03s  
+  ✓ email can be verified                                                0.03s  
+  ✓ email is not verified with invalid hash                              0.03s  
+
+   PASS  Tests\Feature\Auth\HomeRedirectTest
+  ✓ a guest is sent from root to the login page                          0.02s  
+  ✓ a signed in user is sent from root to the shell                      0.03s  
+  ✓ the starter kit welcome page is gone                                 0.02s  
+
+   PASS  Tests\Feature\Auth\LoginScreenTest
+  ✓ the login screen speaks the product language                         0.03s  
+  ✓ the buttons are absent without the flag                              0.02s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.03s  
+  ✓ password can be confirmed                                            0.04s  
+  ✓ password is not confirmed with invalid password                      0.24s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                           0.04s  
+  ✓ reset password link can be requested                                 0.24s  
+  ✓ reset password screen can be rendered                                0.23s  
+  ✓ password can be reset with valid token                               0.24s  
+
+   PASS  Tests\Feature\Auth\RegistrationDisabledTest
+  ✓ registration screen is not available                                 0.03s  
+  ✓ nobody can register                                                  0.03s  
+
+   PASS  Tests\Feature\Auth\StarterLeftoversTest
+  ✓ no starter kit titles or links remain                                0.09s  
+  ✓ the bare framework name only appears in the documented exception     0.02s  
+
+   PASS  Tests\Feature\Bus\InboxProcessorTest
+  ✓ a throwing handler leaves no inbox row                               0.12s  
+  ✓ the same message twice is applied once                               0.05s  
+  ✓ non json is dead lettered once                                       0.05s  
+  ✓ a contract violation is dead lettered and acknowledged               0.04s  
+  ✓ the consumer joins the declared durable consumers                    0.07s  
+
+   PASS  Tests\Feature\Bus\NatsBusTransportTest
+  ✓ the same nats msg id twice is stored once                            0.09s  
+  ✓ publish fails when nats is unreachable and the outbox row survives   0.06s  
+
+   PASS  Tests\Feature\Bus\OutboxRelayTest
+  ✓ pending message becomes sent with the log transport                  0.06s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.06s  
+
+   PASS  Tests\Feature\Bus\ResearchResultHandlerTest
+  ✓ ok marks the run succeeded with metrics                              0.03s  
+  ✓ error expired and unknown task all fail with a reason                0.05s  
+  ✓ unknown and finished runs are left alone                             0.04s  
+  ✓ repeated delivery does not flip a finished run                       0.03s  
+
+   PASS  Tests\Feature\Bus\SimEventInboxTest
+  ✓ the same envelope twice has one effect                               0.14s  
+  ✓ completed stores the engine result and failed stores the error       0.16s  
+  ✓ a late accepted event never pulls a completed run back               0.13s  
+  ✓ an invalid payload becomes a dlq row and is not applied              0.05s  
+  ✓ every bus example is handled without an exception                    0.32s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ guests are redirected to the login page                              0.03s  
+  ✓ authenticated users are sent to the os shell                         0.04s  
+
+   PASS  Tests\Feature\Data\MarketLiquidityChangesLiveTest
+  ✓ the change is measured against the snapshot an hour before the newe… 0.05s  
+  ✓ an empty store answers empty bars                                    0.05s  
+  ✓ the origin is synthetic when the rows are                            0.05s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   PASS  Tests\Feature\Data\MarketNewPoolsLiveTest
+  ✓ the table shows the newest pool first with its opening liquidity     0.04s  
+  ✓ an empty store answers an empty table                                0.04s  
+  ✓ the origin is synthetic when the rows are                            0.04s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.04s  
+
+   PASS  Tests\Feature\Data\MarketPulseLiveTest
+  ✓ the series counts the events of each hour                            0.05s  
+  ✓ an empty store answers an empty series                               0.04s  
+  ✓ the origin follows the source ids of the rows that were read         0.04s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   PASS  Tests\Feature\Data\MarketRolesTest
+  ✓ the roles exist                                                      0.03s  
+  ✓ the ingestor may write market events                                 0.02s  
+  ✓ the research role reads market events but never writes them          0.02s  
+  ✓ the simulation role never writes market events                       0.02s  
+
+   PASS  Tests\Feature\Data\MarketTokensLiveTest
+  ✓ a row carries liquidity volume holders and a null safety score       0.04s  
+  ✓ a token seen within the last hour of the feed is new                 0.03s  
+  ✓ an empty store answers an empty table                                0.03s  
+  ✓ the origin is synthetic when the rows are                            0.04s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   FAIL  Tests\Feature\ExampleTest
+  ⨯ returns a successful response                                        0.05s  
+
+   PASS  Tests\Feature\Ops\IngestorControlTest
+  ✓ an operator pauses the feed and the file says so                     0.03s  
+  ✓ the change is audited                                                0.04s  
+  ✓ an analyst may not touch the feed                                    0.03s  
+  ✓ resume writes false                                                  0.03s  
+
+   PASS  Tests\Feature\Ops\LiveResourcesTest
+  ✓ simulations table is live and role gated                             0.09s  
+  ✓ analytics runs reflect the planner ledger                            0.33s  
+  ✓ audit log needs operations manage and carries no secrets             0.06s  
+  ✓ kill switch is live and the ai pause is audited                      0.06s  
+  ✓ an unreadable flag is reported as paused                             0.05s  
+  ✓ system pulse and services report heartbeat states                    0.09s  
+
+   PASS  Tests\Feature\Performance\BudgetLabTest
+  ✓ the ladder lists every budget of one family                          0.05s  
+  ✓ a budget where nothing filled is not executable and has no roi       0.06s  
+  ✓ the return chart mirrors the ladder                                  0.03s  
+  ✓ the cost breakdown components add up to the total                    0.04s  
+  ✓ an empty store answers empty shapes                                  0.04s  
+  ✓ experiments group runs and carry a derived gate                      0.05s  
+  ✓ an unauthenticated request is rejected                               0.03s  
+
+   PASS  Tests\Feature\Performance\PerformanceSummaryLiveTest
+  ✓ tiles come from the runs of the window                               0.05s  
+  ✓ an empty store answers zero runs and null values                     0.04s  
+  ✓ a run older than the window is not counted                           0.05s  
+  ✓ a run that lost money makes the tile warn                            0.04s  
+  ✓ a viewer may read the summary                                        0.03s  
+  ✓ an unauthenticated request is rejected                               0.03s  
+
+   PASS  Tests\Feature\Performance\SimulationCurvesLiveTest
+  ✓ the latency curve is one experiment sorted by delay                  0.05s  
+  ✓ a run without peers answers with its own point and says so           0.05s  
+  ✓ a run that lost money against its baseline shows both                0.05s  
+  ✓ an unknown run is an empty curve not a 500                           0.06s  
+  ✓ the comparison adds the costs back for the baseline                  0.05s  
+
+   PASS  Tests\Feature\Projects\ProjectStudioTest
+  ✓ a project is listed with readiness derived from its checklist        0.05s  
+  ✓ a project with no checklist has no readiness rather than zero        0.05s  
+  ✓ readyness follows the items that are done                            0.04s  
+  ✓ the checklist is live and names the blocking state                   0.03s  
+  ✓ marking an item done records the time and an audit row               0.04s  
+  ✓ reopening an item clears the completion time                         0.04s  
+  ✓ creating and editing a project is audited                            0.03s  
+  ✓ a viewer may read but not write                                      0.05s  
+  ✓ unknown project and item are 404 not 500                             0.04s  
+  ✓ the studio exposes no endpoint that could launch anything            0.02s  
+  ✓ both resources are live in the registry                              0.02s  
+
+   PASS  Tests\Feature\Settings\PasswordUpdateTest
+  ✓ password can be updated                                              0.04s  
+  ✓ correct password must be provided to update password                 0.04s  
+
+   PASS  Tests\Feature\Settings\ProfileUpdateTest
+  ✓ profile page is displayed                                            0.03s  
+  ✓ profile information can be updated                                   0.03s  
+  ✓ email verification status is unchanged when the email address is un… 0.04s  
+  ✓ user can delete their account                                        0.03s  
+  ✓ correct password must be provided to delete account                  0.04s  
+
+   PASS  Tests\Feature\Simulations\DatasetSnapshotTest
+  ✓ the same range twice produces the same hash                          0.06s  
+  ✓ an event that arrives after the snapshot does not change it          0.03s  
+  ✓ the selection is part of the snapshot                                0.04s  
+  ✓ an empty selection is refused                                        0.04s  
+  ✓ the range is half open                                               0.03s  
+
+   PASS  Tests\Feature\Simulations\SimReaperTest
+  ✓ reaper closes a run past its deadline                                0.04s  
+  ✓ reaper leaves a fresh run alone                                      0.04s  
+  ✓ dry run changes nothing                                              0.04s  
+
+   PASS  Tests\Feature\Simulations\StartSimulationSliceTest
+  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.05s  
+  ✓ viewer gets 403 and nothing is written                               0.06s  
+  ✓ guest gets 401                                                       0.02s  
+  ✓ outbox failure rolls back the run and the audit record               0.05s  
+  ✓ audit events are append only in the database                         0.05s  
+  ✓ a simulation row with another environment is rejected by the databa… 0.04s  
+
+   PASS  Tests\Feature\Strategies\StrategyVersionsTest
+  ✓ the list returns the newest version of every strategy                0.05s  
+  ✓ an empty registry answers an empty table                             0.04s  
+  ✓ a new version is appended with the next number and audited           0.05s  
+  ✓ posting the same config twice does not create a second version       0.04s  
+  ✓ an analyst may not append a version                                  0.03s  
+  ✓ an unknown strategy is a 404 not a 500                               0.07s  
+
+   PASS  Tests\Feature\Ui\HttpsProxyUrlsTest
+  ✓ assets are https when the trusted proxy forwards https               0.02s  
+  ✓ forwarded proto from an untrusted peer is ignored                    0.01s  
+  ✓ trusted proxy list is explicit and never a wildcard                  0.01s  
+
+   PASS  Tests\Feature\Ui\OsShellTest
+  ✓ os home renders the shell without data props                         0.05s  
+  ✓ every registry section opens and an unknown one is 404               0.08s  
+  ✓ build progress page renders from the registry                        0.04s  
+  ✓ guest is redirected to the login screen                              0.04s  
+  ✓ registry resource counts every section and widget                    0.05s  
+
+   PASS  Tests\Feature\Ui\ResourceContractTest
+  ✓ every registered resource satisfies its contract with data set "sys… 0.06s  
+  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "ris… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "per… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.06s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.06s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.06s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.05s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.04s  
+  ✓ flipping a mock resource to live without a route breaks the contrac… 0.04s  
+
+   PASS  Tests\Feature\Ui\ResourceOriginTest
+  ✓ marked values are synthetic                                          0.03s  
+  ✓ unmarked values are real                                             0.01s  
+  ✓ both together are mixed                                              0.01s  
+  ✓ every mock resource reports an origin                                0.01s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ExampleTest > returns a successful response            
+  Expected response status code [200] but received 302.
+Failed asserting that 302 is identical to 200.
+
+  at tests/Feature/ExampleTest.php:16
+     12▕     public function test_returns_a_successful_response()
+     13▕     {
+     14▕         $response = $this->get('/');
+     15▕ 
+  ➜  16▕         $response->assertStatus(200);
+     17▕     }
+     18▕ }
+     19▕
+
+
+  Tests:    1 failed, 307 passed (2301 assertions)
+  Duration: 18.74s
+
+
+
+[31mVERIFY FAILED at step 5: php artisan test[0m
+VERIFY_EXIT=1

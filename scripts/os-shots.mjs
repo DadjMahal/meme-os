@@ -3,7 +3,7 @@
 //   docker compose run --rm screenshots node scripts/os-shots.mjs
 //   BASE_URL=https://memeos.local EXTRA_HOST=... (same env as ui-smoke)
 //
-// For each route it stores a 1440x900 shot in reports/sprint-03/screens/ and counts the LIVE/MOCK badges
+// For each route it stores a 1440x900 shot in reports/sprint-04/screens/ and counts the LIVE/MOCK badges
 // the screen actually rendered, so the gallery cannot claim a widget is live when the panel says MOCK.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -24,7 +24,7 @@ const { chromium } = playwright;
 
 const BASE = process.env.BASE_URL ?? 'http://web:8000';
 const PASSWORD = process.env.MEMEOS_DEMO_PASSWORD ?? 'memeos-demo-only';
-const OUT = path.resolve('reports/sprint-03/screens');
+const OUT = path.resolve('reports/sprint-04/screens');
 
 const SCREENS = [
     { path: '/os', name: 'Command Center', task: 'F-102' },
@@ -51,10 +51,13 @@ async function main() {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: true });
     const page = await ctx.newPage();
 
-    await page.goto(`${BASE}/login`, { waitUntil: 'load' });
-    await page.fill('input[type="email"]', 'analyst@memeos.local');
-    await page.fill('input[type="password"]', PASSWORD);
-    await Promise.all([page.waitForURL(/\/os/), page.click('button[type="submit"]')]);
+    // Sprint 04 (F-204): the gallery is shot as the administrator, one click in, like the owner.
+    await page.goto(`${BASE}/`, { waitUntil: 'load' });
+    await Promise.all([
+        page.waitForURL(/\/os/),
+        page.locator('[data-demo-role="administrator"]').click(),
+    ]);
+    console.log('  signed in as administrator@memeos.local (one click)');
 
     const rows = [];
     for (const s of SCREENS) {
@@ -77,8 +80,10 @@ async function main() {
             );
             return {
                 live: sources.filter((v) => v === 'live').length,
-                mock: sources.filter((v) => v === 'mock' || v === 'none').length,
+                mock: sources.filter((v) => v === 'mock').length,
                 partial: sources.filter((v) => v === 'partial').length,
+                // A panel the signed-in role may not read is a third state, not a mock (F-204).
+                denied: sources.filter((v) => v === 'none').length,
                 panels: sources.length,
             };
         });
@@ -96,7 +101,9 @@ async function main() {
         page.off('console', onConsole);
         page.off('response', onResponse);
         rows.push({ ...s, file, ...counts, errors });
-        console.log(`shot ${s.path} -> ${file} (live ${counts.live}, mock ${counts.mock}), console errors: ${errors.length}`);
+        console.log(
+            `shot ${s.path} -> ${file} (panels ${counts.panels}: live ${counts.live}, mock ${counts.mock}, denied ${counts.denied}), console errors: ${errors.length}`,
+        );
     }
 
     await browser.close();
@@ -105,13 +112,13 @@ async function main() {
         .map(
             (r) => `    <figure>
       <img src="screens/${r.file}" alt="${r.name}">
-      <figcaption><b>${r.name}</b> <code>${r.path}</code><span class="meta">${r.task} · ${r.panels} panels · <span class="live">${r.live} live</span> · <span class="mock">${r.mock} mock</span>${r.errors.length ? ` · <span class="err">${r.errors.length} console errors</span>` : ''}</span></figcaption>
+      <figcaption><b>${r.name}</b> <code>${r.path}</code><span class="meta">${r.task} · ${r.panels} panels · <span class="live">${r.live} live</span> · <span class="mock">${r.mock} mock</span>${r.denied ? ` · <span class="denied">${r.denied} denied for this role</span>` : ''}${r.errors.length ? ` · <span class="err">${r.errors.length} console errors</span>` : ''}</span></figcaption>
     </figure>`,
         )
         .join('\n');
 
     const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>MEME OS — Sprint 03 screens</title>
+<html lang="en"><head><meta charset="utf-8"><title>MEME OS — Sprint 04 screens</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #070a0f; color: #e2e8f0; font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; }
@@ -124,11 +131,11 @@ async function main() {
   figcaption { padding: 10px 12px; font-size: 12.5px; }
   code { color: #8b6cff; }
   .meta { display: block; margin-top: 3px; color: #64748b; font-size: 11.5px; }
-  .live { color: #34d399; } .mock { color: #94a3b8; } .err { color: #fb7185; }
+  .live { color: #34d399; } .mock { color: #94a3b8; } .denied { color: #fbbf24; } .err { color: #fb7185; }
 </style></head>
 <body>
   <header>
-    <h1>MEME OS — Sprint 03 visual check</h1>
+    <h1>MEME OS — Sprint 04 visual check</h1>
     <p>${rows.length} screens, 1440×900, generated from the running app by <code>scripts/os-shots.mjs</code>.
        Badges come from the resource meta the server sent, not from a client switch.</p>
   </header>
@@ -138,8 +145,32 @@ ${cards}
 </body></html>
 `;
 
-    await writeFile(path.resolve('reports/sprint-03/gallery.html'), html, 'utf8');
-    console.log(`gallery: reports/sprint-03/gallery.html (${rows.length} screens)`);
+    await writeFile(path.resolve('reports/sprint-04/gallery.html'), html, 'utf8');
+    console.log(`gallery: reports/sprint-04/gallery.html (${rows.length} screens)`);
+
+    // F-204: the caption must match the registry, checked by the script and not by eye.
+    const registry = JSON.parse(await readFile('contracts/ui/v1/resources.json', 'utf8'));
+    const mismatches = [];
+    for (const r of rows) {
+        const key = r.path === '/os' ? 'dashboard' : r.path.replace(/^\/os\//, '');
+        const section = (registry.sections ?? []).find((s) => s.key === key);
+        if (!section) continue; // detail pages (token dossier, wallet profile) have no section
+        const expected = { panels: 0, live: 0, mock: 0 };
+        for (const w of section.widgets ?? []) {
+            const status = registry.resources[w.resource]?.status ?? 'mock';
+            expected.panels += 1;
+            if (status === 'live') expected.live += 1;
+            else expected.mock += 1;
+        }
+        const rendered = r.panels - r.denied;
+        if (rendered !== expected.panels || (r.denied === 0 && (r.live !== expected.live || r.mock !== expected.mock))) {
+            mismatches.push(`${r.path}: rendered ${rendered} (${r.live} live / ${r.mock} mock / ${r.denied} denied), registry ${expected.panels} (${expected.live} live / ${expected.mock} mock)`);
+        }
+    }
+    if (mismatches.length > 0) {
+        for (const m of mismatches) console.error(`gallery mismatch: ${m}`);
+        process.exitCode = 1;
+    }
 
     const bad = rows.filter((r) => r.errors.length > 0);
     if (bad.length > 0) {

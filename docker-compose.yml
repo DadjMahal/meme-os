@@ -164,7 +164,7 @@ services:
       # rust-toolchain.toml asks for rustfmt+clippy; the serve container only needs cargo run, and
       # installing components inside the image loops on a rustup conflict. RUSTUP_TOOLCHAIN makes
       # rustup ignore the toolchain file (tests still run with components via `make rust`).
-      RUSTUP_TOOLCHAIN: stable
+      RUSTUP_TOOLCHAIN: 1.100.1
     command: ["cargo", "run", "-q", "-p", "sim-runner", "--", "serve"]
     depends_on:
       nats:
@@ -183,7 +183,7 @@ services:
     environment:
       NATS_URL: nats://nats:4222
       DATABASE_URL: "host=postgres port=5432 dbname=${DB_DATABASE:-memeos} user=${DB_USERNAME:-memeos} password=${DB_PASSWORD:-memeos_dev_only}"
-      RUSTUP_TOOLCHAIN: stable
+      RUSTUP_TOOLCHAIN: 1.100.1
     command: ["cargo", "run", "-q", "-p", "store-writer", "--", "serve"]
     depends_on:
       nats:
@@ -210,7 +210,7 @@ services:
       INGESTOR_CONTROL: /data/ingestor/control.json
       INGESTOR_SPEED: "${INGESTOR_SPEED:-60}"
       INGESTOR_BUFFER: "64"
-      RUSTUP_TOOLCHAIN: stable
+      RUSTUP_TOOLCHAIN: 1.100.1
     command: ["cargo", "run", "-q", "-p", "ingestor", "--", "serve"]
     depends_on:
       nats:
@@ -249,7 +249,7 @@ services:
       - rust-target:/workspace/services/rust/target
     environment:
       DATABASE_URL: "host=postgres port=5432 dbname=${DB_DATABASE:-memeos} user=${DB_USERNAME:-memeos} password=${DB_PASSWORD:-memeos_dev_only}"
-      RUSTUP_TOOLCHAIN: stable
+      RUSTUP_TOOLCHAIN: 1.100.1
     command: ["cargo", "run", "-q", "-p", "pulse-rollup"]
     depends_on:
       postgres:

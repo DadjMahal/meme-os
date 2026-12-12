@@ -29,9 +29,6 @@
         <env name="DB_DATABASE" value="memeos_test" force="true"/>
         <env name="DB_USERNAME" value="memeos" force="true"/>
         <env name="DB_PASSWORD" value="memeos_dev_only" force="true"/>
-        <!-- Relative to apps/web: inside the container /app/../contracts is the mounted /contracts,
-             on a GitHub runner it is the checkout's own contracts/ directory (I-200). -->
-        <env name="MEMEOS_CONTRACTS_PATH" value="../contracts" force="true"/>
         <env name="MEMEOS_BUS_TRANSPORT" value="log" force="true"/>
         <env name="MEMEOS_ANALYTICS_TICK" value="false" force="true"/>
         <env name="MEMEOS_DEMO_PASSWORD" value="memeos-demo-only" force="true"/>
