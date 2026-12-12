@@ -32,7 +32,7 @@ final class ResourceContractTest extends TestCase
     /** @return iterable<string,array{string}> */
     public static function resourceKeys(): iterable
     {
-        $file = dirname(__DIR__, 4) . '/contracts/ui/v1/resources.json';
+        $file = dirname(__DIR__, 5) . '/contracts/ui/v1/resources.json';
         $doc = json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
         foreach (array_keys($doc['resources']) as $key) {
             yield $key => [$key];
