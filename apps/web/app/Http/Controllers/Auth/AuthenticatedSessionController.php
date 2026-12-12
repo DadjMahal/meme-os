@@ -21,6 +21,8 @@ class AuthenticatedSessionController extends Controller
         return Inertia::render('auth/Login', [
             'canResetPassword' => Route::has('password.request'),
             'status' => $request->session()->get('status'),
+            // Sprint 04 (F-200): the buttons come from the server, gated by the same flag as W-201.
+            'demoRoles' => DemoLoginController::enabled() ? DemoLoginController::roles() : [],
         ]);
     }
 

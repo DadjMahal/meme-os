@@ -28,6 +28,23 @@ final class DemoLoginController extends Controller
     /** @var array<int,string> demo account local-parts, in menu order */
     public const ROLES = ['viewer', 'analyst', 'strategy', 'operator', 'administrator'];
 
+    /**
+     * What the login screen offers when the demo door is open: the role, its button label and one
+     * line about what that role can see. Kept here so the page renders server-provided data (F-200).
+     *
+     * @return array<int,array{role:string,label:string,sees:string}>
+     */
+    public static function roles(): array
+    {
+        return [
+            ['role' => 'viewer', 'label' => 'Viewer', 'sees' => 'read-only: market, tokens, wallets'],
+            ['role' => 'analyst', 'label' => 'Analyst', 'sees' => 'analytics, findings, paper runs'],
+            ['role' => 'strategy', 'label' => 'Strategy editor', 'sees' => 'strategies, budget and strategy labs'],
+            ['role' => 'operator', 'label' => 'Operator', 'sees' => 'ingest, bus, operations, alerts'],
+            ['role' => 'administrator', 'label' => 'Administrator', 'sees' => 'everything, including AI control'],
+        ];
+    }
+
     public function store(Request $request, AuditLogger $audit, RequestContext $ctx): RedirectResponse
     {
         abort_unless(self::enabled(), 404);

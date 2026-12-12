@@ -1,0 +1,5 @@
+== F-200 acceptance (2026-12-12)
+   PASS  Tests\Feature\Auth\LoginScreenTest
+  Tests:    2 passed (28 assertions)
+
+-- snapshot: reports/sprint-04/screens/login.png, 1440x900, 5 demo buttons, 0 console errors
