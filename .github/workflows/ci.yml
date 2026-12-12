@@ -31,13 +31,15 @@ jobs:
 
   rust:
     runs-on: ubuntu-latest
-    services:
-      # publish_it and the meme-bus integration tests talk to a real NATS; the rust job had none.
-      nats:
-        image: nats:2.11-alpine
-        ports: ["4222:4222"]
     steps:
       - uses: actions/checkout@v4
+      # I-200: the job needs JetStream, not plain NATS. The service container cannot pass `-js`, so
+      # the broker is started here on the host network; the bus stream lives on it.
+      - name: NATS with JetStream
+        run: |
+          docker run -d --name nats --network host nats:2.11-alpine -js
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && exit 0; sleep 1; done
+          echo "nats did not become healthy" >&2; exit 1
       # I-200: the repository pins 1.94.1 in services/rust/rust-toolchain.toml. CI asks for the same
       # version explicitly, so a green local gate and a green CI job run on the same compiler.
       - uses: dtolnay/rust-toolchain@master
@@ -62,15 +64,12 @@ jobs:
     runs-on: ubuntu-latest
     services:
       # Sprint 04 (I-200): the app's .env.example points at the compose services `redis` and `nats`.
-      # A GitHub job has neither host, so provide both here and point the job at them. The old
-      # `if: hashFiles(...)` guard was the reason every run died with "Invalid workflow file" before
-      # a single job started: hashFiles is not allowed in a job-level if.
+      # A GitHub job has neither host. The old `if: hashFiles(...)` guard was the reason every run
+      # died with "Invalid workflow file" before a single job started: hashFiles is not allowed in a
+      # job-level if. Redis comes as a service; NATS needs JetStream, so it is started as a step.
       redis:
         image: redis:7-alpine
         ports: ["6379:6379"]
-      nats:
-        image: nats:2.11-alpine
-        ports: ["4222:4222"]
       postgres:
         image: timescale/timescaledb:latest-pg16
         env:
@@ -82,6 +81,11 @@ jobs:
           --health-cmd "pg_isready -U memeos" --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
+      - name: NATS with JetStream
+        run: |
+          docker run -d --name nats --network host nats:2.11-alpine -js
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8222/healthz >/dev/null && exit 0; sleep 1; done
+          echo "nats did not become healthy" >&2; exit 1
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
@@ -96,7 +100,7 @@ jobs:
           REDIS_HOST: 127.0.0.1
           NATS_URL: nats://127.0.0.1:4222
           # .env.example points at the docker mount /contracts, which does not exist on a runner.
-          MEMEOS_CONTRACTS_PATH: ../contracts
+          MEMEOS_CONTRACTS_PATH: ${{ github.workspace }}/contracts
         run: |
           composer install --no-interaction --prefer-dist
           if [ -f package.json ]; then npm ci && npm run build; fi   # Inertia pages need the Vite manifest (task F-001 adds vue-tsc)
