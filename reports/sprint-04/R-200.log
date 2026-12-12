@@ -1,0 +1,8 @@
+== R-200 acceptance (2026-12-12)
+-- bus acceptance is a step of the gate (scripts/verify.sh step 7)
+== 7. Bus acceptance (R-034's proof, repeated on this HEAD)
+-- result on this HEAD
+boot_id 7b391340-05d4-46a4-9e1d-cf91100a8635
+   num_ack_pending=0, DLQ=0
+PASS 5/5
+boot_id 7b391340-05d4-46a4-9e1d-cf91100a8635

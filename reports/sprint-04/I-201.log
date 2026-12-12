@@ -1,0 +1,7 @@
+== I-201 acceptance (2026-12-12)
+-- positive: make verify on a green HEAD
+VERIFY OK: 10 steps passed
+VERIFY_EXIT=0
+-- negative: one deliberately failing test
+VERIFY FAILED at step 1: Python tests
+VERIFY_EXIT=1

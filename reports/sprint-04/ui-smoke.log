@@ -1,0 +1,20 @@
+[ui-smoke internal] base http://web:8000
+  owner path: / -> /login -> Enter as Administrator -> /os
+  palette: Ctrl K -> "market radar" -> /os/market-radar
+  200 dashboard        widgets=8 mock=2 live=6 console=0 badRequests=0
+  200 market-radar     widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 wallets          widgets=4 mock=0 live=4 console=0 badRequests=0
+  200 tokens           widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 fraud            widgets=2 mock=0 live=2 console=0 badRequests=0
+  200 simulation-lab   widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 budget-lab       widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 strategy-lab     widgets=2 mock=0 live=2 console=0 badRequests=0
+  200 ai-control       widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 analytics        widgets=4 mock=0 live=4 console=0 badRequests=0
+  200 project-studio   widgets=2 mock=0 live=2 console=0 badRequests=0
+  200 operations       widgets=2 mock=0 live=2 console=0 badRequests=0
+  200 progress         widgets=4 mock=0 live=0 console=0 badRequests=0
+  200 kit              widgets=18 mock=0 live=0 console=0 badRequests=0
+  200 token-dossier    widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 wallet-profile   widgets=4 mock=0 live=4 console=0 badRequests=0
+[ui-smoke internal] OK: 16 pages, 0 problem(s)
