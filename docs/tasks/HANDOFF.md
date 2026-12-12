@@ -257,8 +257,8 @@
 | I-200 | not started | - |
 | I-201 | not started | - |
 | R-200 | not started | - |
-| F-203 | not started | - |
-| F-204 | not started | - |
+| F-203 | done | reports/sprint-04/F-203.log |
+| F-204 | done | reports/sprint-04/F-204.log + reports/sprint-04/gallery.html |
 | I-202 | not started | - |
 | I-203 | not started | - |
 | R-210 | not started | - |

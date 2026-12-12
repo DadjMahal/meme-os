@@ -5,7 +5,7 @@
 //
 // For each route it stores a 1440x900 shot in reports/sprint-04/screens/ and counts the LIVE/MOCK badges
 // the screen actually rendered, so the gallery cannot claim a widget is live when the panel says MOCK.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 

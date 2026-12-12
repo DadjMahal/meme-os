@@ -1,0 +1,6 @@
+== F-203 acceptance (2026-12-12)
+-- strict registry comparison, always on; 0-panel screens fail
+  200 kit              widgets=18 mock=0 live=0 console=0 badRequests=0
+  200 token-dossier    widgets=3 mock=0 live=3 console=0 badRequests=0
+  200 wallet-profile   widgets=4 mock=0 live=4 console=0 badRequests=0
+[ui-smoke internal] OK: 16 pages, 0 problem(s)

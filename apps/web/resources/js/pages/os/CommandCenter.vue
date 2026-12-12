@@ -63,7 +63,12 @@ function timeOf(at: string): string {
             >
         </template>
 
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+        <!-- F-203: the metric tiles ARE a registry widget (system.pulse); a plain div made the browser
+             gate see one panel fewer than the registry lists. The section carries the same data-source. -->
+        <section
+            class="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7"
+            :data-source="pulse.meta.value?.source ?? 'none'"
+        >
             <Tile
                 v-for="t in pulseTiles"
                 :key="t.label"
@@ -79,7 +84,7 @@ function timeOf(at: string): string {
                 delta="pulse unavailable"
                 tone="mut"
             />
-        </div>
+        </section>
 
         <div class="mt-3 grid grid-cols-1 items-start gap-3 xl:grid-cols-12">
             <ResTiles
