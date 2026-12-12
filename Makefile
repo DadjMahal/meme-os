@@ -78,7 +78,7 @@ screenshots: ## task F-003: 12 sections + Build progress, 1440x900, into reports
 
 ui-smoke: ## task F-030: browser pass over all 12 sections + Build progress, internal base URL
 	docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs \
-		--base http://web:8000 --label internal --out reports/sprint-02/screens/internal
+		--base http://web:8000 --label internal --out reports/sprint-04/screens/internal
 
 doctor: ## task I-039: read-only health report (containers, ports, bus counters, outbox/DLQ, migrations, disk)
 	sh scripts/doctor.sh
@@ -91,7 +91,7 @@ ui-shots: ## task F-116: 1440x900 shots of every block-V route + reports/sprint-
 
 ui-smoke-edge: ## task F-030: the same pass through https://memeos.local (through the shared edge proxy)
 	docker compose --profile tools run --rm screenshots node scripts/ui-smoke.mjs \
-		--base https://memeos.local --label edge --out reports/sprint-02/screens/edge
+		--base https://memeos.local --label edge --out reports/sprint-04/screens/edge
 
 # Layer boundaries: the shared proxy, ports 80/443/2019, hosts, WSL and the Docker daemon belong to the
 # owner of the machine (see ~/projects/_workspace/WORKSPACE-RULES.md). This target only reads our own

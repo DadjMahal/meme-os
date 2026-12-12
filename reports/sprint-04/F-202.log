@@ -1,0 +1,12 @@
+== F-202 acceptance (2026-12-12)
+-- internal pass (owner path from a clean profile)
+  owner path: / -> /login -> Enter as Administrator -> /os
+[ui-smoke internal] OK: 16 pages, 0 problem(s)
+
+-- domain pass https://memeos.local
+  owner path: / -> /login -> Enter as Administrator -> /os
+[ui-smoke edge] OK: 16 pages, 0 problem(s)
+
+-- negative: login page without demo buttons (W-201 off)
+  FAIL owner-path: no "Enter as Administrator" button: is MEMEOS_DEMO_LOGIN on for this environment?
+NEG_EXIT=1

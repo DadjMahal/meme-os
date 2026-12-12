@@ -253,7 +253,7 @@
 | W-201 | done | reports/sprint-04/W-201.log — 5 тестів: усі 5 ролей входять одним запитом, невідома роль 422, audit auth.demo_login, прапорець off → 404, production → 404; MEMEOS_DEMO_LOGIN у .env.example |
 | F-200 | done | reports/sprint-04/F-200.log + reports/sprint-04/screens/login.png |
 | F-201 | done | reports/sprint-04/F-201.log + screens/sidebar-user-menu.png — 0 заборонених рядків, vue-tsc чисто |
-| F-202 | not started | - |
+| F-202 | done | reports/sprint-04/F-202.log — внутрішній і доменний проходи з чистого профілю, негативний прогін падає |
 | I-200 | not started | - |
 | I-201 | not started | - |
 | R-200 | not started | - |

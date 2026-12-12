@@ -189,14 +189,21 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: true });
 
 console.log(`[ui-smoke ${LABEL}] base ${BASE}`);
-await page.goto(`${BASE}/login`, { waitUntil: 'networkidle', timeout: 30000 });
-await page.fill('#email', 'analyst@memeos.local');
-await page.fill('#password', PASSWORD);
-await Promise.all([
-    page.waitForURL(/\/os/, { timeout: 30000 }),
-    page.click('button[type=submit]'),
-]);
-console.log('  logged in as analyst@memeos.local');
+
+// Sprint 04 (F-202, ADR-0034): the gate walks the owner's path, not a developer shortcut. Clean
+// profile, the domain, the door, one click, the shell. No email/password fallback on purpose: with
+// the demo door closed this pass must fail, because that is exactly what the owner would see.
+const cookiesBefore = await page.context().cookies();
+if (cookiesBefore.length !== 0) fail('owner-path', 'the browser profile is not clean (cookies present)');
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle', timeout: 30000 });
+const landed = new URL(page.url()).pathname;
+if (!landed.startsWith('/login')) fail('owner-path', `GET / landed on ${landed}, expected the login page`);
+const enter = page.locator('[data-demo-role="administrator"]');
+if ((await enter.count()) === 0) {
+    fail('owner-path', 'no "Enter as Administrator" button: is MEMEOS_DEMO_LOGIN on for this environment?');
+}
+await Promise.all([page.waitForURL(/\/os/, { timeout: 30000 }), enter.click()]);
+console.log('  owner path: / -> /login -> Enter as Administrator -> /os');
 
 // F-115 acceptance: Ctrl K, type a screen name, Enter — the route must change.
 try {
