@@ -1,0 +1,769 @@
+
+[1m== 1. Python reference model (tests/test_*.py)[0m
+.........................................................................................................
+----------------------------------------------------------------------
+Ran 105 tests in 4.425s
+
+OK
+PAGE  http://127.0.0.1:34681/boom  status=500
+  WARN  no element with id="app" in the page (not an Inertia page?)
+  -> no-js-entry: the page references no script: nothing can render the app
+  -> page-status: the page itself does not answer 200
+RESULT: 2 problem(s): no-js-entry, page-status
+PAGE  http://127.0.0.1:1/nothing  status=None
+  -> page-unreachable: the page cannot be fetched (DNS, TLS, proxy or the app is down)
+RESULT: 1 problem(s): page-unreachable
+PAGE  http://127.0.0.1:34681/good  status=200
+  EXT   style  https://fonts.bunny.net/css?family=x  external, not fetched
+  OK    script http://127.0.0.1:34681/build/assets/app-1.js  200 application/javascript 14 B
+  OK    style  http://127.0.0.1:34681/build/assets/app-1.css  200 text/css 6 B
+  OK    script http://127.0.0.1:34681/build/assets/app-1.js  200 application/javascript 14 B
+RESULT: OK
+/tmp/tmphwtdapcd/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmphwtdapcd/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+patch 002: {'same': 3}
+/tmp/tmp9up1fla5/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp9up1fla5/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+updated          a.txt
+updated          b.txt
+added            new.txt
+deleted          gone.txt
+DRY RUN patch 002: {'added': 1, 'deleted': 1, 'updated': 2}
+/tmp/tmpqgm1gu0z/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmpqgm1gu0z/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+CONFLICT         a.txt
+updated          b.txt
+added            new.txt
+CONFLICT-delete  gone.txt
+patch 002: {'CONFLICT': 1, 'CONFLICT-delete': 1, 'added': 1, 'updated': 1}
+2 conflict(s): merge each <file>.incoming-002 by hand, delete it, and list the merge in docs/tasks/HANDOFF.md
+unresolved patch conflicts, merge them first:
+  a.txt.incoming-002
+/tmp/tmphga9ltyd/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmphga9ltyd/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp5s25dpea/lead/meme-os-v0.1.0-full-D.zip: 4 files
+/tmp/tmp5s25dpea/lead/meme-os-patch-002-D.zip: 1 new, 2 changed, 1 deleted
+/tmp/tmp5s25dpea/asst/meme-os-return-001-D.zip: 5 files (vendor/, node_modules/, target/, storage/, .env and key material are never included)
+
+[1m== 2. Fixtures are deterministic and committed[0m
+
+[1m== 3. Rust: fmt, clippy -D warnings, tests[0m
+info: syncing channel updates for 1.94.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-03-26 for version 1.94.1 (e408947bf 2026-03-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.94.1-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+    Checking ingestor v0.1.0 (/workspace/services/rust/crates/ingestor)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.25s
+   Compiling ingestor v0.1.0 (/workspace/services/rust/crates/ingestor)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.82s
+     Running unittests src/lib.rs (target/debug/deps/ingestor-f32f03c512cbc8ba)
+     Running
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ unittests src/main.rs (target/debug/deps/ingestor-5589a5c1860e78da)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/gaps_it.rs (target/debug/deps/gaps_it-17c20c7d70af1232)
+
+running 3 tests
+test late_and_corrected_events_are_reported ... ok
+test a_gap_flag_is_never_duplicated ... ok
+test the_declared_gap_is_found_and_nothing_else_is_flagged ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/golden.rs (target/debug/deps/golden-7ac934d32b2e7eb4)
+
+running 3 tests
+test the_dataset_is_ordered_by_observation_time ... ok
+test every_event_id_is_derived_from_the_source_fact ... ok
+test the_synthetic_source_matches_the_canonical_dataset_byte_for_byte ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/publish_it.rs (target/debug/deps/publish_it-34696d447d09eab3)
+
+running 3 tests
+test the_subject_follows_the_stream_contract ... ok
+test replaying_the_same_dataset_answers_with_the_same_sequences ... ok
+test a_full_dataset_passes_through_the_bounded_channel ... ok
+
+     Running tests/record_it.rs (target/debug/deps/record_it-426a5b0020fae7e8)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 3 tests
+test the_published_body_is_the_recorded_body ... ok
+test parsing_and_re_serializing_gives_the_recorded_line_back ... ok
+test the_source_hands_events_out_in_file_order_and_then_stops ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/scenario_it.rs (target/debug/deps/scenario_it-a3c2c4a5084ea0b4)
+
+running 8 tests
+test pools_stay_consistent_with_the_integer_cpmm_formula ... ok
+test a_sniper_pool_is_front_loaded ... ok
+test synthetic_events_cannot_pretend_to_be_a_real_chain ... ok
+test supply_defects_are_present_for_the_detector ... ok
+test the_promised_archetypes_appear_in_the_stream ... ok
+test the_tiny_scenario_is_short_and_usable_for_tests ... ok
+test a_different_seed_produces_a_different_market ... ok
+test the_generator_is_a_pure_function_of_scenario_and_seed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running unittests src/lib.rs (target/debug/deps/meme_bus-cf2ecb6aeb9a7669)
+
+running 2 tests
+test tests::health_is_degraded_until_the_consumer_is_attached ... ok
+test tests::instance_id_is_a_single_subject_token ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/nats_it.rs (target/debug/deps/nats_it-880de5ba73051ac6)
+
+running 3 tests
+test g1_publish_is_acknowledged_and_deduplicated ... ok
+test g1_publish_without_a_stream_fails_quickly ... ok
+test g1_missing_server_fails_the_publish_but_not_the_process ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.52s
+
+     Running unittests src/lib.rs (target/debug/deps/meme_contracts-4d10bc403cde1a1b)
+
+running 2 tests
+test tests::event_id_is_stable_and_matches_python_fixture_generator ... ok
+test tests::sample_events_roundtrip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/pulse_rollup-129acba5fe51d0a3)
+
+running 5 tests
+test tests::a_first_run_has_no_missed_windows ... ok
+test tests::a_repeated_window_is_not_a_gap ... ok
+test tests::the_window_is_the_last_closed_one ... ok
+test tests::three_skipped_windows_are_counted_as_three ... ok
+test tests::the_window_is_stable_inside_the_same_minute ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/sim_core-b5d90d02d598aec6)
+
+running 7 tests
+test fill::tests::splitmix_known_value ... ok
+test replay::tests::budget_below_order_size_is_rejected_not_silently_resized ... ok
+test replay::tests::added_delay_changes_the_fill_in_a_rising_market ... ok
+test fill::tests::matches_reference_vectors ... ok
+test replay::tests::orphaned_snapshot_is_not_market_truth ... ok
+test replay::tests::quote_is_taken_at_arrival_not_at_signal ... ok
+test replay::tests::same_dataset_and_config_give_identical_result ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (target/debug/deps/sim_runner-f0a63665e518b817)
+
+running 11 tests
+test command::tests::a_command_past_its_deadline_is_rejected_with_a_failed_event ... ok
+test command::tests::a_valid_command_is_accepted_and_keeps_the_correlation ... ok
+test command::tests::dataset_ref_outside_the_allowed_roots_is_rejected ... ok
+test command::tests::execute_always_returns_one_terminal_event_with_a_stable_idempotency_key ... ok
+test command::tests::garbage_is_poison_not_a_crash ... ok
+test command::tests::run_id_must_be_one_subject_token ... ok
+test store::tests::a_known_instant_matches_the_calendar ... ok
+test store::tests::a_leap_day_exists ... ok
+test store::tests::epoch_is_1970 ... ok
+test store::tests::microseconds_survive_the_conversion ... ok
+test store::tests::statuses_match_the_table_comment ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/store_writer-200e04123bd328b1)
+   Doc-tests ingestor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meme_bus
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests meme_contracts
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests sim_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+[1m== 4. Sample replay is reproducible (two runs, byte-identical)[0m
+info: syncing channel updates for 1.94.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-03-26 for version 1.94.1 (e408947bf 2026-03-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.94.1-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+info: syncing channel updates for 1.94.1-x86_64-unknown-linux-gnu
+info: latest update on 2026-03-26 for version 1.94.1 (e408947bf 2026-03-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.94.1-x86_64-unknown-linux-gnu` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+   result_hash sample-replay: c35b46f5f2d53efbb739ccb4a3a7a277747a7bf454d253c6ca800a45ca5865fe
+
+[1m== 5. Laravel: php artisan test (PostgreSQL)[0m
+ Container memeos-redis-1  Running
+ Container memeos-nats-1  Running
+ Container memeos-postgres-1  Running
+
+   PASS  Tests\Unit\AI\TaskRouterTest
+  ✓ primary success                                                      0.01s  
+  ✓ rate limit falls back and both attempts are recorded
+  ✓ classification policy skips a provider without calling it
+  ✓ secret data is never sent anywhere
+  ✓ unknown task and total outage raise ai exception only
+
+   PASS  Tests\Unit\Analytics\NumericGroundingTest
+  ✓ text using only fact numbers is grounded                             0.01s  
+  ✓ invented rounded or recomputed numbers are reported
+  ✓ canonical forms
+  ✓ no numbers is grounded
+
+   PASS  Tests\Unit\Analytics\RunPlannerVectorsTest
+  ✓ matches reference with data set "disabled job never runs"
+  ✓ matches reference with data set "operator pause wins over a due schedule"
+  ✓ matches reference with data set "first run: last closed window"
+  ✓ matches reference with data set "already ran this window"
+  ✓ matches reference with data set "next window becomes due exactly at the boundary"
+  ✓ matches reference with data set "catchup=latest skips missed windows and counts them"
+  ✓ matches reference with data set "catchup=all replays oldest first"
+  ✓ matches reference with data set "overlap: previous run still active"
+  ✓ matches reference with data set "max concurrency 2 allows a second run"
+  ✓ matches reference with data set "offset schedule: before today's offset the newest closed window is yesterday's"
+  ✓ matches reference with data set "offset schedule: at the offset the window that just closed is due"
+  ✓ matches reference with data set "circuit open after 3 failures (60 s)"
+  ✓ matches reference with data set "circuit half-open after backoff"
+  ✓ matches reference with data set "backoff doubles per extra failure"
+  ✓ matches reference with data set "backoff is capped at backoff max s"
+  ✓ matches reference with data set "manual run bypasses the circuit"
+  ✓ matches reference with data set "manual run does not bypass pause"
+  ✓ matches reference with data set "manual run does not bypass overlap"
+  ✓ matches reference with data set "agent loop: first run"
+  ✓ matches reference with data set "agent loop: waits min interval after the previous finish"
+  ✓ matches reference with data set "agent loop: due again"
+  ✓ matches reference with data set "agent loop not due but the daily schedule of the same job is"
+  ✓ matches reference with data set " a i kill switch stops agents"
+  ✓ matches reference with data set " a i kill switch does not stop deterministic jobs"
+  ✓ matches reference with data set "budget: run cap reached"
+  ✓ matches reference with data set "budget: cost cap reached"
+  ✓ matches reference with data set "budget is checked only when something is due"
+  ✓ matches reference with data set "manual run is still budget-gated"
+  ✓ matches reference with data set "event trigger: coalesced into a debounce bucket"
+  ✓ matches reference with data set "event trigger: sub-subject matches"
+  ✓ matches reference with data set "event trigger: prefix without a dot does not match"
+  ✓ matches reference with data set "event for a job without event triggers"
+  ✓ matches reference with data set "tick ignores event triggers"
+  ✓ vector file is not empty
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                    2.09s  
+
+   PASS  Tests\Unit\Risk\ExecutionGateTest
+  ✓ healthy paper order is allowed
+  ✓ each failed check blocks with data set "critical flag"
+  ✓ each failed check blocks with data set "unknown risk is not safe"
+  ✓ each failed check blocks with data set "route missing"
+  ✓ each failed check blocks with data set "stale quote"
+  ✓ each failed check blocks with data set "quote from future"
+  ✓ each failed check blocks with data set "below minimum"
+  ✓ each failed check blocks with data set "big numbers compare as integers"
+  ✓ each failed check blocks with data set "impact above limit"
+  ✓ each failed check blocks with data set "daily loss reached"
+  ✓ each failed check blocks with data set "exposure unknown"
+  ✓ each failed check blocks with data set "feed gap"
+  ✓ each failed check blocks with data set "clock drift"
+  ✓ each failed check blocks with data set "risk service down"
+  ✓ loss limit does not block reducing a position
+  ✓ live is blocked while the flag is off even with role and approval
+  ✓ live needs role and manual approval even when flag is on
+
+   PASS  Tests\Feature\Ai\AiControlTest
+  ✓ the stub is deterministic and opens no socket                        0.08s  
+  ✓ the router records a metadata only usage row                         0.05s  
+  ✓ models are listed without a secret reference                         0.16s  
+  ✓ a route can be changed by an administrator and is audited            0.08s  
+  ✓ an analyst may not change a route                                    0.06s  
+  ✓ testing a provider marks it healthy and audits the result            0.05s  
+  ✓ testing an unknown provider is a 404                                 0.03s  
+  ✓ usage is zero counters with a null cost before any call              0.04s  
+  ✓ usage counts after a call                                            0.06s  
+  ✓ the stub is the only seeded provider                                 0.06s  
+  ✓ the factory refuses an unknown provider instead of falling back to…  0.05s  
+
+   PASS  Tests\Feature\Analytics\AgentJobTest
+  ✓ a wallet agent run writes a grounded insight naming the stub         0.09s  
+  ✓ the fact sheet for a wallet agent holds no foreign facts             0.05s  
+  ✓ an agent job without a route fails the run instead of crashing       0.05s  
+  ✓ the agent jobs are enabled in the catalog                            0.02s  
+
+   PASS  Tests\Feature\Analytics\AnalyticsLiveResourcesTest
+  ✓ the budget tiles count the same ledger the planner reads             0.07s  
+  ✓ the agent cap is the sum of the enabled agents only                  0.04s  
+  ✓ an insight from the stub is badged as a stub                         0.06s  
+  ✓ a deterministic insight names no model and carries no badge          0.05s  
+  ✓ a fraud case references a cluster that exists                        0.05s  
+  ✓ a case whose cluster was recomputed away is not shown                0.04s  
+  ✓ the three resources are live in the registry                         0.02s  
+  ✓ a guest gets nothing                                                 0.03s  
+
+   PASS  Tests\Feature\Analytics\AnalyticsTickTest
+  ✓ one run per window the second tick adds nothing and the run succeed… 0.27s  
+  ✓ dry run writes nothing                                               0.09s  
+  ✓ live approve is denied even to the administrator                     0.04s  
+
+   PASS  Tests\Feature\Analytics\CatalogEnabledTest
+  ✓ twelve of thirteen jobs are enabled                                  0.03s  
+  ✓ the disabled job says why it is disabled                             0.03s  
+  ✓ every enabled job has a trigger and an executor                      0.02s  
+  ✓ each agent job names an ai task key                                  0.03s  
+  ✓ the jobs endpoint shows the reason instead of a bare state           0.04s  
+  ✓ one job can be read on its own                                       0.03s  
+  ✓ a guest cannot read the catalog                                      0.03s  
+  ✓ the catalog is the only source of job keys                           0.03s  
+
+   PASS  Tests\Feature\Analytics\EventTriggerTest
+  ✓ a hundred events in one window start exactly one run                 4.01s  
+  ✓ the next bucket starts the next run                                  0.12s  
+  ✓ a subject no job listens to starts nothing                           0.07s  
+  ✓ a sim completion carries its run id and still starts the listener    0.12s  
+  ✓ a burst of sim completions in one bucket is still one run            0.82s  
+  ✓ a disabled job is not started by an event                            0.10s  
+
+   PASS  Tests\Feature\Analytics\IntelligenceLiveTest
+  ✓ the wallet ranking reads the metrics and sorts by pnl                0.05s  
+  ✓ the wallet profile answers unknown instead of zero                   0.04s  
+  ✓ the token subscores explain a missing component                      0.04s  
+  ✓ the alerts come from the alert table                                 0.04s  
+  ✓ the clusters table reports the members count and the signal          0.04s  
+  ✓ a candidate must clear every threshold                               0.05s  
+  ✓ the timeline is indexed to 100                                       0.05s  
+  ✓ a deep token reports its hold time buckets                           0.04s  
+  ✓ every analytics resource is live in the registry                     0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login screen can be rendered                                         0.06s  
+  ✓ users can authenticate using the login screen                        0.05s  
+  ✓ users can not authenticate with invalid password                     0.23s  
+  ✓ users can logout                                                     0.03s  
+
+   PASS  Tests\Feature\Auth\DemoAccountsTest
+  ✓ seeder creates exactly one account per role                          0.06s  
+  ✓ seeder is idempotent                                                 0.06s  
+  ✓ every role can log in and reaches the os shell                       0.08s  
+  ✓ guest is redirected to login                                         0.02s  
+  ✓ seeder refuses to run outside local and testing                      0.02s  
+
+   PASS  Tests\Feature\Auth\EmailVerificationTest
+  ✓ email verification screen can be rendered                            0.03s  
+  ✓ email can be verified                                                0.04s  
+  ✓ email is not verified with invalid hash                              0.03s  
+
+   PASS  Tests\Feature\Auth\PasswordConfirmationTest
+  ✓ confirm password screen can be rendered                              0.03s  
+  ✓ password can be confirmed                                            0.03s  
+  ✓ password is not confirmed with invalid password                      0.23s  
+
+   PASS  Tests\Feature\Auth\PasswordResetTest
+  ✓ reset password link screen can be rendered                           0.03s  
+  ✓ reset password link can be requested                                 0.23s  
+  ✓ reset password screen can be rendered                                0.23s  
+  ✓ password can be reset with valid token                               0.24s  
+
+   PASS  Tests\Feature\Auth\RegistrationDisabledTest
+  ✓ registration screen is not available                                 0.03s  
+  ✓ nobody can register                                                  0.03s  
+
+   PASS  Tests\Feature\Bus\InboxProcessorTest
+  ✓ a throwing handler leaves no inbox row                               0.12s  
+  ✓ the same message twice is applied once                               0.03s  
+  ✓ non json is dead lettered once                                       0.03s  
+  ✓ a contract violation is dead lettered and acknowledged               0.03s  
+  ✓ the consumer joins the declared durable consumers                    0.04s  
+
+   PASS  Tests\Feature\Bus\NatsBusTransportTest
+  ✓ the same nats msg id twice is stored once                            0.04s  
+  ✓ publish fails when nats is unreachable and the outbox row survives   0.05s  
+
+   PASS  Tests\Feature\Bus\OutboxRelayTest
+  ✓ pending message becomes sent with the log transport                  0.03s  
+  ✓ a failing transport retries with backoff and then marks the row fai… 0.04s  
+
+   PASS  Tests\Feature\Bus\ResearchResultHandlerTest
+  ✓ ok marks the run succeeded with metrics                              0.03s  
+  ✓ error expired and unknown task all fail with a reason                0.04s  
+  ✓ unknown and finished runs are left alone                             0.04s  
+  ✓ repeated delivery does not flip a finished run                       0.03s  
+
+   PASS  Tests\Feature\Bus\SimEventInboxTest
+  ✓ the same envelope twice has one effect                               0.11s  
+  ✓ completed stores the engine result and failed stores the error       0.31s  
+  ✓ a late accepted event never pulls a completed run back               0.22s  
+  ✓ an invalid payload becomes a dlq row and is not applied              0.03s  
+  ✓ every bus example is handled without an exception                    0.40s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ guests are redirected to the login page                              0.02s  
+  ✓ authenticated users are sent to the os shell                         0.03s  
+
+   PASS  Tests\Feature\Data\MarketLiquidityChangesLiveTest
+  ✓ the change is measured against the snapshot an hour before the newe… 0.04s  
+  ✓ an empty store answers empty bars                                    0.03s  
+  ✓ the origin is synthetic when the rows are                            0.04s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.03s  
+
+   PASS  Tests\Feature\Data\MarketNewPoolsLiveTest
+  ✓ the table shows the newest pool first with its opening liquidity     0.04s  
+  ✓ an empty store answers an empty table                                0.03s  
+  ✓ the origin is synthetic when the rows are                            0.03s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   PASS  Tests\Feature\Data\MarketPulseLiveTest
+  ✓ the series counts the events of each hour                            0.04s  
+  ✓ an empty store answers an empty series                               0.03s  
+  ✓ the origin follows the source ids of the rows that were read         0.04s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   PASS  Tests\Feature\Data\MarketRolesTest
+  ✓ the roles exist                                                      0.03s  
+  ✓ the ingestor may write market events                                 0.02s  
+  ✓ the research role reads market events but never writes them          0.02s  
+  ✓ the simulation role never writes market events                       0.02s  
+
+   PASS  Tests\Feature\Data\MarketTokensLiveTest
+  ✓ a row carries liquidity volume holders and a null safety score       0.04s  
+  ✓ a token seen within the last hour of the feed is new                 0.04s  
+  ✓ an empty store answers an empty table                                0.03s  
+  ✓ the origin is synthetic when the rows are                            0.04s  
+  ✓ the resource is live in the registry                                 0.02s  
+  ✓ a guest gets nothing                                                 0.02s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ returns a successful response                                        0.02s  
+
+   PASS  Tests\Feature\Ops\IngestorControlTest
+  ✓ an operator pauses the feed and the file says so                     0.03s  
+  ✓ the change is audited                                                0.03s  
+  ✓ an analyst may not touch the feed                                    0.03s  
+  ✓ resume writes false                                                  0.03s  
+
+   PASS  Tests\Feature\Ops\LiveResourcesTest
+  ✓ simulations table is live and role gated                             0.07s  
+  ✓ analytics runs reflect the planner ledger                            0.19s  
+  ✓ audit log needs operations manage and carries no secrets             0.04s  
+  ✓ kill switch is live and the ai pause is audited                      0.05s  
+  ✓ an unreadable flag is reported as paused                             0.03s  
+  ✓ system pulse and services report heartbeat states                    0.06s  
+
+   PASS  Tests\Feature\Performance\BudgetLabTest
+  ✓ the ladder lists every budget of one family                          0.04s  
+  ✓ a budget where nothing filled is not executable and has no roi       0.04s  
+  ✓ the return chart mirrors the ladder                                  0.03s  
+  ✓ the cost breakdown components add up to the total                    0.04s  
+  ✓ an empty store answers empty shapes                                  0.04s  
+  ✓ experiments group runs and carry a derived gate                      0.04s  
+  ✓ an unauthenticated request is rejected                               0.02s  
+
+   PASS  Tests\Feature\Performance\PerformanceSummaryLiveTest
+  ✓ tiles come from the runs of the window                               0.04s  
+  ✓ an empty store answers zero runs and null values                     0.03s  
+  ✓ a run older than the window is not counted                           0.04s  
+  ✓ a run that lost money makes the tile warn                            0.04s  
+  ✓ a viewer may read the summary                                        0.04s  
+  ✓ an unauthenticated request is rejected                               0.02s  
+
+   PASS  Tests\Feature\Performance\SimulationCurvesLiveTest
+  ✓ the latency curve is one experiment sorted by delay                  0.04s  
+  ✓ a run without peers answers with its own point and says so           0.03s  
+  ✓ a run that lost money against its baseline shows both                0.05s  
+  ✓ an unknown run is an empty curve not a 500                           0.04s  
+  ✓ the comparison adds the costs back for the baseline                  0.04s  
+
+   PASS  Tests\Feature\Projects\ProjectStudioTest
+  ✓ a project is listed with readiness derived from its checklist        0.04s  
+  ✓ a project with no checklist has no readiness rather than zero        0.04s  
+  ✓ readyness follows the items that are done                            0.05s  
+  ✓ the checklist is live and names the blocking state                   0.04s  
+  ✓ marking an item done records the time and an audit row               0.04s  
+  ✓ reopening an item clears the completion time                         0.04s  
+  ✓ creating and editing a project is audited                            0.04s  
+  ✓ a viewer may read but not write                                      0.04s  
+  ✓ unknown project and item are 404 not 500                             0.03s  
+  ✓ the studio exposes no endpoint that could launch anything            0.03s  
+  ✓ both resources are live in the registry                              0.02s  
+
+   PASS  Tests\Feature\Settings\PasswordUpdateTest
+  ✓ password can be updated                                              0.04s  
+  ✓ correct password must be provided to update password                 0.03s  
+
+   PASS  Tests\Feature\Settings\ProfileUpdateTest
+  ✓ profile page is displayed                                            0.03s  
+  ✓ profile information can be updated                                   0.03s  
+  ✓ email verification status is unchanged when the email address is un… 0.03s  
+  ✓ user can delete their account                                        0.03s  
+  ✓ correct password must be provided to delete account                  0.03s  
+
+   PASS  Tests\Feature\Simulations\DatasetSnapshotTest
+  ✓ the same range twice produces the same hash                          0.03s  
+  ✓ an event that arrives after the snapshot does not change it          0.03s  
+  ✓ the selection is part of the snapshot                                0.04s  
+  ✓ an empty selection is refused                                        0.03s  
+  ✓ the range is half open                                               0.04s  
+
+   PASS  Tests\Feature\Simulations\SimReaperTest
+  ✓ reaper closes a run past its deadline                                0.04s  
+  ✓ reaper leaves a fresh run alone                                      0.03s  
+  ✓ dry run changes nothing                                              0.04s  
+
+   PASS  Tests\Feature\Simulations\StartSimulationSliceTest
+  ✓ analyst gets 202 with one run audit and outbox row sharing a correl… 0.04s  
+  ✓ viewer gets 403 and nothing is written                               0.03s  
+  ✓ guest gets 401                                                       0.03s  
+  ✓ outbox failure rolls back the run and the audit record               0.05s  
+  ✓ audit events are append only in the database                         0.04s  
+  ✓ a simulation row with another environment is rejected by the databa… 0.03s  
+
+   PASS  Tests\Feature\Strategies\StrategyVersionsTest
+  ✓ the list returns the newest version of every strategy                0.04s  
+  ✓ an empty registry answers an empty table                             0.04s  
+  ✓ a new version is appended with the next number and audited           0.05s  
+  ✓ posting the same config twice does not create a second version       0.05s  
+  ✓ an analyst may not append a version                                  0.03s  
+  ✓ an unknown strategy is a 404 not a 500                               0.03s  
+
+   PASS  Tests\Feature\Ui\HttpsProxyUrlsTest
+  ✓ assets are https when the trusted proxy forwards https               0.01s  
+  ✓ forwarded proto from an untrusted peer is ignored                    0.01s  
+  ✓ trusted proxy list is explicit and never a wildcard                  0.01s  
+
+   PASS  Tests\Feature\Ui\OsShellTest
+  ✓ os home renders the shell without data props                         0.04s  
+  ✓ every registry section opens and an unknown one is 404               0.05s  
+  ✓ build progress page renders from the registry                        0.03s  
+  ✓ guest is redirected to the login screen                              0.02s  
+  ✓ registry resource counts every section and widget                    0.03s  
+
+   PASS  Tests\Feature\Ui\ResourceContractTest
+  ✓ every registered resource satisfies its contract with data set "sys… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "sys… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ris… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "per… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "wal… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "tok… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "fra… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "sim… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "bud… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "str… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ai.… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "pro… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ops… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "ana… 0.04s  
+  ✓ every registered resource satisfies its contract with data set "mar… 0.03s  
+  ✓ every registered resource satisfies its contract with data set "can… 0.03s  
+  ✓ flipping a mock resource to live without a route breaks the contrac… 0.04s  
+
+   PASS  Tests\Feature\Ui\ResourceOriginTest
+  ✓ marked values are synthetic                                          0.02s  
+  ✓ unmarked values are real                                             0.01s  
+  ✓ both together are mixed                                              0.01s  
+  ✓ every mock resource reports an origin                                0.01s  
+
+  Tests:    296 passed (2231 assertions)
+  Duration: 18.29s
+
+
+[1m== 6. Vue shell: vue-tsc --noEmit + npm run build[0m
+ node-tools Pulling 
+ cdf991752116 Pulling fs layer 
+ b07246eedb32 Pulling fs layer 
+ 8082ec7f613b Pulling fs layer 
+ b07246eedb32 Downloading     446B/446B
+ b07246eedb32 Download complete 
+ cdf991752116 Downloading  1.049MB/56.25MB
+ cdf991752116 Downloading  5.243MB/56.25MB
+ cdf991752116 Downloading  10.49MB/56.25MB
+ cdf991752116 Downloading  15.73MB/56.25MB
+ 8082ec7f613b Downloading  1.049MB/1.262MB
+ cdf991752116 Downloading  18.87MB/56.25MB
+ 8082ec7f613b Download complete 
+ ee49561273a0 Download complete 
+ cdf991752116 Downloading  26.21MB/56.25MB
+ cdf991752116 Downloading  37.75MB/56.25MB
+ cdf991752116 Downloading  44.04MB/56.25MB
+ cdf991752116 Downloading  50.33MB/56.25MB
+ fcde0983fac3 Download complete 
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Downloading  56.25MB/56.25MB
+ cdf991752116 Download complete 
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 1 s
+ cdf991752116 Extracting 2 s
+ cdf991752116 Extracting 2 s
+ cdf991752116 Pull complete 
+ b07246eedb32 Pull complete 
+ 8082ec7f613b Pull complete 
+ node-tools Pulled 
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> build
+> vite build
+
+vite v6.1.1 building for production...
+transforming...
+Browserslist: browsers data (caniuse-lite) is 22 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 2109 modules transformed.
+rendering chunks...
+computing gzip size...
+public/build/manifest.json                                                        27.81 kB │ gzip:  2.42 kB
+public/build/assets/MemeOsShell-BLVLfP7O.css                                       5.43 kB │ gzip:  1.68 kB
+public/build/assets/app-8l0ixZiy.css                                              69.17 kB │ gzip: 12.58 kB
+public/build/assets/TextLink.vue_vue_type_script_setup_true_lang-CK4Z174f.js       0.52 kB │ gzip:  0.35 kB
+public/build/assets/Meter.vue_vue_type_script_setup_true_lang-CIdmdk4z.js          0.57 kB │ gzip:  0.38 kB
+public/build/assets/KeyValue.vue_vue_type_script_setup_true_lang-C0k95tT7.js       0.64 kB │ gzip:  0.43 kB
+public/build/assets/Pill.vue_vue_type_script_setup_true_lang-cphDwgrR.js           0.64 kB │ gzip:  0.41 kB
+public/build/assets/Tile.vue_vue_type_script_setup_true_lang-DM7bUjmh.js           0.69 kB │ gzip:  0.44 kB
+public/build/assets/useResource-C6BeZ6z4.js                                        0.71 kB │ gzip:  0.42 kB
+public/build/assets/actions-vjAB2-8N.js                                            0.72 kB │ gzip:  0.38 kB
+public/build/assets/ResKv.vue_vue_type_script_setup_true_lang-CPZmdIGw.js          0.79 kB │ gzip:  0.48 kB
+public/build/assets/ResFeed.vue_vue_type_script_setup_true_lang-xVTNBgXm.js        0.80 kB │ gzip:  0.48 kB
+public/build/assets/StrategyLab-PfduGFYP.js                                        0.98 kB │ gzip:  0.50 kB
+public/build/assets/Steps.vue_vue_type_script_setup_true_lang-BC4AwkUP.js          1.00 kB │ gzip:  0.57 kB
+public/build/assets/ResLine.vue_vue_type_script_setup_true_lang-CqApF6Fu.js        1.01 kB │ gzip:  0.56 kB
+public/build/assets/Fraud-CrnRNjBg.js                                              1.06 kB │ gzip:  0.52 kB
+public/build/assets/ResTiles.vue_vue_type_script_setup_true_lang-BbiT4PVj.js       1.08 kB │ gzip:  0.64 kB
+public/build/assets/Feed.vue_vue_type_script_setup_true_lang-Dw3os5mD.js           1.12 kB │ gzip:  0.64 kB
+public/build/assets/ResBars.vue_vue_type_script_setup_true_lang-CaEY98bD.js        1.20 kB │ gzip:  0.68 kB
+public/build/assets/BudgetLab-DbokrCzT.js                                          1.25 kB │ gzip:  0.59 kB
+public/build/assets/useRegistry-LdAt4avu.js                                        1.27 kB │ gzip:  0.69 kB
+public/build/assets/AiControl-BqdDR19A.js                                          1.36 kB │ gzip:  0.68 kB
+public/build/assets/VerifyEmail-BTyEPJ30.js                                        1.38 kB │ gzip:  0.76 kB
+public/build/assets/Analytics-B3UvpMyK.js                                          1.49 kB │ gzip:  0.64 kB
+public/build/assets/ConfirmPassword-ZfBhqwG_.js                                    1.50 kB │ gzip:  0.80 kB
+public/build/assets/ProjectStudio-D5CvOoQV.js                                      1.52 kB │ gzip:  0.75 kB
+public/build/assets/Label.vue_vue_type_script_setup_true_lang-ChNqB8fI.js          1.55 kB │ gzip:  0.82 kB
+public/build/assets/AuthLayout.vue_vue_type_script_setup_true_lang-gR1NuBgS.js     1.56 kB │ gzip:  0.81 kB
+public/build/assets/TokenDossier-BRBvmoVO.js                                       1.60 kB │ gzip:  0.80 kB
+public/build/assets/AreaChart.vue_vue_type_script_setup_true_lang-4tMJ4IVi.js      1.62 kB │ gzip:  0.92 kB
+public/build/assets/MarketRadar-i73Nc2AE.js                                        1.72 kB │ gzip:  0.90 kB
+public/build/assets/Dashboard-BZE6Bvyc.js                                          1.75 kB │ gzip:  0.82 kB
+public/build/assets/Wallets-ChRzA_Xj.js                                            1.83 kB │ gzip:  0.81 kB
+public/build/assets/ForgotPassword-C6BP8WBk.js                                     1.87 kB │ gzip:  0.96 kB
+public/build/assets/MemeOsShell.vue_vue_type_script_setup_true_lang-Dtap4rlj.js    1.92 kB │ gzip:  0.97 kB
+public/build/assets/VBars.vue_vue_type_script_setup_true_lang-Fhcg-CwM.js          2.14 kB │ gzip:  0.98 kB
+public/build/assets/ResTable.vue_vue_type_script_setup_true_lang-CXI9qzKG.js       2.30 kB │ gzip:  1.14 kB
+public/build/assets/ResetPassword-iRgWUj_U.js                                      2.41 kB │ gzip:  0.94 kB
+public/build/assets/Layout.vue_vue_type_script_setup_true_lang-UvePt6Yn.js         2.49 kB │ gzip:  1.17 kB
+public/build/assets/Progress-DKKLBp6X.js                                           2.52 kB │ gzip:  1.15 kB
+public/build/assets/Screen.vue_vue_type_script_setup_true_lang-nKznBNMc.js         2.57 kB │ gzip:  1.17 kB
+public/build/assets/DataTable.vue_vue_type_script_setup_true_lang-Bl0NAryW.js      2.77 kB │ gzip:  1.39 kB
+public/build/assets/SimulationLab-BHeJzgk0.js                                      2.82 kB │ gzip:  1.40 kB
+public/build/assets/Appearance-Di_F6emd.js                                         2.83 kB │ gzip:  1.23 kB
+public/build/assets/Operations-WYnAM43q.js                                         2.86 kB │ gzip:  1.44 kB
+public/build/assets/Register-CU-oGqBZ.js                                           3.04 kB │ gzip:  1.15 kB
+public/build/assets/index-B6TJS7Mi.js                                              3.05 kB │ gzip:  1.57 kB
+public/build/assets/Password-CYnESeHl.js                                           3.17 kB │ gzip:  1.18 kB
+public/build/assets/Scope-J_9JeV2n.js                                              4.03 kB │ gzip:  1.67 kB
+public/build/assets/Login-DgyBCHKc.js                                              4.07 kB │ gzip:  1.80 kB
+public/build/assets/LineChart.vue_vue_type_script_setup_true_lang-7Aby0CDb.js      4.35 kB │ gzip:  1.96 kB
+public/build/assets/Kit-BhmRo4Tn.js                                                5.32 kB │ gzip:  2.18 kB
+public/build/assets/CommandCenter-BIln1ORh.js                                      6.56 kB │ gzip:  2.26 kB
+public/build/assets/Profile-COLDfHxH.js                                            8.46 kB │ gzip:  2.94 kB
+public/build/assets/transition-D1Fn1yN8.js                                        10.51 kB │ gzip:  4.14 kB
+public/build/assets/Section-BQHfVdOb.js                                           11.13 kB │ gzip:  4.29 kB
+public/build/assets/OsShell.vue_vue_type_script_setup_true_lang-B6QqtqhC.js       11.86 kB │ gzip:  4.57 kB
+public/build/assets/AppLayout.vue_vue_type_script_setup_true_lang-DHleJYTO.js     28.75 kB │ gzip:  7.44 kB
+public/build/assets/Welcome-T1wSYkkV.js                                           47.25 kB │ gzip:  8.76 kB
+public/build/assets/AppLogoIcon.vue_vue_type_script_setup_true_lang-D9V2LTms.js  115.48 kB │ gzip: 36.34 kB
+public/build/assets/app-DVEA14ls.js                                              243.63 kB │ gzip: 86.20 kB
+✓ built in 7.60s
+
+[1m== 7. Guardrails (secrets, determinism boundary, live execution flag)[0m
+
+[1m== 8. UI smoke (browser)[0m
+
+[1m== 9. UI registry totals[0m
+   UI registry: live 37, partial 0, mock 2 of 39
+
+[32mVERIFY OK: 9 steps passed[0m
+EXIT=1

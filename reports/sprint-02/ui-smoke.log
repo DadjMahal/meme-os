@@ -1,0 +1,160 @@
+time="2026-12-12T07:52:07Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+#0 building with "default" instance using docker driver
+
+#1 [screenshots internal] load build definition from Dockerfile
+#1 transferring dockerfile: 387B done
+#1 DONE 0.1s
+
+#2 [screenshots internal] load metadata for mcr.microsoft.com/playwright:v1.56.1-jammy
+#2 DONE 1.2s
+
+#3 [screenshots internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.1s
+
+#4 [screenshots 1/3] FROM mcr.microsoft.com/playwright:v1.56.1-jammy@sha256:d518367161e599b64e4e8b83ff180be45bfe22efb78dde77fc4c2942340fe8ca
+#4 resolve mcr.microsoft.com/playwright:v1.56.1-jammy@sha256:d518367161e599b64e4e8b83ff180be45bfe22efb78dde77fc4c2942340fe8ca 0.0s done
+#4 DONE 0.2s
+
+#4 [screenshots 1/3] FROM mcr.microsoft.com/playwright:v1.56.1-jammy@sha256:d518367161e599b64e4e8b83ff180be45bfe22efb78dde77fc4c2942340fe8ca
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 0B / 744.23MB 0.2s
+#4 sha256:b56cb376d8e252c6e20946e404e21faee53dec58a7948746717da63b0d8f7ef3 0B / 1.96MB 0.2s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 0B / 96.88MB 0.2s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 0B / 30.45MB 0.2s
+#4 sha256:b56cb376d8e252c6e20946e404e21faee53dec58a7948746717da63b0d8f7ef3 1.05MB / 1.96MB 0.8s
+#4 sha256:b56cb376d8e252c6e20946e404e21faee53dec58a7948746717da63b0d8f7ef3 1.96MB / 1.96MB 0.9s done
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 5.24MB / 96.88MB 1.5s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 2.10MB / 30.45MB 1.7s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 4.19MB / 30.45MB 2.4s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 10.49MB / 96.88MB 2.6s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 6.29MB / 30.45MB 3.0s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 8.39MB / 30.45MB 3.6s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 15.73MB / 96.88MB 3.8s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 10.49MB / 30.45MB 4.2s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 25.17MB / 744.23MB 5.3s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 20.97MB / 96.88MB 5.4s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 12.58MB / 30.45MB 5.4s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 14.68MB / 30.45MB 6.6s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 26.21MB / 96.88MB 7.2s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 16.78MB / 30.45MB 7.8s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 18.87MB / 30.45MB 8.7s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 31.46MB / 96.88MB 9.2s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 20.97MB / 30.45MB 9.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 34.60MB / 744.23MB 10.4s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 23.07MB / 30.45MB 10.4s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 25.17MB / 30.45MB 11.1s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 36.70MB / 96.88MB 11.3s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 27.26MB / 30.45MB 11.9s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 29.36MB / 30.45MB 12.6s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 41.94MB / 96.88MB 14.0s
+#4 sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 30.45MB / 30.45MB 14.6s done
+#4 extracting sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 47.19MB / 744.23MB 15.5s
+#4 extracting sha256:828c1365039a657352c737a62d13e1932951b5658eb6bd9b9096ea9b73562453 1.2s done
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 47.19MB / 96.88MB 17.0s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 52.43MB / 96.88MB 19.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 57.67MB / 744.23MB 20.6s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 57.67MB / 96.88MB 22.2s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 62.91MB / 96.88MB 24.2s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 68.16MB / 744.23MB 25.7s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 68.16MB / 96.88MB 26.0s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 73.40MB / 96.88MB 27.9s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 78.64MB / 96.88MB 29.7s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 79.69MB / 744.23MB 30.8s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 83.89MB / 96.88MB 31.4s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 89.13MB / 96.88MB 32.7s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 94.37MB / 96.88MB 34.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 92.27MB / 744.23MB 35.9s
+#4 sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 96.88MB / 96.88MB 36.2s done
+#4 extracting sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 102.76MB / 744.23MB 41.0s
+#4 extracting sha256:5e7e530348c70b97348002eaf46092b91bc206726354ebc78c25c0372e6ca5f9 6.1s done
+#4 extracting sha256:b56cb376d8e252c6e20946e404e21faee53dec58a7948746717da63b0d8f7ef3
+#4 extracting sha256:b56cb376d8e252c6e20946e404e21faee53dec58a7948746717da63b0d8f7ef3 0.2s done
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 122.68MB / 744.23MB 46.1s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 142.61MB / 744.23MB 51.2s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 164.63MB / 744.23MB 56.3s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 190.84MB / 744.23MB 61.4s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 212.86MB / 744.23MB 66.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 235.93MB / 744.23MB 71.6s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 251.66MB / 744.23MB 76.7s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 269.48MB / 744.23MB 81.8s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 289.41MB / 744.23MB 86.9s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 305.14MB / 744.23MB 92.0s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 321.91MB / 744.23MB 97.1s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 339.74MB / 744.23MB 102.2s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 350.22MB / 744.23MB 107.3s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 363.86MB / 744.23MB 112.4s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 381.68MB / 744.23MB 117.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 400.56MB / 744.23MB 122.6s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 422.58MB / 744.23MB 127.7s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 439.35MB / 744.23MB 132.8s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 460.32MB / 744.23MB 137.9s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 481.30MB / 744.23MB 143.0s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 494.93MB / 744.23MB 148.1s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 509.61MB / 744.23MB 153.2s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 520.09MB / 744.23MB 158.3s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 530.58MB / 744.23MB 163.4s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 546.31MB / 744.23MB 168.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 558.89MB / 744.23MB 173.6s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 576.72MB / 744.23MB 178.7s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 606.08MB / 744.23MB 183.8s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 643.83MB / 744.23MB 188.4s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 667.94MB / 744.23MB 193.5s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 683.67MB / 744.23MB 198.6s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 698.35MB / 744.23MB 203.7s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 713.03MB / 744.23MB 208.8s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 731.91MB / 744.23MB 213.9s
+#4 sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 744.23MB / 744.23MB 217.9s done
+#4 extracting sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0
+#4 extracting sha256:6429d013ed15a5b300b2cb5dee38c7d6a0f92d69a190bbbec3a7211d63ccdeb0 17.7s done
+#4 DONE 235.9s
+
+#5 [screenshots 2/3] RUN npm install -g --no-fund --no-audit playwright@1.56.1
+#5 8.450 
+#5 8.450 added 2 packages in 8s
+#5 8.453 npm notice
+#5 8.453 npm notice New major version of npm available! 10.9.3 -> 12.2.3
+#5 8.453 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#5 8.453 npm notice To update run: npm install -g npm@12.2.3
+#5 8.453 npm notice
+#5 DONE 9.0s
+
+#6 [screenshots 3/3] WORKDIR /work
+#6 DONE 0.1s
+
+#7 [screenshots] exporting to image
+#7 exporting layers
+#7 exporting layers 1.3s done
+#7 exporting manifest sha256:b4705c109ea6bae46968497c260ecd7f820515ad24086fb8d493a88e488ae06f 0.1s done
+#7 exporting config sha256:bc4c107c57a6cd69cd35965c52e4bde47eff09d6a125ae70ce2ab5a0a82abb65 0.0s done
+#7 exporting attestation manifest sha256:c1adfbf92d088b97326f17f881f787a400bc70bd37d6e451e7b74de125107e5e
+#7 exporting attestation manifest sha256:c1adfbf92d088b97326f17f881f787a400bc70bd37d6e451e7b74de125107e5e 0.1s done
+#7 exporting manifest list sha256:82e49fd8bfe7cc6a8ce2666ba4aabc5ecae9d57bfb0aa6252eca44e966be160e 0.0s done
+#7 naming to docker.io/library/memeos-screenshots:latest done
+#7 unpacking to docker.io/library/memeos-screenshots:latest
+#7 unpacking to docker.io/library/memeos-screenshots:latest 0.6s done
+#7 DONE 2.2s
+
+#8 [screenshots] resolving provenance for metadata file
+#8 DONE 0.0s
+[ui-smoke internal] base http://web:8000
+  logged in as analyst@memeos.local
+  palette: Ctrl K -> "market radar" -> /os/market-radar
+  200 dashboard        widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 market-radar     widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 wallets          widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 tokens           widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 fraud            widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 simulation-lab   widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 budget-lab       widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 strategy-lab     widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 ai-control       widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 analytics        widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 project-studio   widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 operations       widgets=0 mock=0 live=0 console=1 badRequests=0
+  200 progress         widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 kit              widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 token-dossier    widgets=0 mock=0 live=0 console=0 badRequests=0
+  200 wallet-profile   widgets=0 mock=0 live=0 console=0 badRequests=0
+[ui-smoke internal] OK: 16 pages, 0 problem(s)
