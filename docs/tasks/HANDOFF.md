@@ -188,7 +188,7 @@
 | свій vhost | `~/projects/_edge/sites/memeos.local.caddy` → `reverse_proxy 127.0.0.1:8000` (єдиний файл поза репо, який ми редагуємо) |
 | перевірка | `make edge-check` = `edge.sh check`: `memeos.local 200`, `muster.local 307`, `selfdev.local 307`; `unrecognized directive` у логах Caddy — 0 |
 | чужі файли/контейнери | не змінювалися; помилка першої спроби (site-блок у конфігу «Між світами» + network-attach) виправлена, див. `docs/ops/EDGE.md` |
-| hosts | окремий статичний рядок `127.0.0.1 memeos.local`; лікується вручну — `scripts/win/local-hosts.ps1` / `fix-memeos-local.cmd`; фонових задач немає — див. `docs/ops/EDGE.md` |
+| hosts | окремий статичний рядок `127.0.0.1 memeos.local`; лікується вручну — `~/projects/_workspace/windows/ws-windows.ps1` (тека `scripts/win/` зникла з репозиторію в коміті 6f0c12c разом із WORKSPACE-RULES v1); фонових задач немає — див. `docs/ops/EDGE.md` |
 | CA | не створювали: використовується том `mizh-svitamy_caddy-data` |
 
 ### Зупинки (STOP-n)
@@ -243,3 +243,4 @@
 | F-033 | superseded | стани віджетів → F-101 |
 | F-034 | superseded | → F-110 |
 
+**Оновлення 2026-12-12 (перед здачею).** Ворота знову зелені після правки Rust-воріт (`4c655c0`): пін тулчейну 1.94.1 зробив `make verify` чутливим до нових лінтів, і один із них викрив `scenario_it` із `|| true` — тест, що не міг упасти. 16 знімків і `reports/sprint-03/gallery.html` переснято після блоку C (`30e1542`). Повний вивід воріт — `reports/sprint-03/verify-report.log`, фінальний звіт — `reports/sprint-03/REVIEW.md`.
