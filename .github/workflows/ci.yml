@@ -33,8 +33,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      # I-200: the repository pins 1.94.1 in services/rust/rust-toolchain.toml. CI asks for the same
+      # version explicitly, so a green local gate and a green CI job run on the same compiler.
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: "1.94.1"
           components: rustfmt, clippy
       - working-directory: services/rust
         run: |
@@ -50,8 +53,17 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('apps/web/composer.json') != '' }}
     services:
+      # Sprint 04 (I-200): the app's .env.example points at the compose services `redis` and `nats`.
+      # A GitHub job has neither host, so provide both here and point the job at them. The old
+      # `if: hashFiles(...)` guard was the reason every run died with "Invalid workflow file" before
+      # a single job started: hashFiles is not allowed in a job-level if.
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+      nats:
+        image: nats:2.11-alpine
+        ports: ["4222:4222"]
       postgres:
         image: timescale/timescaledb:latest-pg16
         env:
@@ -74,6 +86,8 @@ jobs:
           DB_DATABASE: memeos_test
           DB_USERNAME: memeos
           DB_PASSWORD: memeos_dev_only
+          REDIS_HOST: 127.0.0.1
+          NATS_URL: nats://127.0.0.1:4222
         run: |
           composer install --no-interaction --prefer-dist
           if [ -f package.json ]; then npm ci && npm run build; fi   # Inertia pages need the Vite manifest (task F-001 adds vue-tsc)
