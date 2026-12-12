@@ -1,0 +1,18 @@
+== W-200 acceptance (2026-12-12)
+
+-- feature test
+   PASS  Tests\Feature\Auth\HomeRedirectTest
+  ✓ a guest is sent from root to the login page                          1.65s  
+  ✓ a signed in user is sent from root to the shell                      0.07s  
+  ✓ the starter kit welcome page is gone                                 0.02s  
+  Tests:    3 passed (5 assertions)
+
+-- build: the starter kit Welcome page is not shipped
+0
+0
+
+-- routes
+ Container memeos-redis-1  Running
+ Container memeos-postgres-1  Running
+ Container memeos-nats-1  Running
+[{"domain":null,"method":"GET|HEAD","uri":"\/","name":"home","action":"Closure","middleware":["web"],"path":"routes\/web.php:10"},{"domain":null,"method":"GET|HEAD","uri":"api\/v1\/ai\/models","name":null,"action":"App\\Http\\Controllers\\Api\\V1\\AiController@models","middleware":["api","Illuminate\\Auth\\Middleware\\Authenticate:sanctum","App\\Http\\Middleware\\AssignRequestContext"],"path":null

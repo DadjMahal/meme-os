@@ -77,6 +77,7 @@ jobs:
         run: |
           composer install --no-interaction --prefer-dist
           if [ -f package.json ]; then npm ci && npm run build; fi   # Inertia pages need the Vite manifest (task F-001 adds vue-tsc)
+          ! ls public/build/assets | grep -q '^Welcome-'   # W-200: the starter kit page must not ship
           cp -n .env.example .env || true
           php artisan key:generate
           php artisan migrate --force

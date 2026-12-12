@@ -58,6 +58,8 @@ docker compose run --rm --user "$UID_GID" web-tools sh -c 'php artisan test' || 
 
 step "Vue shell: vue-tsc --noEmit + npm run build"
 docker compose run --rm node-tools sh -c 'npx vue-tsc --noEmit && npm run build' || fail "vue-tsc / vite build"
+docker compose run --rm node-tools sh -c '! ls public/build/assets | grep -q "^Welcome-"' \
+  || fail "the starter kit Welcome page is still in the build (W-200)"
 
 step "Guardrails (secrets, determinism boundary, live execution flag)"
 if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|keypair.*\.json$|(^|/)id\.json$'; then

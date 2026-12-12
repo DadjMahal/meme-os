@@ -249,7 +249,7 @@
 
 | Задача | Статус | Доказ |
 |---|---|---|
-| W-200 | not started | - |
+| W-200 | done | reports/sprint-04/W-200.log — guest / → 302 /login, auth / → 302 /os, Welcome.vue видалено, у збірці 0 файлів Welcome-* |
 | W-201 | not started | - |
 | F-200 | not started | - |
 | F-201 | not started | - |

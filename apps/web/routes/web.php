@@ -5,13 +5,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+// Sprint 04 (W-200, ADR-0029): the product starts at the door, not at the starter kit's marketing page.
+// A guest is sent to the MEME OS login; a signed-in user to the shell. There is no page in between.
 Route::get('/', function () {
-    // Signed-in users belong in the MEME OS shell, not on the marketing page.
-    if (Auth::check()) {
-        return redirect('/os');
-    }
-
-    return Inertia::render('Welcome');
+    return Auth::check() ? redirect('/os') : redirect('/login');
 })->name('home');
 
 // The starter kit redirects here after a successful login; the control plane lives under /os (task W-003).
