@@ -1,0 +1,8 @@
+== W-211 acceptance (2026-12-12)
+-- tape: newest stored events; pipeline: five stages from an_* tables
+   PASS  Tests\Feature\Data\LiveTapeTest
+  Tests:    3 passed (19 assertions)
+-- contract: all resources, no mock left
+   PASS  Tests\Feature\Ui\ResourceContractTest
+  Tests:    40 passed (798 assertions)
+-- registry {'live': 39} of 39

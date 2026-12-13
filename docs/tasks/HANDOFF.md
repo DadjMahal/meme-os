@@ -267,7 +267,7 @@
 | D-200 | not started | - |
 | D-201 | not started | - |
 | W-210 | done | reports/sprint-04/W-210.log — meta.stale у схемі й кожній відповіді, пороги 60/120 с, null as_of = stale |
-| W-211 | not started | - |
+| W-211 | done | reports/sprint-04/W-211.log — 39 live / 0 mock; tape і pipeline читають market_events/an_* |
 | F-210 | not started | - |
 | AN-200 | not started | - |
 | AN-201 | not started | - |

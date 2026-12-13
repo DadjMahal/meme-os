@@ -638,18 +638,18 @@
       "path": "/market/tape",
       "widget": "list",
       "kind": "onchain_fact",
-      "status": "mock",
+      "status": "live",
       "phase": 1,
-      "task": "F-102",
+      "task": "W-211",
       "fixture": "market.tape.json"
     },
     "candidates.pipeline": {
       "path": "/candidates/pipeline",
       "widget": "bars",
       "kind": "derived_metric",
-      "status": "mock",
+      "status": "live",
       "phase": 2,
-      "task": "F-102",
+      "task": "W-211",
       "fixture": "candidates.pipeline.json"
     }
   }

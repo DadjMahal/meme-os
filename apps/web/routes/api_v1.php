@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\SimulationController;
 use App\Http\Controllers\Api\V1\StrategyController;
 use App\Http\Controllers\Api\V1\IntelligenceController;
+use App\Http\Controllers\Api\V1\LiveTapeController;
 use App\Http\Controllers\Api\V1\MarketController;
 use App\Http\Controllers\Api\V1\SystemController;
 use App\Http\Controllers\Api\V1\SystemHealthController;
@@ -50,6 +51,9 @@ Route::middleware(['auth:sanctum', AssignRequestContext::class])->group(function
     Route::get('/market/pools/new', [MarketController::class, 'newPools']);
     // D-012: quoted reserves moved by each pool over the last hour of the feed.
     Route::get('/market/liquidity-changes', [MarketController::class, 'liquidityChanges']);
+    // W-211: the last two mocks become live - the tape is event_store rows, the pipeline is analytics.
+    Route::get('/market/tape', [LiveTapeController::class, 'tape']);
+    Route::get('/candidates/pipeline', [LiveTapeController::class, 'pipeline']);
     // W-020: one row per token in the event store.
     Route::get('/market/tokens', [MarketController::class, 'tokens']);
     Route::get('/system/services', [SystemController::class, 'services']);

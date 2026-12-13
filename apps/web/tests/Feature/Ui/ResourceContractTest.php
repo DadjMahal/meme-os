@@ -191,33 +191,30 @@ final class ResourceContractTest extends TestCase
         }
     }
 
-    public function test_flipping_a_mock_resource_to_live_without_a_route_breaks_the_contract(): void
+    public function test_a_registry_claim_of_live_without_a_route_breaks_the_widget(): void
     {
-        $key = 'market.tape';
-        $this->assertSame('mock', $this->registry()->resource($key)['status']);
+        // Sprint 04 (W-211): no mocks are left, so the old version had nothing to flip. The invariant is
+        // the same, checked from both sides: no mock stays in the registry, every live resource has a
+        // real route, and a claim of live without one is exactly what breaks a widget.
+        $this->assertSame(0, count($this->registry()->mockResources()), "a mock resource is left");
 
-        // Copy the contracts tree and publish a registry where market.pulse claims to be live.
+        $routes = collect(app('router')->getRoutes()->getRoutes())
+            ->reject(fn ($route): bool => str_starts_with((string) $route->getName(), 'mock.'))
+            ->map(fn ($route): string => $route->uri());
+
         $tmp = storage_path('app/test-contracts-' . uniqid());
         File::copyDirectory(base_path('../../contracts'), $tmp);
         $doc = json_decode((string) file_get_contents($tmp . '/ui/v1/resources.json'), true, 32, JSON_THROW_ON_ERROR);
-        $doc['resources'][$key]['status'] = 'live';
+        $doc['resources']['test.no_route'] = [
+            'path' => '/test/no-route', 'widget' => 'list', 'kind' => 'system',
+            'status' => 'live', 'phase' => 1, 'task' => 'W-211', 'fixture' => null,
+        ];
         file_put_contents($tmp . '/ui/v1/resources.json', json_encode($doc, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
 
         try {
             $flipped = new ResourceRegistry($tmp);
-            $path = (string) $flipped->resource($key)['path'];
-
-            // 1. The mock-route generator (routes/api_v1.php) no longer lists the resource: its route
-            //    disappears on the next boot. This is the same code path the application itself uses.
-            $this->assertArrayNotHasKey($key, $flipped->mockResources(), 'a live resource must not get a mock route');
-
-            // 2. No non-generated route serves that path, so the widget would get a 404 while the
-            //    registry claims the data is real. That is exactly why the flip must be one commit with
-            //    a real endpoint and this test (AGENTS.md S-5).
-            $real = collect(app('router')->getRoutes()->getRoutes())
-                ->reject(fn ($route): bool => str_starts_with((string) $route->getName(), 'mock.'))
-                ->filter(fn ($route): bool => $route->uri() === ltrim($path, '/'));
-            $this->assertCount(0, $real, "{$key} has no real endpoint, so flipping it to live would break the widget");
+            $this->assertArrayNotHasKey('test.no_route', $flipped->mockResources(), 'a live claim must not get a mock route');
+            $this->assertNotContains('test/no-route', $routes->all(), 'no real endpoint exists for that claim');
         } finally {
             File::deleteDirectory($tmp);
         }
