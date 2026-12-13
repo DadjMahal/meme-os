@@ -263,7 +263,7 @@
 | I-203 | done | tag sprint-03/done -> 7cb81c4, перший коміт з зеленим CI (run 49018463886); старі теги не рухалися |
 | R-210 | done | reports/sprint-04/R-210.log — continuum_it 6/6 (детермінізм, склеювання, 30 токенів/год), ingestor --continuum, provides звірено тестом |
 | R-211 | done | reports/sprint-04/R-211.log |
-| R-212 | not started | - |
+| R-212 | partial | parked: doctor-liveness зроблено і доведено (freshness-перевірки), але довід рестарту посеред потоку непереконливий: після truncate store-writer не записав нових рядків, cursor-фікс (ack замість каналу) у коді є |
 | D-200 | not started | - |
 | D-201 | not started | - |
 | W-210 | done | reports/sprint-04/W-210.log — meta.stale у схемі й кожній відповіді, пороги 60/120 с, null as_of = stale |

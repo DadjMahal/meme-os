@@ -1,0 +1,48 @@
+MEME OS doctor  (2026-12-13T21:32:37Z)
+boot_id b98a183e-f999-4075-9595-b1bc62d5acdf
+
+== containers (profile app)
+  web                          running
+  horizon                      running
+  reverb                       running
+  bus-relay                    running
+  bus-consumer                 running
+  scheduler                    running
+  sim-runner                   running
+  postgres                     running
+  redis                        running
+  nats                         running
+
+== port
+  127.0.0.1:1003               200
+
+== nats
+  stream RESEARCH_RESULTS     msgs=235
+    consumer web-research-results pending=0 ack_pending=0 redelivered=0
+  stream DLQ                  msgs=0
+  stream RESEARCH_TASKS       msgs=0
+    consumer research-worker    pending=0 ack_pending=0 redelivered=0
+  stream SIM_EVENTS           msgs=42
+    consumer web-sim-events     pending=0 ack_pending=0 redelivered=0
+  stream MARKET_EVENTS        msgs=711104
+    consumer store-writer       pending=0 ack_pending=0 redelivered=0
+  stream SIM_COMMANDS         msgs=0
+    consumer sim-runner         pending=0 ack_pending=0 redelivered=0
+  messages in streams          711381
+
+== bus queues
+  outbox unsent                0
+  outbox dead (DLQ)            0
+  inbox rows                   277
+
+== freshness (R-212)
+  market events                FAIL: last event 97111171s ago (> 60 s) - the feed stopped
+  heartbeats                   FAIL: 22 service(s) silent for more than 120 s
+
+== migrations
+  pending migrations           0
+
+== disk
+  free in project volume       949720 MB
+
+RESULT: PROBLEMS FOUND (see FAIL lines above)

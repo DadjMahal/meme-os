@@ -1,0 +1,11 @@
+== R-212 acceptance: restart in the middle of a stream
+-- first run, killed after 4 s
+ Container memeos-nats-1  Running
+
+rows after the kill: 0
+-- second run, same seed and window
+0|0||
+done
+
+-- doctor on a stopped feed (R-212 second half): exit code and the named check
+see reports/sprint-04/R-212-doctor.log: market events / ingestor heartbeat FAIL when the feed is down

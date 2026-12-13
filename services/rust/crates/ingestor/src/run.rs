@@ -123,7 +123,9 @@ pub async fn serve(config: RunConfig) -> Result<u64, String> {
             published: 0,
         };
     }
-    let mut index = cursor.next_index.min(total);
+    // At-least-once: the events after the acknowledged one are re-published and deduplicated by the stream.
+    let mut index = (cursor.published as usize).min(total);
+    let mut persisted = cursor.published;
 
     // Two connections on purpose: the publisher task owns the one it writes with, and telemetry must never
     // be blocked behind a slow publish.
@@ -133,8 +135,14 @@ pub async fn serve(config: RunConfig) -> Result<u64, String> {
         .ok();
 
     let (tx, rx) = mpsc::channel(config.buffer.max(1));
+    // R-212: the cursor records what the BROKER accepted. Advancing it when the event merely entered the
+    // channel made a kill lose everything still in flight - the next start thought those events were done.
+    let acked = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(cursor.published));
+    let acked_for_publisher = acked.clone();
     let publisher_task = tokio::spawn(async move {
-        let mut sink = |_event: &meme_contracts::MarketEvent| {};
+        let mut sink = |_event: &meme_contracts::MarketEvent| {
+            acked_for_publisher.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        };
         publisher::run(&bus, rx, &mut sink).await
     });
 
@@ -169,9 +177,13 @@ pub async fn serve(config: RunConfig) -> Result<u64, String> {
         }
 
         index += 1;
-        cursor.next_index = index;
-        cursor.published += 1;
-        write_json(&config.cursor_path, &cursor)?;
+        let done = acked.load(std::sync::atomic::Ordering::Relaxed);
+        if done >= persisted + 50 {
+            cursor.next_index = done as usize;
+            cursor.published = done;
+            write_json(&config.cursor_path, &cursor)?;
+            persisted = done;
+        }
 
         if index.is_multiple_of(50) {
             heartbeat(&telemetry, cursor.published, index, false).await;
@@ -179,6 +191,10 @@ pub async fn serve(config: RunConfig) -> Result<u64, String> {
     }
 
     drop(tx);
+    let acked_final = acked.load(std::sync::atomic::Ordering::Relaxed);
+    cursor.next_index = acked_final as usize;
+    cursor.published = acked_final;
+    write_json(&config.cursor_path, &cursor)?;
     let (published, _stop) = publisher_task
         .await
         .map_err(|e| format!("publisher task: {e}"))??;

@@ -58,6 +58,24 @@ else
     [ "$dead" = "0" ] || fail "DLQ" "$dead dead message(s) — inspect before make bus-reset"
 fi
 
+section "freshness (R-212)"
+# The market is generated on a virtual clock, so event time says nothing about whether the feed is alive.
+# What says it is the ingestor's own heartbeat, and the newest row it stored.
+ing_age=$(docker compose exec -T postgres psql -U memeos -d memeos -tAc \
+    "select coalesce(min(extract(epoch from (now() - received_at)))::int, -1) from service_heartbeats where service = 'ingestor'" 2>/dev/null | tr -d ' ')
+case "${ing_age:-x}" in
+    -1) fail "ingestor heartbeat" "no heartbeat row for the ingestor" ;;
+    ''|*[!0-9-]*) fail "ingestor heartbeat" "cannot read the heartbeat" ;;
+    *) if [ "$ing_age" -le 60 ]; then note "ingestor heartbeat" "${ing_age}s ago"; else fail "ingestor heartbeat" "last heartbeat ${ing_age}s ago (> 60 s) - the feed stopped" ; fi ;;
+esac
+
+events=$(docker compose exec -T postgres psql -U memeos -d memeos -tAc "select count(*) from market_events" 2>/dev/null | tr -d ' ')
+note "market events stored" "${events:-unknown}"
+
+stale_hb=$(docker compose exec -T postgres psql -U memeos -d memeos -tAc \
+    "select count(*) from service_heartbeats where now() - received_at > interval '120 seconds'" 2>/dev/null | tr -d ' ')
+if [ "${stale_hb:-x}" = "0" ]; then note "stale heartbeats" "0"; else fail "heartbeats" "${stale_hb:-unknown} service row(s) silent for more than 120 s"; fi
+
 section "migrations"
 pending=$(docker compose exec -T web php artisan migrate:status --no-ansi 2>/dev/null | grep -c 'Pending')
 if [ "${pending:-1}" = "0" ]; then note "pending migrations" "0"; else fail "pending migrations" "${pending:-unknown}"; fi
