@@ -296,9 +296,9 @@
 | R-220 | not started | - |
 | R-221 | not started | - |
 | R-222 | not started | - |
-| R-223 | not started | - |
+| R-223 | blocked | owner: HELIUS_API_KEY — угоди з гаманцями без ключа не зібрати |
 | R-224 | not started | - |
-| A-200 | not started | - |
+| A-200 | blocked | owner: DEEPSEEK_KEY — OPENAI-сумісний адаптер і прогін агентів без ключа не перевірити |
 | A-201 | not started | - |
 | A-202 | not started | - |
 | I-210 | not started | - |
