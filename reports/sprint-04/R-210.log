@@ -1,0 +1,8 @@
+== R-210 acceptance (2026-12-13)
+-- generator: seed+time window -> bytes; tiling holds; new tokens keep appearing
+/tmp/c3.log:test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+/tmp/c6.log:test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+-- ingestor continuum mode: INGESTOR_CONTINUUM=true serves a rolling window instead of a finite file
+106:        let continuum = scenario::Continuum::demo(seed, from);
+107:        let window = scenario::generate_range(&continuum, from, from + hours * 3_600);
+-- sources.json provides = exactly the emitted types (test asserts equality)

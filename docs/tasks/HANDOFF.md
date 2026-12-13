@@ -261,7 +261,7 @@
 | F-204 | done | reports/sprint-04/F-204.log + reports/sprint-04/gallery.html |
 | I-202 | not started | - |
 | I-203 | done | tag sprint-03/done -> 7cb81c4, перший коміт з зеленим CI (run 49018463886); старі теги не рухалися |
-| R-210 | not started | - |
+| R-210 | done | reports/sprint-04/R-210.log — continuum_it 6/6 (детермінізм, склеювання, 30 токенів/год), ingestor --continuum, provides звірено тестом |
 | R-211 | not started | - |
 | R-212 | not started | - |
 | D-200 | not started | - |

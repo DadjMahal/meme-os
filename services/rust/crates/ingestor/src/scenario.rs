@@ -260,6 +260,133 @@ impl<'a> Builder<'a> {
     }
 }
 
+/// R-210 (ADR-0030): a market that never ends. A token is born every `3600/tokens_per_hour` seconds and
+/// lives `token_lifetime_s`; its archetype is a weighted draw from (seed, index), so the whole market is a
+/// pure function of (seed, time range). The stream for [a, c) is exactly [a, b) followed by [b, c), which is
+/// what lets the ingestor ask for the next window instead of replaying a finite file.
+#[derive(Debug, Clone)]
+pub struct Continuum {
+    pub name: String,
+    pub seed: u64,
+    pub epoch_s: i64,
+    pub tokens_per_hour: u32,
+    pub token_lifetime_s: i64,
+    pub snapshot_every_s: i64,
+    /// (archetype, weight) - the share of new tokens each archetype gets.
+    pub archetypes: Vec<(Archetype, u32)>,
+    pub supply_defects: Defects,
+}
+
+impl Continuum {
+    /// The demo market: 30 tokens an hour, half an hour each, a snapshot a minute. Big enough that a screen
+    /// keeps moving, small enough that a range is cheap to generate.
+    pub fn demo(seed: u64, epoch_s: i64) -> Self {
+        Self {
+            name: "continuum".to_string(),
+            seed,
+            epoch_s,
+            tokens_per_hour: 30,
+            token_lifetime_s: 1_800,
+            snapshot_every_s: 60,
+            archetypes: vec![
+                (Archetype::Organic, 40),
+                (Archetype::PumpDump, 20),
+                (Archetype::RugPull, 15),
+                (Archetype::Sniper, 15),
+                (Archetype::WashRing, 10),
+            ],
+            supply_defects: Defects::default(),
+        }
+    }
+
+    /// Seconds between two token births.
+    pub fn spacing_s(&self) -> i64 {
+        (3_600 / self.tokens_per_hour.max(1) as i64).max(1)
+    }
+
+    pub fn archetype_for(&self, index: i64) -> Archetype {
+        let total: u32 = self.archetypes.iter().map(|(_, w)| *w).sum();
+        if total == 0 {
+            return Archetype::Organic;
+        }
+        let mut pick = (draw(self.seed, (index as u64).wrapping_add(1), total as u64) as u32) + 1;
+        for (archetype, weight) in &self.archetypes {
+            if pick <= *weight {
+                return *archetype;
+            }
+            pick -= weight;
+        }
+        Archetype::Organic
+    }
+
+    fn reserves_for(&self, archetype: Archetype, index: i64) -> (u128, u128) {
+        let base = 700_000_000_000_000u128 + draw(self.seed ^ 0x51ed, index as u64, 400) as u128 * 1_000_000_000_000;
+        let quote = match archetype {
+            Archetype::RugPull => 90_000_000_000u128,
+            Archetype::PumpDump => 400_000_000_000u128,
+            Archetype::Sniper => 260_000_000_000u128,
+            Archetype::WashRing => 200_000_000_000u128,
+            Archetype::Organic => 320_000_000_000u128,
+        };
+        (base, quote + draw(self.seed ^ 0xbeef, index as u64, 60) as u128 * 1_000_000_000)
+    }
+}
+
+/// Every event whose T0 falls in `[from_s, to_s)`, in one deterministic order. Two calls with the same
+/// arguments return the same bytes; splitting the range in two and concatenating gives the same stream.
+pub fn generate_range(continuum: &Continuum, from_s: i64, to_s: i64) -> Vec<MarketEvent> {
+    let mut out: Vec<MarketEvent> = Vec::new();
+    if to_s <= from_s {
+        return out;
+    }
+    let spacing = continuum.spacing_s();
+    let lifetime = continuum.token_lifetime_s.max(1);
+
+    // Tokens born before `from_s - lifetime` are already dead when the window opens.
+    let first = (from_s - continuum.epoch_s - lifetime).div_euclid(spacing);
+    let last = (to_s - continuum.epoch_s).div_euclid(spacing);
+
+    for index in first..=last {
+        let birth = continuum.epoch_s + index * spacing;
+        if birth >= to_s || birth + lifetime <= from_s {
+            continue;
+        }
+        let archetype = continuum.archetype_for(index);
+        let (reserve_base, reserve_quote) = continuum.reserves_for(archetype, index);
+        let scenario = Scenario {
+            name: format!("{}-{}", continuum.name, index),
+            // Each token is its own market: its draws share nothing with the next token's.
+            seed: continuum.seed ^ (index as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15),
+            duration_s: lifetime,
+            snapshot_every_s: continuum.snapshot_every_s,
+            pools: vec![PoolSpec {
+                token: format!("token:{}-{}", continuum.name, index),
+                archetype,
+                reserve_base,
+                reserve_quote,
+                dev_wallet: matches!(archetype, Archetype::RugPull)
+                    .then(|| format!("wallet:{}-{}-dev", continuum.name, index)),
+            }],
+            supply_defects: continuum.supply_defects.clone(),
+        };
+
+        let shift_us = birth * 1_000_000;
+        let from_us = from_s * 1_000_000;
+        let to_us = to_s * 1_000_000;
+        for mut event in generate(&scenario) {
+            event.event_time_us += shift_us;
+            event.observed_at_us += shift_us;
+            event.processed_at_us += shift_us;
+            if event.event_time_us >= from_us && event.event_time_us < to_us {
+                out.push(event);
+            }
+        }
+    }
+
+    out.sort_by(|a, b| a.event_time_us.cmp(&b.event_time_us).then_with(|| a.event_id.cmp(&b.event_id)));
+    out
+}
+
 /// The whole scenario as a stream, ordered by `observed_at_us` (point-in-time replay depends on it).
 pub fn generate(scenario: &Scenario) -> Vec<MarketEvent> {
     let mut builder = Builder::new(scenario);

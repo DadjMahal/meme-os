@@ -32,6 +32,7 @@ async fn main() {
                 nats_url: env_or("NATS_URL", "nats://nats:4222"),
                 speed: env_or("INGESTOR_SPEED", "60").parse().unwrap_or(60.0),
                 buffer: env_or("INGESTOR_BUFFER", "64").parse().unwrap_or(64),
+                continuum: env_or("INGESTOR_CONTINUUM", "false") == "true",
             };
 
             match run::serve(config).await {

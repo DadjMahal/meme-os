@@ -36,6 +36,8 @@ pub struct RunConfig {
     pub speed: f64,
     /// How many events the bounded channel may hold ahead of the broker.
     pub buffer: usize,
+    /// R-210 (ADR-0030): serve the procedural market (seed + window) instead of a finite scenario file.
+    pub continuum: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -94,15 +96,29 @@ async fn heartbeat(telemetry: &Option<Bus>, published: u64, cursor: usize, pause
 
 /// Run until the source is drained or the process is killed. Returns the number of events acknowledged.
 pub async fn serve(config: RunConfig) -> Result<u64, String> {
-    let scenario = Scenario::load(&config.scenario_path)?;
-    let events = scenario::generate(&scenario);
+    // R-210: in continuum mode the stream is a window of the procedural market. The cursor keeps its
+    // place inside the window; when a window is exhausted the next one is generated from the same seed,
+    // so the market never ends and a restart resumes instead of replaying.
+    let (events, stream_name, stream_seed) = if config.continuum {
+        let seed = std::env::var("INGESTOR_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(20261212u64);
+        let hours: i64 = std::env::var("INGESTOR_WINDOW_H").ok().and_then(|v| v.parse().ok()).unwrap_or(24);
+        let from: i64 = std::env::var("INGESTOR_FROM_S").ok().and_then(|v| v.parse().ok()).unwrap_or(1_700_000_000);
+        let continuum = scenario::Continuum::demo(seed, from);
+        let window = scenario::generate_range(&continuum, from, from + hours * 3_600);
+        println!("ingestor: continuum window {}..{} ({} events)", from, from + hours * 3_600, window.len());
+        (window, continuum.name.clone(), seed)
+    } else {
+        let scenario = Scenario::load(&config.scenario_path)?;
+        let events = scenario::generate(&scenario);
+        (events, scenario.name.clone(), scenario.seed)
+    };
     let total = events.len();
 
     let mut cursor: Cursor = read_json(&config.cursor_path);
-    if cursor.scenario != scenario.name || cursor.seed != scenario.seed {
+    if cursor.scenario != stream_name || cursor.seed != stream_seed {
         cursor = Cursor {
-            scenario: scenario.name.clone(),
-            seed: scenario.seed,
+            scenario: stream_name.clone(),
+            seed: stream_seed,
             next_index: 0,
             published: 0,
         };
