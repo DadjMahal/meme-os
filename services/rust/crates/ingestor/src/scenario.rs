@@ -285,9 +285,10 @@ impl Continuum {
             name: "continuum".to_string(),
             seed,
             epoch_s,
-            tokens_per_hour: 30,
-            token_lifetime_s: 1_800,
-            snapshot_every_s: 60,
+            // R-211 scale: 60 tokens an hour, an hour each - 1 440 tokens a day, thousands of wallets.
+            tokens_per_hour: 60,
+            token_lifetime_s: 3_600,
+            snapshot_every_s: 45,
             archetypes: vec![
                 (Archetype::Organic, 40),
                 (Archetype::PumpDump, 20),
@@ -436,7 +437,13 @@ pub fn generate(scenario: &Scenario) -> Vec<MarketEvent> {
                         } else {
                             Side::Sell
                         };
-                        let wallet = format!("wallet:{}", draw(seed, builder.counter + 3, 12));
+                        // R-211: organic wallets belong to their token. Shared addresses across every pool
+                        // would make the whole market look like it has a hundred participants.
+                        let wallet = format!(
+                            "wallet:{}-{}",
+                            scenario.name,
+                            draw(seed, builder.counter + 3, 12)
+                        );
                         let spend = if side == Side::Sell {
                             amount.saturating_mul(400)
                         } else {

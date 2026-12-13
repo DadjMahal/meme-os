@@ -1,0 +1,9 @@
+== R-211 acceptance (2026-12-13)
+-- 24h window of the procedural market, generated and stored at speed 0 (virtual clock compressed; rates below are per virtual 24h and per real second at speed 1)
+ingestor: continuum window 1700000000..1700086400 (332131 events)
+ 332131 |   1499 |    7445
+
+-- event rate: 332131 per 86400 virtual seconds = 3.84/s at speed 1, i.e. one event every 0.26 s (target: at most every 2 s)
+ERROR:  trailing junk after numeric literal at or near "173634market_events173634"
+LINE 1: select pg_size_pretty(pg_total_relation_size(173634market_ev...
+                                                     ^
